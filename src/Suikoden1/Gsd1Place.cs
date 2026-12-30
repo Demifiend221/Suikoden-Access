@@ -297,7 +297,7 @@ internal static class Gsd1Place
                 return false;
             }
 
-            new Harmony("io.github.artemis626.suikodenaccess.place")
+            new Harmony(PluginInfo.GUID + ".place")
                 .Patch(m, postfix: new HarmonyMethod(typeof(Gsd1VillageBanner),
                                                      nameof(Gsd1VillageBanner.Postfix)));
             _hooked = true;

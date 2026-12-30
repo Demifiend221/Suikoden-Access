@@ -87,6 +87,7 @@ internal static class TitleProbe
         ConfigReader.Tick();            // per-frame settle for the settings readout
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
+        MenuDetailReader.Tick();        // equipment changes, F2
         NavProbe.Tick();                // Milestone 5: navigation groundwork (logging only)
 
         if (_hookingDone) return;
@@ -626,7 +627,7 @@ internal static class Gsd
         {
             var loc = typeof(UIMessageWindow).Assembly.Location;
             if (!string.IsNullOrEmpty(loc)) return Path.GetDirectoryName(loc);
-            var pdir = Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
+            var pdir = BepInEx.Paths.PluginPath;
             return Path.GetFullPath(Path.Combine(pdir, "..", "interop"));
         }
         catch { return null; }
@@ -690,7 +691,7 @@ internal static class LauncherReader
         try
         {
             var lv = Gsd.FindAnywhere("LauncherView"); if (lv == null) return false;
-            var h = new Harmony("io.github.artemis626.suikodenaccess.launcher");
+            var h = new Harmony(PluginInfo.GUID + ".launcher");
             var post = new HarmonyMethod(typeof(LauncherReader), nameof(Post));
             int n = 0;
             foreach (var name in Methods)
@@ -774,7 +775,7 @@ internal static class ConfigReader
             var two = Gsd.FindAnywhere("UIConfig2Window");
             if (one == null && two == null) return false;
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.config");
+            var h = new Harmony(PluginInfo.GUID + ".config");
             foreach (var t in new[] { one, two })
             {
                 if (t == null) continue;
@@ -1068,7 +1069,7 @@ internal static class TitleMenuReader
             var panel = Gsd.FindAnywhere("TitlePanel");
             if (item == null || panel == null) return false;
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.titlemenu");
+            var h = new Harmony(PluginInfo.GUID + ".titlemenu");
             int n = 0;
             n += Patch(h, item,  "SetText",          nameof(SetTextPost));
             n += Patch(h, panel, "ShowScreen",       nameof(ScreenPost));
@@ -1190,7 +1191,7 @@ internal static class GalleryReader
             var m = Gsd.FindMethod(t, "SetSelect");
             if (m == null) { Plugin.Logger.LogWarning("[Gallery] SetSelect not found."); return false; }
 
-            new Harmony("io.github.artemis626.suikodenaccess.gallery")
+            new Harmony(PluginInfo.GUID + ".gallery")
                 .Patch(m, postfix: new HarmonyMethod(typeof(GalleryReader), nameof(Post)));
             Plugin.Logger.LogInfo("[Gallery] hooked UIGalleryTop01.SetSelect.");
             return true;
@@ -1290,7 +1291,7 @@ internal static class DialogReader
             var tp = Gsd.FindAnywhere("TitlePanel");
             if (tp == null) return false;
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.dialog");
+            var h = new Harmony(PluginInfo.GUID + ".dialog");
             int n = 0;
             n += Hook(h, tp, "OpenHardConfirmWindow",   nameof(ConfirmOpened));
             n += Hook(h, tp, "SelectHardConfirmButton", nameof(ConfirmButton));
@@ -1642,7 +1643,7 @@ internal static class SaveLoadReader
             // UISaveLoadBase does NOT have Increese/DecreeseCurrentIndex — those
             // belong to UIConfigWindow. Several plausible names are tried and the
             // ones that exist are hooked; a miss is reported once, not per frame.
-            var h = new Harmony("io.github.artemis626.suikodenaccess.saveload");
+            var h = new Harmony(PluginInfo.GUID + ".saveload");
             int n = 0;
             foreach (var name in new[] { "SetSelect", "SetItemSelect", "SelectSlot",
                                          "UpdateSelect", "OnUpdateSelect", "SetCursor",
@@ -1868,7 +1869,7 @@ internal static class NameEntryReader
             var t = Gsd.FindAnywhere("UISystemInputName");
             if (t == null) return false;
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.nameentry");
+            var h = new Harmony(PluginInfo.GUID + ".nameentry");
             int n = 0;
             n += Hook(h, t, "UpdateEditorCursorPosition", nameof(CursorPost));
             n += Hook(h, t, "SetEditorCursorPosition",    nameof(CursorPost));
@@ -2128,7 +2129,7 @@ internal static class BattleReader
                 return false;
             }
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.battle");
+            var h = new Harmony(PluginInfo.GUID + ".battle");
             var done = new HashSet<MethodInfo>();
             int n = 0;
 

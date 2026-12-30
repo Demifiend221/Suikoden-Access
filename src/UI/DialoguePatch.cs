@@ -186,7 +186,7 @@ internal static class Gsd1Choices
             var ev = FindType(asm, "Event_c");
             Plugin.Logger.LogInfo($"[G1Choice] GSD1 loaded from '{asm.Location}'; WindowManager={(wm?.FullName ?? "null")}, Event_c={(ev?.FullName ?? "null")}");
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.gsd1");
+            var h = new Harmony(PluginInfo.GUID + ".gsd1");
 
             var setCursor = wm != null ? AccessTools.Method(wm, "SetChoicesCursor") : null;
             if (setCursor != null)
@@ -216,7 +216,7 @@ internal static class Gsd1Choices
             if (!string.IsNullOrEmpty(loc)) dir = Path.GetDirectoryName(loc);
             if (string.IsNullOrEmpty(dir))
             {
-                var pdir = Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
+                var pdir = BepInEx.Paths.PluginPath;
                 dir = Path.GetFullPath(Path.Combine(pdir, "..", "interop"));
             }
             _gsd1 = Assembly.LoadFrom(Path.Combine(dir, "GSD1.dll"));

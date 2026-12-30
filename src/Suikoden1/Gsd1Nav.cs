@@ -143,7 +143,7 @@ internal static class Gsd1Nav
                                                        BindingFlags.Instance | BindingFlags.DeclaredOnly);
             if (m == null) { Plugin.Logger.LogWarning("[Nav1] Village_c.NewPlayerMove NOT DECLARED."); return false; }
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.nav1");
+            var h = new Harmony(PluginInfo.GUID + ".nav1");
             h.Patch(m,
                 prefix: new HarmonyMethod(typeof(Gsd1MovementBlock), nameof(Gsd1MovementBlock.Prefix)),
                 postfix: new HarmonyMethod(typeof(Gsd1Nav), nameof(CaptureVillage)));

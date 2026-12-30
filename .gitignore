@@ -77,3 +77,15 @@ FrameWork.cs
 *.jpg
 *.jpeg
 *.bmp
+
+# ── This fork: local-only folders ────────────────────────────────────────────
+# The game itself, save backups, downloads, tools, and class indexes made from the game.
+/Suikoden I And II HD Remaster/
+/backups/
+/third_party/
+/tools/bin/
+/tools/dump/
+/.claude/
+# Personal assistant instructions.
+/[Cc][Ll][Aa][Uu][Dd][Ee].md
+*.zip

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- BepInEx 6 be.794 ships the .NET 6.0.7 runtime. -->
+    <TargetFramework>net6.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>SuikodenAccessibility</AssemblyName>
+    <RootNamespace>SuikodenAccess</RootNamespace>
+    <Version>0.1.0</Version>
+    <WorkspaceRoot>$(MSBuildThisFileDirectory)..\</WorkspaceRoot>
+    <GamePath Condition="'$(GamePath)' == ''">$(WorkspaceRoot)Suikoden I And II HD Remaster</GamePath>
+    <PluginDir>$(GamePath)\BepInEx\plugins\SuikodenAccessibility</PluginDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Private=false: never copy loader or game-derived assemblies to the output. -->
+    <Reference Include="$(GamePath)\BepInEx\core\*.dll" Exclude="$(GamePath)\BepInEx\core\dobby.dll" Private="false" />
+    <Reference Include="$(GamePath)\BepInEx\interop\*.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build">
+    <ItemGroup>
+      <DeployFiles Include="$(TargetPath)" />
+      <DeployFiles Include="$(WorkspaceRoot)third_party\prism\bin\prism.dll" />
+      <DeployFiles Include="$(MSBuildThisFileDirectory)LICENSE-Suikoden-Access.txt" />
+      <LicenseFiles Include="$(WorkspaceRoot)third_party\prism\LICENSES\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(PluginDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(LicenseFiles)" DestinationFolder="$(PluginDir)\prism-licenses\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

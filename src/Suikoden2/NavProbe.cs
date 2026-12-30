@@ -53,7 +53,7 @@ internal static class NavProbe
             var eventCon = Gsd.FindAnywhere("EVENTCON");
             if (eventCon == null) return false;
 
-            var h = new Harmony("io.github.artemis626.suikodenaccess.nav");
+            var h = new Harmony(PluginInfo.GUID + ".nav");
             int n = 0;
 
             // The prefix freezes the player while a Shift+K name is typed

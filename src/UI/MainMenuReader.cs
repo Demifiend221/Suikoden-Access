@@ -73,6 +73,8 @@ internal static class MainMenuReader
     /// description BEFORE its postfix runs (v59 log: the Items help line comes
     /// one line ahead of "pause menu opened"), so "open" alone would lose it.</summary>
     internal static bool IsOpenOrOpening => MenuIsOpen() || Time.realtimeSinceStartup - _openingAt < 1f;
+    /// <summary>The open UIMainMenu, or null.</summary>
+    internal static object OpenMenu => MenuIsOpen() ? _menuInstance : null;
     private static bool _warned;
 
     /// <summary>Is a pause menu up right now?</summary>
@@ -120,7 +122,7 @@ internal static class MainMenuReader
             }
 
             MenuType = menu;
-            var h = new Harmony("io.github.artemis626.suikodenaccess.mainmenu");
+            var h = new Harmony(PluginInfo.GUID + ".mainmenu");
             var done = new HashSet<MethodInfo>();
             int n = 0;
 
@@ -244,7 +246,8 @@ internal static class MainMenuReader
     {
         try
         {
-            if (!MenuIsOpen()) return;      // battle owns its own reader
+            // Battle owns its own reader; storage opens without a pause menu.
+            if (!MenuIsOpen() && !MenuDetailReader.IsStorage(__instance)) return;
             int i = Arg(__args, 0);
             if (i < 0) return;
             string where = (__instance?.GetType().Name ?? "?") + "." + (__originalMethod?.Name ?? "?");
