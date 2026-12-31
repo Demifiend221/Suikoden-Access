@@ -49,7 +49,7 @@ internal static class Gsd2Rooms
         { 35, 2 }, { 36, 0 }, { 37, 4 }, { 38, 2 }, { 39, 1 }, { 40, 2 }, { 48, 3 },
     };
 
-    // 30 (overlay) and 96 (shop) carry their own counts and are handled in Walk.
+    // 30 (overlay), 96 (shop) and 123 (hour) carry their own counts and are handled in Walk.
     private static readonly Dictionary<int, int> Length = new()
     {
         { 0, 1 }, { 1, 1 }, { 2, 3 }, { 3, 2 }, { 4, 4 }, { 5, 4 }, { 6, 0 }, { 7, 0 }, { 8, 0 }, { 9, 2 }, { 10, 2 },
@@ -61,7 +61,9 @@ internal static class Gsd2Rooms
         { 69, 1 }, { 70, 0 }, { 72, 0 }, { 73, 1 }, { 74, 1 }, { 76, 5 }, { 77, 4 }, { 80, 1 }, { 81, 0 }, { 83, 2 },
         { 84, 2 }, { 86, 5 }, { 88, 0 }, { 89, 3 }, { 90, 1 }, { 93, 3 }, { 94, 4 }, { 99, 2 }, { 100, 2 }, { 101, 2 },
         { 102, 1 }, { 104, 3 }, { 105, 3 }, { 106, 2 }, { 108, 1 }, { 109, 2 }, { 112, 8 }, { 114, 3 }, { 117, 0 },
-        { 118, 5 }, { 119, 4 }, { 121, 1 }, { 127, 3 }, { 128, 0 }, { 130, 1 }, { 133, 1 },
+        // 61, 110, 122 and 123 counted in the game's own handlers. Without them the entrances
+        // behind a boat, a ladder or a change of the hour were missing.
+        { 61, 2 }, { 110, 0 }, { 118, 5 }, { 119, 4 }, { 121, 1 }, { 122, 1 }, { 127, 3 }, { 128, 0 }, { 130, 1 }, { 133, 1 },
     };
 
     // The shop command's kinds. 34 to 37 are the castle's own: item or armor shop,
@@ -276,6 +278,7 @@ internal static class Gsd2Rooms
             var facing = form.Find(c => c[0] == 9);
             var load = com.FindLast(c => c[0] == 31 && c[1] <= 3);
             var go = com.Find(c => (c[0] == 12 && c[1] < mapCount) || (c[0] == 32 && c[1] <= 3));
+            go ??= CastleWay(Bytes(UiText.Member(raw, "eventCom")));
             if (go == null)
             {
                 if (load != null) approach.Add((xs[1] + xs[2], ys[1] + ys[2], load[2], load[3]));
@@ -316,6 +319,20 @@ internal static class Gsd2Rooms
             _exits.Add(exit);
         }
         JoinStrips();
+    }
+
+    // The castle's shops, tavern and inn lead out to a map that depends on how far the
+    // castle has grown: 111 fetches its size, 41 lists a label for each size, and 255
+    // is a label, with the way out (32) after it.
+    private static int[] CastleWay(byte[] b)
+    {
+        if (b.Length < 4 || b[0] != 111 || b[1] != 41) return null;
+        int size = EVENTCON.game_work?.game_data?.base_lv ?? 0;
+        if (size >= b[2] || 3 + size >= b.Length) return null;
+        int label = b[3 + size], i = 3 + b[2];
+        while (i + 1 < b.Length && !(b[i] == 255 && b[i + 1] == label)) i++;
+        while (i + 1 < b.Length && b[i] == 255) i += 2;   // sizes that share a way out
+        return i + 4 < b.Length && b[i] == 32 && b[i + 1] <= 3 ? new int[] { 32, b[i + 1], b[i + 2], b[i + 3], b[i + 4] } : null;
     }
 
     // Columns past 255 on the wide world maps: hundreds and the rest, twice.
@@ -434,6 +451,7 @@ internal static class Gsd2Rooms
                 if (i + head >= end) break;
                 w = head + b[i + head];
             }
+            else if (commands && op == 123 && i + 1 < end) w = b[i + 1] == 0 ? 2 : 3;
             else if (!lengths.TryGetValue(op, out w)) break;
             if (i + w >= end) break;
             var c = new int[w + 1];

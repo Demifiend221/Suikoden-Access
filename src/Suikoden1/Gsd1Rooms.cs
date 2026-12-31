@@ -42,23 +42,48 @@ internal static class Gsd1Rooms
 
     private const int ChestFlag = 0x20;
 
+    // How many bytes follow each script command, counted in the game's own handlers
+    // (Event_c.eventCommandFunction). Those that depend on what follows are in Operands.
     private static readonly Dictionary<int, int> Length = new()
     {
-        { 0x00, 5 }, { 0x01, 1 }, { 0x02, 0 }, { 0x03, 3 }, { 0x04, 2 }, { 0x05, 3 }, { 0x07, 3 },
-        { 0x09, 2 }, { 0x0a, 1 }, { 0x0b, 1 }, { 0x0c, 0 }, { 0x0e, 2 }, { 0x10, 2 }, { 0x11, 2 },
-        { 0x12, 2 }, { 0x17, 1 }, { 0x18, 0 }, { 0x1c, 3 }, { 0x29, 2 }, { 0x30, 0 }, { 0x31, 0 },
-        { 0x33, 0 }, { 0x3f, 2 }, { 0x41, 1 }, { 0x42, 1 }, { 0x43, 2 }, { 0x46, 0 },
-        // Fitted over the whole game: the lengths that let most scripts end cleanly with
-        // valid flags and destinations. 0x24 and 0x25, the fades, matter most.
-        { 0x06, 2 }, { 0x08, 5 }, { 0x0d, 2 }, { 0x0f, 1 }, { 0x13, 5 }, { 0x14, 1 }, { 0x16, 1 }, { 0x19, 2 },
-        { 0x1a, 2 }, { 0x1b, 1 }, { 0x1e, 3 }, { 0x1f, 2 }, { 0x20, 1 }, { 0x21, 4 }, { 0x22, 5 }, { 0x23, 3 },
-        { 0x24, 0 }, { 0x25, 0 }, { 0x26, 2 }, { 0x27, 2 }, { 0x2a, 3 }, { 0x2b, 2 }, { 0x2c, 3 }, { 0x2d, 0 },
-        { 0x2e, 0 }, { 0x34, 4 }, { 0x35, 3 }, { 0x36, 1 }, { 0x37, 1 }, { 0x38, 3 }, { 0x39, 3 }, { 0x3a, 3 },
-        { 0x3b, 4 }, { 0x3c, 1 }, { 0x3d, 3 }, { 0x3e, 5 }, { 0x40, 6 }, { 0x45, 1 }, { 0x47, 3 }, { 0x48, 4 },
-        { 0x49, 5 }, { 0x4a, 2 }, { 0x4b, 3 }, { 0x4c, 8 }, { 0x4d, 5 }, { 0x4f, 7 }, { 0x50, 7 }, { 0x51, 2 },
-        { 0x56, 4 }, { 0x5a, 2 },
-        { 0xf8, 0 }, { 0xf9, 0 }, { 0xfa, 0 }, { 0xfb, 0 }, { 0xfc, 0 }, { 0xfd, 0 },
+        { 0x00, 5 }, { 0x01, 1 }, { 0x02, 0 }, { 0x03, 3 }, { 0x05, 3 }, { 0x08, 2 }, { 0x09, 2 }, { 0x0a, 1 },
+        { 0x0b, 1 }, { 0x0c, 0 }, { 0x0e, 2 }, { 0x10, 2 }, { 0x11, 2 }, { 0x12, 2 }, { 0x13, 0 }, { 0x14, 1 },
+        { 0x16, 2 }, { 0x17, 1 }, { 0x18, 0 }, { 0x19, 0 }, { 0x1a, 1 }, { 0x1b, 1 }, { 0x1c, 3 }, { 0x1d, 1 },
+        { 0x1e, 0 }, { 0x21, 2 }, { 0x23, 1 }, { 0x24, 0 }, { 0x25, 0 }, { 0x26, 2 }, { 0x27, 0 }, { 0x28, 0 },
+        { 0x29, 2 }, { 0x2a, 0 }, { 0x2b, 0 }, { 0x2c, 0 }, { 0x2d, 0 }, { 0x2e, 0 }, { 0x30, 0 }, { 0x31, 0 },
+        { 0x33, 0 }, { 0x35, 1 }, { 0x36, 0 }, { 0x37, 0 }, { 0x38, 0 }, { 0x39, 0 }, { 0x3a, 1 }, { 0x3c, 1 },
+        { 0x3e, 1 }, { 0x3f, 2 }, { 0x41, 1 }, { 0x42, 1 }, { 0x43, 2 }, { 0x44, 1 }, { 0x46, 0 }, { 0x48, 1 },
+        { 0x4a, 2 }, { 0x4e, 1 }, { 0x51, 2 }, { 0x52, 0 }, { 0x53, 2 }, { 0x54, 0 }, { 0x55, 1 }, { 0x56, 1 },
+        { 0x57, 1 }, { 0x58, 1 }, { 0x59, 0 }, { 0x5a, 2 }, { 0xf8, 0 }, { 0xf9, 0 }, { 0xfa, 0 }, { 0xfb, 0 },
+        { 0xfc, 0 }, { 0xfd, 0 },
     };
+
+    /// <summary>How many bytes belong to the command at this place, or -1.</summary>
+    private static int Operands(byte[] c, int i)
+    {
+        int a = i + 1 < c.Length ? c[i + 1] : 0, b = i + 2 < c.Length ? c[i + 2] : 0;
+        return c[i] switch
+        {
+            0x04 => b == 255 ? 3 : 2,
+            0x06 => 1 + 3 * a,                                // choices, three bytes each
+            0x07 => b is 5 or 6 ? 2 : 3,
+            0x0d or 0x3b => 1 + a,                            // a list
+            0x0f or 0x1f or 0x45 or 0x47 => a == 255 ? 2 : 1,
+            0x20 => a is 252 or 254 ? 2 : 1,
+            0x22 => a == 2 ? 2 : 1,
+            0x34 => a == 255 ? 1 : 1 + 4 * a,                 // people to place, four bytes each
+            // Code of the area itself, which reads what it likes. These fit every script.
+            0x3d => a switch { 1 or 7 or 12 or 26 => 2, 22 => 3, 11 => 4, 18 => 5, _ => 1 },
+            0x40 => a switch { 254 => 4, 253 => 2, _ => 1 },
+            0x49 => a == 253 ? 2 : 1,
+            0x4b => a < 3 ? 3 : 2,
+            0x4c => a switch { 0 when b == 0 => 3, < 3 => 2, 3 => 4, _ => 1 },
+            0x4d => a == 3 ? 3 : 2,
+            0x4f => a == 1 ? 1 : 3,
+            0x50 => a < 3 ? 2 : 1,
+            _ => Length.TryGetValue(c[i], out int w) ? w : -1,
+        };
+    }
 
     // EVENTSHOP's first operand. 8 is "discard something", part of every chest.
     private static readonly Dictionary<int, string> Service = new()
@@ -143,6 +168,7 @@ internal static class Gsd1Rooms
         var c = s.Com;
         int end = c.Length;
         while (end > 0 && c[end - 1] == 0xfd) end--;
+        bool seen = false;
         for (int i = 0; i < end;)
         {
             int op = c[i];
@@ -159,15 +185,18 @@ internal static class Gsd1Rooms
                 i += 2 + Math.Max(0, (c[i + 1] & 0x7f) - 1);
                 continue;
             }
-            if (!Length.TryGetValue(op, out int w)) return;
+            int w = Operands(c, i);
+            if (w < 0) return;
             if (i + w >= c.Length) return;
             int a = w > 0 ? c[i + 1] : 0, b = w > 1 ? c[i + 2] : 0, d = w > 2 ? c[i + 3] : 0;
             if (op == 0x03 && (a < rooms || a >= 250))
             {
                 // Somebody speaks first: a scene that ends elsewhere, not a doorway.
-                if (s.Warps.Count == 0) s.Scene = s.Messages.Count > 0;
+                if (s.Warps.Count == 0) s.Scene = seen || s.Messages.Count > 0;
                 s.Warps.Add((a, b, d));
             }
+            // A watchman turns to the player and throws them out: Kouan's mansion.
+            else if (op == 0x51) seen = true;
             else if (op == 0x43) { s.Services.Add(a); if (a == 2) s.Goods = b; }
             else if (op == 0x12 && s.Speaker < 0) s.Speaker = b;
             else if (op == 0x04 && b < own.Length) s.Messages.Add(own[b]);
