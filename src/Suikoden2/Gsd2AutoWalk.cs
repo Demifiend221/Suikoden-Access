@@ -32,6 +32,9 @@ internal static partial class Gsd2Path
     /// <summary>Extra cells to route around, learned by bumping into them.</summary>
     private static readonly HashSet<int> _avoid = new HashSet<int>();
     private static readonly SlipGuard _slip = new();
+    private const float PushSeconds = 2.5f;
+    private static float _pushUntil = -1f;
+    private static (int X, int Y) _pushFrom;
 
     internal static bool Walking => _walking;
 
@@ -75,6 +78,7 @@ internal static partial class Gsd2Path
         _walking = false;
         _walkDir = -1;
         _faceUntil = _throughUntil = -1f;
+        _pushUntil = -1f;
         _avoid.Clear();
         _slip.Clear();
         Plugin.Logger.LogInfo($"[Walk2] stop: {why}; at ({_at.X},{_at.Y}), stuck {_stuck}, reroutes {_reroutes}");
@@ -120,7 +124,18 @@ internal static partial class Gsd2Path
             if (!Reroute(ec, "pushed aside")) return;
         }
 
+        if (_pushUntil > 0f)
+        {
+            RefreshTargets(ec);
+            var box = _targets.Find(t => t.Id == _walkTarget.Id);
+            if (box == null) { StopWalk("The box is in place", "pushed"); return; }
+            if ((box.X, box.Y) != _pushFrom) { _pushFrom = (box.X, box.Y); _pushUntil = now + PushSeconds; }
+            else if (now >= _pushUntil) StopWalk($"The box does not move. {box.Name}, {BearingTo(box)}", "push had no effect");
+            return;
+        }
+
         int at = _walkPath.FindIndex(n => n.X == _at.X && n.Y == _at.Y);
+        if (at < 0) at = Halfway();
         if (at < 0)
         {
             if (!Reroute(ec, "off the path")) return;
@@ -151,6 +166,18 @@ internal static partial class Gsd2Path
         _slip.Aim(_at.X, _at.Y, _walkPath[at + 1].X, _walkPath[at + 1].Y);
     }
 
+    // A slanting step passes through the cell beside or above the next one, on the world
+    // map nearly every time. That is still on the way: the index of the step, or -1.
+    private static int Halfway()
+    {
+        for (int i = 0; i + 1 < _walkPath.Count; i++)
+        {
+            var (a, b) = (_walkPath[i], _walkPath[i + 1]);
+            if (a.X != b.X && a.Y != b.Y && ((_at.X == a.X && _at.Y == b.Y) || (_at.X == b.X && _at.Y == a.Y))) return i;
+        }
+        return -1;
+    }
+
     private static bool Reroute(object ec, string why)
     {
         if (++_reroutes > MaxReroutes)
@@ -176,6 +203,15 @@ internal static partial class Gsd2Path
             _walkDir = ThroughExit(_walkTarget.Exit, _at.X, _at.Y);
             _movedAt = Time.realtimeSinceStartup;
             _throughUntil = _movedAt + ThroughSeconds;
+            return;
+        }
+
+        // Keep pushing until the box is where it belongs or will not move.
+        if (_walkTarget.Push >= 0)
+        {
+            _walkDir = _walkTarget.Push;
+            _pushFrom = (_walkTarget.X, _walkTarget.Y);
+            _pushUntil = Time.realtimeSinceStartup + PushSeconds;
             return;
         }
 

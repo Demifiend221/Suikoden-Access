@@ -152,7 +152,7 @@ Suikoden II (GSD2)
 - NewEventPlayerMove can run while a scene holds the player still. A walk that never moves says "Cannot walk right now".
 - Suikoden I: the position reads 0,0 for a moment while a map changes. It made a finished walk say "Lost the path" and stored exits at 0,0; both fixed.
 - Silent testing: a throwaway plugin queued StateEvents on Keyboard.current with InputSettings.BackgroundBehavior.IgnoreFocus and muted Speech.TrySend and Sounds.Send. Not in the repo.
-- Not checked in either game: the target list and auto-walk on the world map.
+- World map: see the section on world maps below.
 
 ### Suikoden II: next story step, control sound, fewer objects (2026-12-31, played from the first tent to the cliff battle)
 - Control: `EVENTCON.coml` is the table of running scripts. An entry with flg != 0 and comst 1 is a scene or conversation in charge of the game; comst 128 is somebody moving about. `NavProbe.SceneRunning` uses it, because NewEventPlayerMove runs on during scenes. noScriptRunning, g_PadMove, est, syust and ewflg say nothing useful. The chime plays when such a script ends after a line of dialogue or after at least 1.5 seconds, so doors stay silent.
@@ -177,3 +177,36 @@ Suikoden II (GSD2)
 - Played: Suikoden I from upstairs in the McDohl house to the second room of Magician's Island; Suikoden II from the first tent to the woods path.
 - Offline, with the real StoryGuide code at 197 points of Suikoden I's main story: 129 right, 42 scenes that play by themselves, 19 within six flags, 7 wrong. At 17 of the right ones no way on foot is known, so nothing is listed there.
 - Generators are in `tools/story`. They need game data extracted locally, which is not in the repo.
+
+### Suikoden II: boxes to push (2026-12-31, positions measured in play, the new code itself UNTESTED in play)
+
+- Found from the scripts: a condition 14 (slot, column) or 15 (slot, rows) whose event sets the flag it waits for. Only two rooms have them: the fortress storeroom (vb11.2) and vg15.3.
+- A box at (x, y) blocks columns x to x+3 and rows y-3 to y. Walk against it to push it, in any of the four directions.
+- Unfinished boxes are listed as story steps with way and distance. Auto-walk goes to the far side and pushes until the box is in place, or gives up after 2.5 seconds without movement.
+- An invisible box (otyp 4) seems to answer only from the middle of a side. The storeroom rope at (168,218), 16x16, did nothing from (167,218) and answered from (167,220). Such objects are now announced at their middle.
+- A step in another room on the same map now goes through the exit that leads there.
+
+### World maps (2026-12-31, tested in play in both games)
+- Suikoden II: the world map is area 12 and its region letter is the town number. The player is moved by `EVENTCON.EventPlayerMove2` (captured by NavProbe). Towns are ordinary exits of the region. `Gsd2Rooms.OnWorldMap`. NavProbe.Tick says "World map" on arrival.
+- Suikoden II exits carry the story flags of their scripts (`Exit.Ways`, `Exit.Open`). An exit that only a story scene can use is hidden while its flags do not fit. The fortress has one to the world map (166/32).
+- Suikoden I: `Fmain_c` runs the world map, not Village_c; `Gsd1World` captures it from `fieldMain`. All rules are read from the game's own code:
+  - `FIELD_WORK.field_index` is 160 cells wide. The player at (map_offsetX, map_offsetY) stands on cell (x + 15, y + 9). x ends at 129, y at 102.
+  - On foot a cell is open when its number is `FIELD_DATA.atari` or more; in regions 0 and 11 also 0x4c and 0xa1. Aboard ship (`field_apx` 1) only up to 0x14, plus the whirlpools once they can be crossed.
+  - `map_info` lists the places. One covers cells (villageZX + 10, villageZY + 8), two by two. `VillageEnterCheck(inCheck)` says whether it is open; the first open one at a spot wins (the castle has one per size, the elves' village two).
+  - Exits: 254 and 255 stay in the region, 251 = region number, x, y, 250 = place n of region r. Region numbers 0 to 10 are the letters a to k, 11 is z (Gregminster at the end), 9 is the lake.
+- In the story lists a region is a room, "wa.0" and so on, so the next step is found across regions. `tools/story/g1a.py` holds the places of each region.
+- Every other place swallows whoever steps on it, so routes go around them. A random battle ends an auto-walk.
+- Not checked in play: ships and the lake in Suikoden I, and every region but the first in both games.
+
+### Shops, inns and other counters (2026-12-31, tested in play in both games)
+- One reader for both: `UI/WindowReader.cs`. The windows are children of `UI_Root/UI_Canvas_Root` named `window_*`. The selected row is the one under the bar `boxtile(Clone)`; texts are `text/index_N` (II) or `text/sprt_N` (I).
+- Suikoden I keeps closed windows with their old words. Their `text` child is switched off.
+- Suikoden II marks headings #FFEA6B and unavailable rows #5E5E5E. The purse is the small window with "potch", the price the big one. Suikoden I has neither colors nor the word; its purse is the window that holds only a number, the keeper speaks in style `_17`.
+- Tested: armor shop, item shop and inn (II), item shop buying and selling (I). Same windows but not opened yet: blacksmith, rune shop, appraiser, trading post.
+
+### Battles (2026-12-31, tested in play in both games)
+- `UI/BattleNarrator.cs` watches `battle_work.pm_data` ten times a second: party first (`player_kazu`), then enemies (`monster_kazu`). Suikoden II works out a round before showing it, so its hits come from `disp_damage` (top bit = healing); in Suikoden I hp itself changes, and entry 0 of the list is empty.
+- The party window follows the places, and in Suikoden I the back row steps forward when somebody falls. Fighters are tied to names once, at the start.
+- Suikoden I keeps the battle screen object after the fight. Having control again is what ends a battle here.
+- **Never hook one native address twice.** The compiler gives identical methods of the two games one shared address (`UIBattleManager.OpenDialogWindowUI`). Hooking it for each game crashed the game in coreclr on the first message. `BattleReader.One` checks the address. All 83 hooks were compared with every method address of the four game DLLs: no other is hooked twice.
+- `Village_c.BLDAtariCheck` throws while a door is loading. That used to switch off the building walls for the whole session; it now rests for a second.

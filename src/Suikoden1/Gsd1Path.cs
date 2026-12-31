@@ -247,7 +247,17 @@ internal static partial class Gsd1Path
     // and levels 2 and 3 return 0 everywhere, so the range is small and layer_no
     // sits inside it.
     private static MethodInfo _bld;
-    private static bool _bldMissing;
+    // The check throws while a door is loading the next map. That used to switch the
+    // buildings off for the whole session, and routes then led straight through walls.
+    private static float _bldRestUntil = -1f;
+    private static bool _bldMissing => Time.realtimeSinceStartup < _bldRestUntil;
+
+    private static void RestBuildings()
+    {
+        _bldRestUntil = Time.realtimeSinceStartup + 1f;
+        _levelsFor = null;
+        _bldCache.Clear();
+    }
     private static readonly Dictionary<int, int> _bldCache = new Dictionary<int, int>();
     private static int _bldLevel = 1;
     private static bool _bldEnabled = true;
@@ -312,8 +322,8 @@ internal static partial class Gsd1Path
                     }
                     catch (Exception e)
                     {
-                        _bldMissing = true;
-                        Plugin.Logger.LogWarning($"[Nav1] BLDAtariCheck threw at ({x},{y}) level {level}: {e.Message}; buildings ignored.");
+                        RestBuildings();
+                        Plugin.Logger.LogWarning($"[Nav1] BLDAtariCheck threw at ({x},{y}) level {level}: {e.InnerException?.Message ?? e.Message}; trying again later.");
                         return;
                     }
                 }
@@ -350,10 +360,11 @@ internal static partial class Gsd1Path
         }
         catch (Exception e)
         {
-            // One failure disables the layer for the session rather than throwing
-            // per cell: a half-applied collision layer is worse than none.
-            _bldMissing = true;
-            Plugin.Logger.LogWarning($"[Nav1] BLDAtariCheck failed at ({cx},{cy}): {e.Message}; buildings ignored.");
+            // One failure rests the layer for a moment rather than throwing per
+            // cell: a half-applied collision layer is worse than none.
+            RestBuildings();
+            Plugin.Logger.LogWarning($"[Nav1] BLDAtariCheck failed at ({cx},{cy}): {e.InnerException?.Message ?? e.Message}; trying again later.");
+            return 0;
         }
         _bldCache[key] = mask;
         return mask;
@@ -364,6 +375,7 @@ internal static partial class Gsd1Path
     {
         if (sx < 0 || sy < 0) return true;
         if (_avoid.Contains(CellKey(sx, sy))) return true;
+        if (Gsd1World.On) return Gsd1World.Blocked(sx, sy) || _towns.Contains(CellKey(sx, sy));
         if (TileMask(sx, sy) != 0) { _gndBlocks++; return true; }
         if (BuildingMask(sx, sy) != 0) { _bldBlocks++; return true; }
         return false;
@@ -600,9 +612,63 @@ internal static partial class Gsd1Path
         }
     }
 
+    // The other places on the world map swallow whoever steps on them: routes go around.
+    private static readonly HashSet<int> _towns = new HashSet<int>();
+
+    private static void AddPlaces()
+    {
+        int i = 0;
+        foreach (var p in Gsd1World.Places().Where(p => p.Name != null))
+        {
+            var (x, y) = Nearest(p.Cells);
+            _targets.Add(new Target { Name = p.Name, To = p.To, Cells = p.Cells, TileX = x, TileY = y,
+                                      Cat = Category.Doors, Ordinal = i++, Id = "town:" + p.To });
+        }
+    }
+
+    private static List<Node> WorldRoute(Target t)
+    {
+        Gsd1World.Load(true);
+        var goals = (t.Cells ?? new List<int[]> { new[] { t.TileX, t.TileY } }).ToList();
+        int px = PlayerTileX(), py = PlayerTileY();
+        _towns.Clear();
+        foreach (var p in Gsd1World.Places())
+            foreach (var c in p.Cells)
+                if (!goals.Any(g => g[0] == c[0] && g[1] == c[1])) _towns.Add(CellKey(c[0], c[1]));
+        try
+        {
+            foreach (var g in goals.OrderBy(g => Math.Abs(g[0] - px) + Math.Abs(g[1] - py)))
+                if (!Blocked(g[0], g[1]) && FindPath(px, py, g[0], g[1], 160) is { } path) return path;
+            return null;
+        }
+        finally { _towns.Clear(); }
+    }
+
+    // Player-marked places (diary, bed, anything the game cannot label).
+    private static void AddMarks()
+    {
+        try
+        {
+            string mapKey = Gsd1Names.MapKey(_village);
+            var marks = Gsd1Marks.ForMap(mapKey);
+            for (int i = 0; i < marks.Count; i++)
+            {
+                var m = marks[i];
+                _targets.Add(new Target
+                {
+                    Name = string.IsNullOrEmpty(m.Label) ? $"place {i + 1}" : m.Label,
+                    TileX = m.X, TileY = m.Y, Cat = Category.Marks, Ordinal = i,
+                    Id = $"mark:{m.X},{m.Y}",
+                });
+            }
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning($"[Nav1] mark load failed: {e.Message}"); }
+    }
+
     private static void RefreshTargets()
     {
         _targets.Clear();
+        if (Gsd1World.On) { AddPlaces(); AddMarks(); FinishTargets(); return; }
 
         AddHumans("map_human", Category.People, "person");
 
@@ -640,23 +706,7 @@ internal static partial class Gsd1Path
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[Nav1] learned-exit load failed: {e.Message}"); }
 
-        // Player-marked places (diary, bed, anything the game cannot label).
-        try
-        {
-            string mapKey = Gsd1Names.MapKey(_village);
-            var marks = Gsd1Marks.ForMap(mapKey);
-            for (int i = 0; i < marks.Count; i++)
-            {
-                var m = marks[i];
-                _targets.Add(new Target
-                {
-                    Name = string.IsNullOrEmpty(m.Label) ? $"place {i + 1}" : m.Label,
-                    TileX = m.X, TileY = m.Y, Cat = Category.Marks, Ordinal = i,
-                    Id = $"mark:{m.X},{m.Y}",
-                });
-            }
-        }
-        catch (Exception e) { Plugin.Logger.LogWarning($"[Nav1] mark load failed: {e.Message}"); }
+        AddMarks();
 
         // Doors from VILLAGE_WORK. Village_c.v_work is a DIRECT field; the old
         // reader looked for it on effect_work, which has no such member, so this
@@ -727,6 +777,12 @@ internal static partial class Gsd1Path
         // With the map's own exits known, a learned one is only the tile where the
         // player once arrived, not a second way out.
         if (_targets.Exists(t => t.Cat == Category.Doors && !t.Learned)) _targets.RemoveAll(t => t.Learned);
+        FinishTargets();
+    }
+
+    /// <summary>The story step, the chosen category, the order, and the same choice as before.</summary>
+    private static void FinishTargets()
+    {
 
         if (_category is Category.All or Category.Story) AddStory();
 
@@ -933,6 +989,7 @@ internal static partial class Gsd1Path
 
     internal static (int X, int Y, int, int) Place()
     {
+        if (Gsd1World.On) return (Gsd1World.X, Gsd1World.Y, Gsd1World.Moving, 0);
         var player = UiText.Member(_village, "player");
         return (PlayerTileX(), PlayerTileY(),
                 NavProbeShared.ToInt(UiText.Member(player, "map_dx")),
@@ -943,14 +1000,14 @@ internal static partial class Gsd1Path
     /// disturbing the list the player is browsing.</summary>
     internal static void CollectSpots(List<Spot> into)
     {
-        if (_village == null) return;
+        if (_village == null && !Gsd1World.On) return;
         var browsing = _targets;
         _targets = new List<Target>();
         _collecting = true;
         try
         {
-            AddEvents();
-            AddHumans("map_human", Category.People, "person");
+            if (Gsd1World.On) AddPlaces();
+            else { AddEvents(); AddHumans("map_human", Category.People, "person"); }
             AddStory();
             _targets.RemoveAll(t => t.Cat == Category.Story && !t.Zone);   // already there as a person or exit
             NumberRepeatedNames();
@@ -1074,7 +1131,8 @@ internal static partial class Gsd1Path
                                                           : place == "outside" ? place : "in " + place);
                 _targets.Add(new Target { Cat = Category.Story, Id = "story:way", TileX = exit.TileX, TileY = exit.TileY,
                                           Press = exit.Press, Cells = exit.Cells ?? new List<int[]> { new[] { exit.TileX, exit.TileY } },
-                                          Name = $"{StepWord(s)}{(what == null ? "" : ": " + what)}, through the {exit.Name}" });
+                                          Name = !Gsd1World.On ? $"{StepWord(s)}{(what == null ? "" : ": " + what)}, through the {exit.Name}"
+                                               : $"{StepWord(s)}: {(what == null || what == "in " + exit.Name ? "" : what + ", ")}go to {exit.Name}" });
                 return;
             }
         }
@@ -1220,12 +1278,14 @@ internal static partial class Gsd1Path
 
     private static int PlayerTileX()
     {
+        if (Gsd1World.On) return Gsd1World.X;
         try { return NavProbeShared.ToInt(UiText.Member(UiText.Member(_village, "player"), "map_x")); }
         catch { return 0; }
     }
 
     private static int PlayerTileY()
     {
+        if (Gsd1World.On) return Gsd1World.Y;
         try { return NavProbeShared.ToInt(UiText.Member(UiText.Member(_village, "player"), "map_y")); }
         catch { return 0; }
     }
@@ -1325,6 +1385,7 @@ internal static partial class Gsd1Path
     /// <summary>The cell route to a target, or null. Speaks nothing.</summary>
     private static List<Node> Route(Target t)
     {
+        if (Gsd1World.On) return WorldRoute(t);
         // Fresh collision reads per request, so a map change can never leave
         // stale walkability behind.
         _tileCache.Clear();
@@ -1450,6 +1511,16 @@ internal static partial class Gsd1Path
     // ── Input ───────────────────────────────────────────────────────────────
     private static bool _j, _k, _l, _p, _m, _n;
 
+    private static void SayWhere()
+    {
+        int x = PlayerTileX(), y = PlayerTileY();
+        int Far(Gsd1World.Place p) => p.Cells.Min(c => Math.Abs(c[0] - x) + Math.Abs(c[1] - y));
+        var near = Gsd1World.Places().Where(p => p.Name != null).OrderBy(Far).FirstOrDefault();
+        if (near == null) { Narration.Label("World map"); return; }
+        var (tx, ty) = Nearest(near.Cells);
+        Narration.Label($"World map. Nearest place: {near.Name}, {Bearing(x, y, tx, ty)}");
+    }
+
     /// <summary>M — record the player's current tile, naming it by ear.</summary>
     private static void MarkHere()
     {
@@ -1464,9 +1535,11 @@ internal static partial class Gsd1Path
         });
     }
 
-    public static void Tick(object village)
+    public static void Tick(object village, bool world)
     {
-        if (!Enabled || village == null) return;
+        if (!Enabled) return;
+        if (world) { if (!Gsd1TextInput.Tick()) Keys(); return; }
+        if (village == null) return;
         if (!Bind(village)) return;
 
         // Watch for map transitions so stairs and doorways become known targets.
@@ -1505,7 +1578,11 @@ internal static partial class Gsd1Path
         // Text entry owns the keyboard while open, so navigation keys must not
         // also fire — otherwise typing a name would cycle targets underneath it.
         if (Gsd1TextInput.Tick()) return;
+        Keys();
+    }
 
+    private static void Keys()
+    {
         try
         {
             var kb = Keyboard.current;
@@ -1541,14 +1618,14 @@ internal static partial class Gsd1Path
             // diary desk that saves the game, a bed) are indistinguishable inside
             // map_tatemono, which carries no interactable flag.
             bool m = kb[Key.M].isPressed;
-            if (m && !_m) { if (shift) Gsd1Place.Announce(); else MarkHere(); }
+            if (m && !_m) { if (!shift) MarkHere(); else if (Gsd1World.On) SayWhere(); else Gsd1Place.Announce(); }
             _m = m;
 
             // N — name the room the player is standing in, by ear. Separate from
             // M because they are different things: M records a TILE to walk back
             // to, N names the MAP itself, which is what Shift+M reads out.
             bool nk = kb[Key.N].isPressed;
-            if (nk && !_n) Gsd1Place.NameHere(_village);
+            if (nk && !_n && !Gsd1World.On) Gsd1Place.NameHere(_village);
             _n = nk;
 
             _j = j; _k = k; _l = l; _p = p;

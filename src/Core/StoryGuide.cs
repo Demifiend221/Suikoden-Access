@@ -216,7 +216,7 @@ internal sealed class StoryGuide
             if (ride && at != from && _rides.TryGetValue(at, out var lands)) Reach(lands, 1);
             if (!_ways.TryGetValue(at, out var next)) continue;
             foreach (var n in at == from && doors != null ? doors : next)
-                Reach(n, n == "world" || at == "world" ? 4 : 1);
+                Reach(n, n[0] == 'w' || at[0] == 'w' ? 4 : 1);
 
             void Reach(string n, int step)
             {

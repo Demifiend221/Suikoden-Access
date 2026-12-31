@@ -85,6 +85,8 @@ internal static class TitleProbe
         if (!Enabled) return;
 
         ConfigReader.Tick();            // per-frame settle for the settings readout
+        WindowReader.Tick();            // shops and other facilities
+        BattleNarrator.Tick();          // damage, results
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
@@ -271,14 +273,21 @@ internal static class Narration
         Speech.Speak(s, true);
     }
 
-    private static string _pendingText;
+    private static Func<string> _pendingText;
     private static float _pendingAt;
+    private static string _lastPending;
+    private static float _lastPendingAt = -999f;
 
     // Speak shortly after now. Used where a message is announced at the very moment
     // the next screen loads, and would otherwise be cut off before it is heard.
     public static void LabelAfter(float delay, string s)
     {
-        if (string.IsNullOrWhiteSpace(s)) return;
+        if (!string.IsNullOrWhiteSpace(s)) LabelAfter(delay, () => s);
+    }
+
+    /// <summary>The words are asked for when it is time to speak them.</summary>
+    public static void LabelAfter(float delay, Func<string> s)
+    {
         _pendingText = s;
         _pendingAt = Time.realtimeSinceStartup + delay;
     }
@@ -301,6 +310,14 @@ internal static class Narration
         _desc = t; _descAt = now; _descSpoken = false;
         if (_pendLabel != null) FlushLabel();               // speak it with its label now
     }
+
+    /// <summary>Forget a description that has not been spoken yet.</summary>
+    public static void DropDescription() { if (!_descSpoken) { _descSpoken = true; _desc = null; } }
+
+    /// <summary>This very line was read out a moment ago.</summary>
+    public static bool JustRead(string s) => _descSpoken && s == _desc && Time.realtimeSinceStartup - _descAt < 3f;
+
+    public static void CancelPending() => _pendingText = null;
 
     public static bool AwaitingLabel => _pendLabel != null;
 
@@ -328,7 +345,12 @@ internal static class Narration
         float now = Time.realtimeSinceStartup;
 
         if (_pendingText != null && now >= _pendingAt)
-        { var t = _pendingText; _pendingText = null; Label(t); }
+        {
+            var t = _pendingText(); _pendingText = null;
+            // A window that opens sets its cursor twice.
+            if (t != _lastPending || now - _lastPendingAt > 1f) Label(t);
+            _lastPending = t; _lastPendingAt = now;
+        }
 
         if (_pendLabel != null && now >= _pendLabelAt) FlushLabel();
 
@@ -1731,7 +1753,7 @@ internal static class SaveLoadReader
         // A gap since the last Exec means the screen closed and reopened, so the
         // save-point check arms again for the next visit.
         float now = Time.realtimeSinceStartup;
-        if (now - _lastExecAt > 1f) _notedSaveScreen = false;
+        if (now - _lastExecAt > 1f) { _notedSaveScreen = false; _last = ""; _lastIndex = int.MinValue; }   // read its slot again
         _lastExecAt = now;
         _ownsUntil = now + 0.5f;
 
@@ -1828,7 +1850,6 @@ internal static class SaveLoadReader
             // Exec runs every frame. Nothing below is worth doing unless the
             // highlighted slot actually changed.
             if (idx == _lastIndex) return;
-            _lastIndex = idx;
 
             object list = UiText.Member(__instance, "saveLoadItemList")
                        ?? UiText.Member(__instance, "itemList");
@@ -1839,7 +1860,9 @@ internal static class SaveLoadReader
             string say = string.Join(", ", Tidy(UiText.All(slot)));
 
             // Exec runs every frame, so log only when it actually changes.
-            if (string.IsNullOrWhiteSpace(say) || say == _last) return;
+            if (string.IsNullOrWhiteSpace(say)) return;      // not filled in yet: look again
+            _lastIndex = idx;
+            if (say == _last) return;
             Plugin.Logger.LogInfo($"[Save] index={idx} -> '{say}'");
             _last = say;
             if (TitleProbe.SpeakChanges) Narration.Label(say);
@@ -2150,11 +2173,14 @@ internal static class BattleReader
             // and a WindowText field, so the message is read when it opens.
             // UIBattleDialog.OpenWindow was patched but never fired, so the message
             // box is opened through the manager instead.
-            var mgr = Gsd.FindAnywhere("UIBattleManager");
-            if (mgr != null) n += One(h, mgr, "OpenDialogWindowUI", nameof(MessagePost), done);
-
-            // Entering a fight is otherwise unannounced.
-            if (mgr != null) n += One(h, mgr, "CreateBattleUI", nameof(BattleStartPost), done);
+            // Each game has a manager of its own.
+            var managers = new[] { "GSD1.dll", "GSD2.dll" }.Select(d => Gsd.FindIn(d, "UIBattleManager")).Where(x => x != null).ToList();
+            foreach (var mgr in managers)
+            {
+                n += One(h, mgr, "OpenDialogWindowUI", nameof(MessagePost), done);
+                // Entering a fight is otherwise unannounced.
+                n += One(h, mgr, "CreateBattleUI", nameof(BattleStartPost), done);
+            }
 
             var dlg = Gsd.FindAnywhere("UIBattleDialog");
             if (dlg != null) n += One(h, dlg, "OpenWindow", nameof(DialogPost), done);
@@ -2165,9 +2191,11 @@ internal static class BattleReader
 
             // Some attacks and items hit every enemy or the whole party rather than
             // one target, which is invisible without the screen.
-            if (mgr != null) n += One(h, mgr, "SetCustomCursorUI", nameof(TargetTypePost), done);
+            foreach (var mgr in managers) n += One(h, mgr, "SetCustomCursorUI", nameof(TargetTypePost), done);
             var ub = Gsd.FindAnywhere("UIBattle");
             if (ub != null) n += One(h, ub, "SetCustomCursor", nameof(TargetTypePost), done);
+
+            n += BattleNarrator.Hook((type, method, post) => One(h, type, method, post, done, typeof(BattleNarrator)), main);
 
             Plugin.Logger.LogInfo($"[Battle] hooked {n} methods on UIBattleMain.");
             return n > 0;
@@ -2177,7 +2205,20 @@ internal static class BattleReader
 
     // Declared on this type only, patched once, and a miss is reported rather than
     // silently returning zero (which previously looked like a runtime problem).
-    private static int One(Harmony h, Type t, string name, string postfix, HashSet<MethodInfo> done)
+    private static readonly HashSet<long> _hookedAt = new();
+
+    private static long NativeAddress(MethodInfo m)
+    {
+        try
+        {
+            var field = Il2CppInterop.Common.Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod(m);
+            var info = field == null ? IntPtr.Zero : (IntPtr)field.GetValue(null);
+            return info == IntPtr.Zero ? 0 : System.Runtime.InteropServices.Marshal.ReadInt64(info);
+        }
+        catch { return 0; }
+    }
+
+    private static int One(Harmony h, Type t, string name, string postfix, HashSet<MethodInfo> done, Type from = null)
     {
         try
         {
@@ -2185,7 +2226,11 @@ internal static class BattleReader
                                       BindingFlags.Instance | BindingFlags.DeclaredOnly);
             if (m == null) { Plugin.Logger.LogWarning($"[Battle] {t.Name}.{name} NOT DECLARED."); return 0; }
             if (m.IsAbstract || !done.Add(m)) return 0;
-            h.Patch(m, postfix: new HarmonyMethod(typeof(BattleReader), postfix));
+            // The compiler gives identical methods of the two games one shared address.
+            // Hooking that twice crashes the game on the first call.
+            long at = NativeAddress(m);
+            if (at != 0 && !_hookedAt.Add(at)) { Plugin.Logger.LogInfo($"[Battle] {t.Name}.{name} is already patched through the other game."); return 0; }
+            h.Patch(m, postfix: new HarmonyMethod(from ?? typeof(BattleReader), postfix));
             Plugin.Logger.LogInfo($"[Battle] patched {t.Name}.{name}");
             return 1;
         }
@@ -2224,23 +2269,25 @@ internal static class BattleReader
         {
             var msg = (__args != null && __args.Length > 0) ? Convert.ToString(__args[0]) : null;
             Plugin.Logger.LogInfo($"[Battle] message box: '{msg}'");
-            if (string.IsNullOrWhiteSpace(msg)) return;
+            if (string.IsNullOrWhiteSpace(msg) || !NewMessage(msg)) return;
             _last = ""; _lastAt = 0f;
-            if (TitleProbe.SpeakChanges) Narration.Label(msg.Trim());
+            if (TitleProbe.SpeakChanges) Narration.Label(Once(msg));
         }
         catch { }
     }
 
     private static string _lastTargetType = "";
     private static float _battleStartAt = -999f;
-    private static float _commandOpenedAt = -999f;
+    private static string _unit, _lastWindow;
+    private static float _unitAt = -999f;
 
     private static void BattleStartPost()
     {
         float now = Time.realtimeSinceStartup;
         if (now - _battleStartAt < 5f) return;
         _battleStartAt = now;
-        _last = ""; _lastTargetType = "";
+        _last = ""; _lastTargetType = ""; _lastWindow = _unit = null;
+        BattleNarrator.Start();
         Plugin.Logger.LogInfo("[Battle] battle started");
         if (TitleProbe.SpeakChanges) Narration.Label("Battle started");
     }
@@ -2269,20 +2316,39 @@ internal static class BattleReader
         catch { }
     }
 
-    private static void WindowOpenedPost(object[] __args)
+    private static void WindowOpenedPost(object __instance, object[] __args)
     {
         try
         {
+            BattleNarrator.Note(__instance);
             var w = (__args != null && __args.Length > 0) ? Convert.ToString(__args[0]) : null;
             Plugin.Logger.LogInfo($"[Battle] window opened: {w}");
 
-            // The Unit row that follows a Command window opening identifies whose
-            // turn it is — see Announce.
-            if (string.Equals(w, "Command", StringComparison.OrdinalIgnoreCase))
-                _commandOpenedAt = Time.realtimeSinceStartup;
+
         }
         catch { }
     }
+
+    // A message passes through the manager, the box and the dialogue lines: once is enough.
+    private static string _message;
+    private static float _messageAt = -999f;
+
+    // The auto-battle banner is one word three times over, for looks.
+    internal static string Once(string s)
+    {
+        var parts = Dlg.Clean(s).Split(new[] { '◇', '\u3000' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0).Distinct().ToList();
+        return string.Join(" ", parts);
+    }
+
+    private static bool NewMessage(string s)
+    {
+        s = Dlg.Clean(s);
+        bool again = IsMessage(s);
+        _message = s; _messageAt = Time.realtimeSinceStartup;
+        return !again;
+    }
+
+    internal static bool IsMessage(string s) => s == _message && Time.realtimeSinceStartup - _messageAt < 5f;
 
     private static void DialogPost(object __instance, object[] __args)
     {
@@ -2293,9 +2359,9 @@ internal static class BattleReader
             var say = !string.IsNullOrWhiteSpace(shown) ? shown : passed;
 
             Plugin.Logger.LogInfo($"[Battle] dialog opened: arg='{passed}' text='{shown}'");
-            if (string.IsNullOrWhiteSpace(say)) return;
+            if (string.IsNullOrWhiteSpace(say) || !NewMessage(say)) return;
             _last = say; _lastAt = Time.realtimeSinceStartup;
-            if (TitleProbe.SpeakChanges) Narration.Label(say.Trim());
+            if (TitleProbe.SpeakChanges) Narration.Label(Once(say));
         }
         catch { }
     }
@@ -2305,6 +2371,8 @@ internal static class BattleReader
     // each frame was the expensive part, so while the cursor stays on the same row
     // it is rebuilt at most ten times a second; a label that changes under a still
     // cursor is still caught within 0.1 s.
+    private static int _lastEnemy = -1;
+    private static string _unitRow;
     private static string _lastRow = "";
     private static float _lastReadAt = -999f;
 
@@ -2317,21 +2385,24 @@ internal static class BattleReader
 
         var labels = LabelsOf(main, windowKey, window);
         string say = (index >= 0 && index < labels.Count) ? labels[index] : null;
+        // The enemy window has a cell for every place, the empty ones too.
+        bool enemy = window == "Enemy" && BattleNarrator.Enemy(index) != null;
+        if (enemy) say = BattleNarrator.Enemy(index);
+        else if (window == "Enemy" && _lastEnemy != index) Plugin.Logger.LogInfo($"[Battle] no enemy at {index}");
+        if (window == "Enemy") _lastEnemy = index;
 
         if (string.IsNullOrWhiteSpace(say)) return;
 
         // Three enemies of the same kind share one name and are indistinguishable,
         // so repeated labels get their position among the duplicates.
-        say = Disambiguate(labels, index, say);
+        // Not for the commands: "Fight" is drawn twice, and that made it "Fight 1".
+        if (!enemy && window is not ("Command" or "Common")) say = Disambiguate(labels, index, say);
 
-        // A Unit row right after the Command window opens is the character now
-        // choosing an action, rather than a target being picked.
-        if (string.Equals(window, "Unit", StringComparison.OrdinalIgnoreCase) &&
-            Time.realtimeSinceStartup - _commandOpenedAt < 1.5f)
-        {
-            var who = say.Split(',')[0].Trim();
-            if (!string.IsNullOrEmpty(who)) say = who + "'s turn";
-        }
+        bool unit = string.Equals(window, "Unit", StringComparison.OrdinalIgnoreCase);
+        if (unit && row != _unitRow) { _unit = say.Split(',')[0].Trim(); _unitAt = t0; }
+        _unitRow = unit ? row : null;
+        bool entered = window != _lastWindow;
+        _lastWindow = window;
 
         // Keyed on the row, not just the text: moving between two identically named
         // enemies is a real move and must be announced.
@@ -2344,8 +2415,38 @@ internal static class BattleReader
         Plugin.Logger.LogInfo($"[Battle] {window}[{index}] -> '{say}' ({labels.Count} labels)");
 
         // Row first, then the description underneath it, as one utterance.
-        if (TitleProbe.SpeakChanges) Narration.LabelWithDescription(say);
+        if (!TitleProbe.SpeakChanges) return;
+        if (unit) { Narration.LabelAfter(0.25f, BattleNarrator.Health(index) ?? say); return; }
+        if (Summary.TryGetValue(window ?? "", out var field))
+        {
+            // What it does stands in a box beside the list, filled in after the cursor moves.
+            Narration.LabelAfter(0.15f, () =>
+            {
+                var box = UiText.Visible(UiText.Member(main, field));
+                string what = box.Count == 0 ? null : Dlg.Clean(DescriptionReader.StripTags(box[^1]));
+                return string.IsNullOrEmpty(what) || say.StartsWith(what, StringComparison.Ordinal) ? say : say + ". " + what;
+            });
+            return;
+        }
+        // The Unit row set just before the commands is whose turn it is, not a target.
+        // The two games open the window itself at different moments, so go by the rows.
+        if (window == "Command" && _unit != null && now - _unitAt < 0.5f)
+        { say = _unit + "'s turn. " + say; _unit = null; Narration.CancelPending(); }
+        if (entered && window == "Common")
+        {
+            BattleNarrator.Note(main);
+            var before = BattleNarrator.TakeOpening() ?? BattleNarrator.TakeRound();
+            if (before != null) say = before + ". " + say;
+        }
+        if (window == "Enemy") { Narration.Label(say); return; }
+        Narration.LabelWithDescription(say);
     }
+
+    private static readonly Dictionary<string, string> Summary = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Item", "m_summaryItem" }, { "Bag", "m_summaryBag" }, { "Magic", "m_summaryMagic" },
+        { "Emblem", "m_summaryEmblem" }, { "Unite", "m_summaryUnite" },
+    };
 
     private static string Disambiguate(List<string> labels, int index, string say)
     {
@@ -2504,7 +2605,7 @@ internal static class DescriptionReader
 
     // TextMeshPro markup ("<color=#FFFCF4>...</color>") would otherwise be
     // read out as tag soup.
-    private static string StripTags(string s)
+    internal static string StripTags(string s)
     {
         if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return s;
         var sb = new System.Text.StringBuilder(s.Length);
@@ -2537,6 +2638,7 @@ internal static class DescriptionReader
             _spoken[id] = __0;
 
             var text = StripTags(__0).Trim();
+            if (text.IndexOf('◇') >= 0) text = BattleReader.Once(text);
             if (string.IsNullOrEmpty(text)) return;
 
             // The village name plate. Suikoden 1 types it out one character at a
@@ -2551,6 +2653,7 @@ internal static class DescriptionReader
                 return;
             }
             if (header) return;
+            if (nm == "index_0" && WindowReader.Active) return;   // read with its row and price instead
 
             if (nm == LoadingSignal)
             {

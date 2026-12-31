@@ -27,6 +27,11 @@ internal static class Gsd2Rooms
         public string Name;
         public string To;                                // "va01.1", "world", or null when not known
         public int ToX, ToY;
+        /// <summary>The story flags each script behind this exit asks for.</summary>
+        internal readonly List<(int Byte, int Bit, bool Set)[]> Ways = new();
+        /// <summary>At least one of its scripts would run now. A passage for one night of
+        /// the story is there in the data all along, but stays shut.</summary>
+        public bool Open => Ways.Count == 0 || Ways.Exists(w => w.All(f => Gsd2Story.IsSet((f.Byte, f.Bit)) == f.Set));
         public string Id => $"exit:{X0},{X1},{Y0},{Y1}";
     }
 
@@ -161,6 +166,7 @@ internal static class Gsd2Rooms
         try
         {
             var mdat = UiText.Member(ec, "mdat");
+            if (mdat is UnityEngine.Object asset && asset == null) { Clear(); return; }   // unloaded, as in a battle
             string file = (mdat as UnityEngine.Object)?.name?.Replace("(Clone)", "").Trim().ToLowerInvariant();
             int map = NavProbeShared.ToInt(UiText.Member(ec, "mno"));
             if (string.IsNullOrEmpty(file) || map < 0) { Clear(); return; }
@@ -184,10 +190,34 @@ internal static class Gsd2Rooms
     private static void Clear()
     {
         _file = null; _map = -1; _town = null;
-        _exits.Clear(); _objects.Clear(); _answers.Clear(); _titles.Clear(); _people.Clear(); _localNames.Clear();
+        _exits.Clear(); _pushes.Clear(); _objects.Clear(); _answers.Clear(); _titles.Clear(); _people.Clear(); _localNames.Clear();
     }
 
-    private sealed class Door { public int X0, X1, Y0, Y1, Dir = -1, Area = -1, Town, Map, X, Y; public bool Other; }
+    /// <summary>Something to push: the script waits until it stands at a certain place.</summary>
+    internal sealed class Push
+    {
+        public int Slot, Lo, Hi;
+        public bool Sideways;                            // the place is a column, not a row
+        public readonly List<(int Byte, int Bit)> On = new(), Off = new();
+    }
+
+    private static readonly List<Push> _pushes = new();
+    public static List<Push> Pushes(object ec) { Load(ec); return _pushes; }
+
+    // Condition 14 is slot and column, 15 slot and rows. The scripts of moving people use
+    // them too, so only one that then sets the very flag it was waiting for counts.
+    private static void ReadPush(List<int[]> form, List<int[]> com)
+    {
+        var at = form.FindAll(c => c[0] is 14 or 15);
+        if (at.Count != 1 || form.Exists(c => c[0] is not (0 or 3 or 4 or 14 or 15))) return;
+        var p = new Push { Slot = at[0][1], Sideways = at[0][0] == 14, Lo = at[0][2], Hi = at[0][0] == 14 ? at[0][2] : at[0][3] };
+        foreach (var c in form)
+            if (c[0] == 3) p.On.Add((c[1], c[2]));
+            else if (c[0] == 4) p.Off.Add((c[1], c[2]));
+        if (com.Exists(c => c[0] == 9 && p.Off.Contains((c[1], c[2])))) _pushes.Add(p);
+    }
+
+    private sealed class Door { public int X0, X1, Y0, Y1, Dir = -1, Area = -1, Town, Map, X, Y; public bool Other; public (int, int, bool)[] Flags; }
 
     private static void Read(object data)
     {
@@ -206,13 +236,14 @@ internal static class Gsd2Rooms
             if (raw == null) continue;
             var form = Walk(Bytes(UiText.Member(raw, "eventForm")), FormLength, false);
             var com = Walk(Bytes(UiText.Member(raw, "eventCom")), Length, true);
+            ReadPush(form, com);
             var talk = form.Find(c => c[0] == 5);
             if (talk != null) _answers.Add(talk[1]);
             if (talk != null && talk[1] >= FirstObject && IsSaveOrb(Bytes(UiText.Member(raw, "eventCom"))))
                 _objects[talk[1]] = "save point";
             else if (talk != null) ReadObject(talk[1], com, blocks);
 
-            var xs = form.Find(c => c[0] == 1);
+            var xs = form.Find(c => c[0] == 1) ?? Wide(form.Find(c => c[0] == 31));
             var ys = form.Find(c => c[0] == 2);
             if (xs == null || ys == null) continue;
             var facing = form.Find(c => c[0] == 9);
@@ -230,6 +261,7 @@ internal static class Gsd2Rooms
                 Y0 = Math.Min(ys[1], ys[2]), Y1 = Math.Max(ys[1], ys[2]),
                 Dir = facing != null && facing[1] <= 3 ? facing[1] : -1,
                 Other = !same, Area = !same && load != null ? load[2] : -1, Town = !same && load != null ? load[3] : 0,
+                Flags = form.Where(c => c[0] is 3 or 4).Select(c => (c[1], c[2], c[0] == 3)).ToArray(),
                 Map = same ? go[1] : go[2], X = same ? go[2] : go[3], Y = same ? go[3] : go[4],
             });
         }
@@ -245,21 +277,31 @@ internal static class Gsd2Rooms
             // North into a building is a door; any other way out is just an exit.
             bool door = d.Dir == 1 && Labels.ContainsKey(_file) && Outdoors(_file, _map) &&
                         (to == "a building" || Labels.ContainsValue(to));
-            string name = (door ? "door to " : "exit to ") + to;
+            string name = IsWorld(_file) ? to : (door ? "door to " : "exit to ") + to;
             var twin = _exits.Find(e => e.X0 == d.X0 && e.X1 == d.X1 && e.Y0 == d.Y0 && e.Y1 == d.Y1);
             // An empty shop's door can sit one tile off the open one's.
             twin ??= _exits.Find(e => e.X0 == d.X0 && e.X1 == d.X1 && Math.Abs(e.Y0 - d.Y0) <= 1 &&
                                       (e.Name.EndsWith(Empty, StringComparison.Ordinal) || to == Empty));
-            if (twin != null) { if (twin.Name != name) twin.Name = Either(twin.Name, name); continue; }
-            _exits.Add(new Exit { X0 = d.X0, X1 = d.X1, Y0 = d.Y0, Y1 = d.Y1, Dir = d.Dir, Name = name,
-                                 To = GoesTo(d), ToX = d.X, ToY = d.Y });
+            if (twin != null) { twin.Ways.Add(d.Flags); if (twin.Name != name) twin.Name = Either(twin.Name, name); continue; }
+            var exit = new Exit { X0 = d.X0, X1 = d.X1, Y0 = d.Y0, Y1 = d.Y1, Dir = d.Dir, Name = name,
+                                  To = GoesTo(d), ToX = d.X, ToY = d.Y };
+            exit.Ways.Add(d.Flags);
+            _exits.Add(exit);
         }
         JoinStrips();
     }
 
+    // Columns past 255 on the wide world maps: hundreds and the rest, twice.
+    private static int[] Wide(int[] c) => c == null ? null : new[] { 1, c[1] * 100 + c[2], c[3] * 100 + c[4] };
+
+    /// <summary>This is a region of the world map.</summary>
+    public static bool OnWorldMap(object ec) { Load(ec); return IsWorld(_file); }
+    private static bool IsWorld(string file) => file != null && file[0] == 'w';
+
     private static string GoesTo(Door d)
     {
         if (!d.Other) return $"{_file}.{d.Map}";
+        if (d.Area == WorldMap + 1 && d.Town <= 10) return $"w{(char)('a' + d.Town)}.0";
         if (d.Area >= WorldMap) return "world";
         if (d.Area < 0) return null;
         // 250 and up mean "where the area begins", which is its first map.
@@ -282,6 +324,7 @@ internal static class Gsd2Rooms
                     a.Y0 = Math.Min(a.Y0, b.Y0); a.Y1 = Math.Max(a.Y1, b.Y1);
                 }
                 else if ((b.X1 - b.X0 + 1) * (b.Y1 - b.Y0 + 1) > (a.X1 - a.X0 + 1) * (a.Y1 - a.Y0 + 1)) _exits[i] = b;
+                _exits[i].Ways.AddRange((_exits[i] == a ? b : a).Ways);
                 _exits.RemoveAt(k);
                 k = _exits.Count;                        // the joined one may touch others now
             }

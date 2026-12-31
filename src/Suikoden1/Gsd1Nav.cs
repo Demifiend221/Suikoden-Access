@@ -48,13 +48,16 @@ internal static class Gsd1Nav
     internal static object Village => _village;
 
     /// <summary>When Village_c.NewPlayerMove last ran (realtime), or -1.</summary>
-    internal static float CapturedAt { get; private set; } = -1f;
+    internal static float VillageAt { get; private set; } = -1f;
+
+    /// <summary>When the player last had control, in a town or on the world map.</summary>
+    internal static float CapturedAt => Math.Max(VillageAt, Gsd1World.CapturedAt);
 
     /// <summary>Suikoden 1's field is the one running. The launcher can switch
     /// games without restarting the process, and the controller of the game left
     /// behind stays referenced; the one captured MORE RECENTLY is the live one.
     /// In a session that only ever ran one game this is just "captured".</summary>
-    internal static bool Live => _village != null && CapturedAt >= NavProbe.CapturedAt;
+    internal static bool Live => (_village != null || Gsd1World.On) && CapturedAt >= NavProbe.CapturedAt;
     private static bool _f11Down;
     private static bool _f12Down;
     private static bool _f6Down;
@@ -83,7 +86,9 @@ internal static class Gsd1Nav
             return;
         }
 
-        if (Live)
+        Gsd1World.Tick();
+        if (Live && Gsd1World.On) Gsd1Story.Guide.Tick();
+        else if (Live)
         {
             // Every frame, not once a second: a cell the player has stood on is
             // PROVEN walkable, and that is the only ground truth this mod can
@@ -102,7 +107,7 @@ internal static class Gsd1Nav
             }
         }
 
-        Gsd1Path.Tick(Live ? _village : null);   // J/K/L + Shift, P — landmark cycling and A*
+        Gsd1Path.Tick(Live ? _village : null, Live && Gsd1World.On);   // J/K/L + Shift, P — landmark cycling and A*
         PollKey();
     }
 
@@ -158,7 +163,7 @@ internal static class Gsd1Nav
     private static void CaptureVillage(object __instance)
     {
         _village = __instance;
-        CapturedAt = Time.realtimeSinceStartup;
+        VillageAt = Time.realtimeSinceStartup;
     }
 
     private static void PollKey()

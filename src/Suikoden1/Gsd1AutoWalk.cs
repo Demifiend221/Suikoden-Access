@@ -239,10 +239,7 @@ internal static partial class Gsd1Path
     /// <summary>Read the player's cell and offset. True if either changed.</summary>
     private static bool ReadPosition()
     {
-        var player = UiText.Member(_village, "player");
-        int x = PlayerTileX(), y = PlayerTileY();
-        int dx = NavProbeShared.ToInt(UiText.Member(player, "map_dx"));
-        int dy = NavProbeShared.ToInt(UiText.Member(player, "map_dy"));
+        var (x, y, dx, dy) = Place();
         bool moved = x != _posX || y != _posY || dx != _posDx || dy != _posDy;
         _posX = x; _posY = y; _posDx = dx; _posDy = dy;
         return moved;

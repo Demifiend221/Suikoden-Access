@@ -308,12 +308,24 @@ internal static class Gsd1Rooms
             Labels.TryGetValue($"{file}.{room}", out var inside)) return inside;
         if (map == 252 && _area.Length >= 2 && arg < 15 &&
             Labels.TryGetValue($"v{_area[1]}{arg + 1:x}", out var other)) return other;
-        return map == 252 ? "another area" : "the world map";
+        if (map == 250 && Gsd1World.RoomOf(arg, room) is string place) return TownName(place.Substring(0, place.IndexOf('.'))) ?? "another area";
+        return map == 252 ? "another area" : World(map, arg) == "wj.0" && _area is not "vs2" ? "the lake" : "the world map";
     }
+
+    // The region an exit comes out in, as a room of the story list. Gregminster at the end
+    // of the story has another letter than its region.
+    private static string World(int map, int arg) =>
+        map == 251 && Gsd1World.Letter(arg) is char c ? $"w{c}.0"
+        : _area is "vac" or "vad" ? "wz.0" : _area == "vs2" ? "wj.0" : _area.Length > 1 ? $"w{_area[1]}.0" : null;
+
+    /// <summary>What a whole area file is called, or null.</summary>
+    internal static string TownName(string file) =>
+        Labels.TryGetValue(file.StartsWith("vb5", StringComparison.Ordinal) ? "vb5" : file, out var town) ? town : null;
 
     /// <summary>The room's name in the story list, such as "va1.2", or null.</summary>
     public static string RoomId(object village)
     {
+        if (Gsd1World.On) return Gsd1World.Key;
         var room = Current(village);
         return room == null ? null : $"{_area}.{_rooms.IndexOf(room)}";
     }
@@ -333,7 +345,9 @@ internal static class Gsd1Rooms
     private static string Id(int map, int arg, int inside)
     {
         if (map < 250) return $"{_area}.{map}";
-        if (map != 252 || _area.Length < 2) return "world";
+        // 251 names the region it comes out in, 250 a place in one; 254 and 255 stay in this one.
+        if (map == 250) return Gsd1World.RoomOf(arg, inside);
+        if (map != 252 || _area.Length < 2) return World(map, arg);
         return (Labels.TryGetValue($"v{_area[1]}@{arg}", out var file) ? file : $"v{_area[1]}{arg + 1:x}") + "." + inside;
     }
 
@@ -343,7 +357,8 @@ internal static class Gsd1Rooms
     {
         int dot = id.IndexOf('.');
         string file = id.Substring(0, dot);
-        if (file == _area) return Known(int.Parse(id.Substring(dot + 1)));
+        if (file[0] == 'w') return "the world map";
+        if (file == _area && !Gsd1World.On) return Known(int.Parse(id.Substring(dot + 1)));
         if (file.StartsWith("vb5", StringComparison.Ordinal)) file = "vb5";
         return Labels.TryGetValue(file, out var town) ? town : null;
     }

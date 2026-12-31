@@ -136,6 +136,7 @@ internal static class Gsd1Names
 
     public static string MapKey(object village)
     {
+        if (Gsd1World.On) return Gsd1World.Key;
         float now = UnityEngine.Time.realtimeSinceStartup;
         if (ReferenceEquals(village, _keyCacheVillage) && now - _keyCacheAt < KeyCacheSeconds)
             return _keyCache;

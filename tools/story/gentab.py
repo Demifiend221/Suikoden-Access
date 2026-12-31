@@ -22,16 +22,18 @@ for p in P:
     if k in rows: rows[k]=(min(d,rows[k][0]),max(n,rows[k][1]),rows[k][2]|set(main))
     else: rows[k]=(d,n,set(main)); ONCE[k]=p['once']
 G=collections.defaultdict(set)
+# area 12 is the world map, its number the region: files wa to wk. Others from 11 on are pictures and films.
+world=lambda a: f'w{chr(97+a[1])}.0' if a[0]==12 and a[1]<=10 else 'world'
 for v in M:
-    if v[0]!='v': continue
+    if v=='wf': continue
     r,pre=regs(v)
     for mi,x,y,dr,de in r:
         if de[0] is None: q=f'{v}.{de[1]}'
         elif de[0]=='?':
             c=min(pre[mi],key=lambda p:abs(sum(p[0])-sum(x))+abs(sum(p[1])-sum(y)),default=None)
             if not c: continue
-            q='world' if c[2][0]>=11 else f"{fname(*c[2])}.{de[1]}"
-        elif de[0][0]>=11: q='world'
+            q=world(c[2]) if c[2][0]>=11 else f"{fname(*c[2])}.{de[1]}"
+        elif de[0][0]>=11: q=world(de[0])
         else: q=f"{fname(*de[0])}.{de[1]}"
         if q!='world' and (q.split('.')[0] not in M): continue
         if q!='world':
@@ -47,7 +49,8 @@ o=['# Suikoden II story steps, numbers only, no game text. Generated from the ar
 for (m,w,on,off),(d,n,s) in sorted(rows.items()): o.append(f'step {m}; {w}; {on}; {off}; {fb(s)}; {d}; {n}; {ONCE[(m,w,on,off)]}')
 HINT={'0.4':'step outside your tent','0.32':'go to sleep in your tent','1.16':'follow the path east through the woods','2.1':'go back into the camp and report to the captain',
  '2.8':'the cliff at the Waterfall','2.16':'the edge of the cliff','2.32':'the edge of the cliff','4.1':'go into the town','5.2':'the way out of town',
- '166.2':'the fortress courtyard','166.4':'go into Toto Village','166.8':"Pilika's house"}
+ '166.2':'the fortress courtyard','166.4':'go into Toto Village','166.8':"Pilika's house",
+ '161.4':'put away the rope','161.8':'tell Pohl you are done'}
 o+=[f'hint {k} = {x}' for k,x in HINT.items()]
 o+=[f'way {k} = '+' '.join(sorted(q)) for k,q in sorted(G.items())]
 open('src/Suikoden2/suikoden2_story.txt','w',encoding='utf-8',newline='\n').write('\n'.join(o)+'\n')

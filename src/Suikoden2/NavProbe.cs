@@ -84,6 +84,9 @@ internal static class NavProbe
             // (Gsd2Path.MoveBlockPrefix). Zero-argument method: no by-ref struct.
             n += Hook(h, eventCon, "NewEventPlayerMove", nameof(CapturePlayer),
                       new HarmonyMethod(typeof(Gsd2Path), nameof(Gsd2Path.MoveBlockPrefix)));
+            // The world map has a movement function of its own.
+            n += Hook(h, eventCon, "EventPlayerMove2", nameof(CapturePlayer),
+                      new HarmonyMethod(typeof(Gsd2Path), nameof(Gsd2Path.MoveBlockPrefix)));
             // Nothing else is hooked here, deliberately: see the header on the
             // collision-check hooks that corrupted live collision.
 
@@ -122,6 +125,8 @@ internal static class NavProbe
     private static bool _oDown;
     private static bool _f4Down;
 
+    private static bool _onWorld;
+
     public static void Tick()
     {
         if (!Enabled) return;
@@ -136,6 +141,10 @@ internal static class NavProbe
         SceneRunning = Live && !_sceneFailed && ReadScene();
         if (Live)
         {
+            bool world = false;
+            try { world = Gsd2Rooms.OnWorldMap(_player); } catch { }
+            if (world && !_onWorld) Narration.Label("World map");
+            _onWorld = world;
             Gsd2Story.Guide.Tick();
             // Every frame, not once a second. A position sampled once a second is
             // several tiles from the last one, which tells you where the player

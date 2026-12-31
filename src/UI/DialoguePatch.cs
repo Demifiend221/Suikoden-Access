@@ -25,7 +25,8 @@ internal static class Dlg
     private static string _spokenBody, _spokenSpeaker;
 
     private static bool IsDialogueLine(string name) =>
-        name != null && name.StartsWith("Txt_Command", StringComparison.Ordinal);
+        name != null && name.StartsWith("Txt_Command", StringComparison.Ordinal) &&
+        !name.StartsWith("Txt_Command_", StringComparison.Ordinal);      // the damage figures
 
     public static void OnSetText(string name, string value, float now)
     {
@@ -57,6 +58,7 @@ internal static class Dlg
         // is a damage figure spoken with a stale speaker name ("<speaker>: 12").
         if (body.Length <= 5 && body.TrimEnd('!').All(char.IsDigit)) return;
         if (string.IsNullOrWhiteSpace(body)) return;
+        if (BattleReader.IsMessage(body)) { ControlCue.NoteDialogue(); return; }   // spoken when its box opened
         var speaker = ReadNameLabel();
         var line = string.IsNullOrEmpty(speaker) ? body : speaker.Trim() + ": " + body;
         Plugin.Logger.LogInfo($"[Dialogue] {line}");

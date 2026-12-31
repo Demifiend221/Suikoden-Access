@@ -3,6 +3,13 @@ namespace SuikodenAccess;
 /// <summary>Suikoden II's side of the story guide: GAME_WORK.event_flag, 256 bytes.</summary>
 internal static class Gsd2Story
 {
+    /// <summary>Any flag, also those no story step uses.</summary>
+    public static bool IsSet((int Byte, int Bit) f)
+    {
+        var live = EVENTCON.game_work?.event_flag;
+        return live != null && f.Byte < live.Length && (live[f.Byte] & f.Bit) != 0;
+    }
+
     public static readonly StoryGuide Guide = new()
     {
         Table = "suikoden2_story.txt",

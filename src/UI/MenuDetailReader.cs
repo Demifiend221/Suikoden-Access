@@ -54,7 +54,7 @@ internal static class MenuDetailReader
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame) ReadCurrentMenu();
+            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame && !WindowReader.Repeat() && !BattleNarrator.Status()) ReadCurrentMenu();
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[MenuDetail] {e}"); }
     }

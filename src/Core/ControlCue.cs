@@ -40,7 +40,7 @@ internal static class ControlCue
     {
         float now = Time.realtimeSinceStartup;
         float lastMove = Math.Max(Gsd1Nav.CapturedAt, NavProbe.CapturedAt);
-        bool scene = NavProbe.SceneRunning;
+        bool scene = NavProbe.SceneRunning || WindowReader.Active;   // a shop is no control either
         if (scene && _sceneAt < 0f) _sceneAt = now;
         if (!scene && _sceneAt >= 0f)
         {

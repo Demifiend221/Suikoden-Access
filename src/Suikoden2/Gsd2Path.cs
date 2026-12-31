@@ -189,6 +189,7 @@ internal static partial class Gsd2Path
             AddFootprint(eh, i, _people);
             if (Box(eh, i) is { } b) AddBox(b, _boxes);
         }
+        AddPushBoxes(ec, eh, _boxes);
     }
 
     // A displayed otyp=4 slot with a size is an invisible solid box, which many
@@ -203,6 +204,13 @@ internal static partial class Gsd2Path
         if (w <= 0 || t <= 0) return null;
         int x = PosPx(Val(h, "x")), y = PosPx(Val(h, "y"));
         return x == int.MinValue || IsParked(x, y) ? null : (x, y, x + w, y + t + 1);
+    }
+
+    /// <summary>The middle of an invisible box, which is where it is spoken to; null for anything else.</summary>
+    private static (int X, int Y)? Middle(int slot)
+    {
+        if (slot < 1 || Box(Val(_ec, "ehuman"), slot) is not { } b) return null;
+        return ((b.X0 + b.X1) / 2, b.Y0 + (b.Y1 - b.Y0 - 1) / 2 + 1);
     }
 
     private static void AddBox((int X0, int Y0, int X1, int Y1) b, HashSet<int> into)
@@ -251,7 +259,7 @@ internal static partial class Gsd2Path
     {
         if (x < 0 || y < 0 || x >= _mapW || y >= _mapH) return true;
         int k = Key(x, y);
-        if (_avoid.Contains(k)) return true;
+        if (_avoid.Contains(k) || _towns.Contains(k)) return true;
         if (_people.Contains(k) || (_useBoxes && _boxes.Contains(k))) { _blkPeople++; return true; }
         if (_useObjects && _objMask.Contains(k)) { _blkObject++; return true; }
         if (Terrain(x, y)) { _blkTerrain++; return true; }
@@ -386,7 +394,7 @@ internal static partial class Gsd2Path
     private enum Category { All = 0, People = 1, Objects = 2, Exits = 3, Story = 4, Count = 5 }
     private static readonly string[] CatNames = { "All", "People", "Objects", "Exits", "Story" };
 
-    private sealed class Target { public string Id, Name, Key, Sig; public int X, Y, Slot; public Category Cat; public bool Named, Away, Person, Zone; public Gsd2Rooms.Exit Exit; }
+    private sealed class Target { public string Id, Name, Key, Sig; public int X, Y, Slot, Push = -1; public Category Cat; public bool Named, Away, Person, Zone; public Gsd2Rooms.Exit Exit; }
 
     private static List<Target> _targets = new List<Target>();
     private static int _index = -1;
@@ -436,6 +444,7 @@ internal static partial class Gsd2Path
             // Scenes put a second picture of the player where the player stands.
             if (cat == Category.People && x == Get(ec, "px") && y == Get(ec, "py")) continue;
             if (known != null && (known == "save point" || known.EndsWith("treasure chest", StringComparison.Ordinal))) cat = Category.Objects;
+            if (Middle(i) is { } mid) (x, y) = mid;
             if (_category != Category.All && cat != _category) continue;
             // Flames, tables and other scenery nobody can use are not destinations.
             bool answers = Gsd2Rooms.Answers(ec, i);
@@ -450,7 +459,7 @@ internal static partial class Gsd2Path
                                       X = x, Y = y, Slot = i, Cat = cat });
         }
         if (_category == Category.All || _category == Category.Exits)
-            foreach (var e in Gsd2Rooms.Exits(ec))
+            foreach (var e in Gsd2Rooms.Exits(ec).Where(e => e.Open))
             {
                 var (ex, ey) = NearestCell(e, Get(ec, "px"), Get(ec, "py"));
                 string key = mk == null ? null : $"{mk}:{e.Id}";
@@ -458,13 +467,18 @@ internal static partial class Gsd2Path
                 _targets.Add(new Target { Id = e.Id, Name = given ?? e.Name, Key = key, Sig = "exit", Named = given != null,
                                           X = ex, Y = ey, Slot = -1, Cat = Category.Exits, Exit = e });
             }
-        if (_category == Category.All || _category == Category.Story) AddStory(ec, eh);
+        if (_category == Category.All || _category == Category.Story) { AddPushes(ec, eh); AddStory(ec, eh); }
         if (mk != _loggedFor) { _loggedFor = mk; Plugin.Logger.LogInfo($"[Nav2] entities on {mk}:{log}"); }
 
         // Nearest first, so J/L walk outward from the player.
         int px = Get(ec, "px"), py = Get(ec, "py");
         // Several tents or rooms can share one map: what cannot be walked to comes last.
         foreach (var t in _targets) t.Away = OutOfReach(t);
+        // A town with two ways in is one place on the world map: the nearer one.
+        if (Gsd2Rooms.OnWorldMap(ec))
+            _targets.RemoveAll(t => t.Cat == Category.Exits && t.Exit.To != null && !t.Named &&
+                                    _targets.Exists(o => o != t && o.Cat == Category.Exits && o.Exit.To == t.Exit.To &&
+                                                         (Dist(o.X, o.Y, px, py), o.Id).CompareTo((Dist(t.X, t.Y, px, py), t.Id)) < 0));
         // The way out of the tent next door is only noise when this one has its own.
         _targets.RemoveAll(t => t.Away && t.Exit?.To != null && t.Cat == Category.Exits && !t.Named &&
                                 _targets.Exists(o => !o.Away && o.Cat == Category.Exits && o.Exit.To == t.Exit.To));
@@ -483,6 +497,55 @@ internal static partial class Gsd2Path
     // ── where the story goes on ─────────────────────────────────────────────
 
     private static string StepWord(StoryGuide.Step s) => s.Sure ? "next story step" : "possible story step";
+
+    // Boxes that still have to be pushed somewhere, with the way and the distance.
+    private static void AddPushes(object ec, object eh)
+    {
+        foreach (var group in Gsd2Rooms.Pushes(ec).Where(p => p.On.All(Gsd2Story.IsSet) && !p.Off.Any(Gsd2Story.IsSet)).GroupBy(p => p.Slot))
+        {
+            var h = UiText.Element(eh, group.Key);
+            int x = PosPx(Val(h, "x")), y = PosPx(Val(h, "y"));
+            if (h == null || Get(h, "disp") != 1 || Get(h, "otyp") != 3 || x < 0 || y < 0 || IsParked(x, y)) continue;
+            int Off(Gsd2Rooms.Push p) { int v = p.Sideways ? x : y; return v < p.Lo ? p.Lo - v : v > p.Hi ? p.Hi - v : 0; }
+            var goal = group.OrderBy(p => Math.Abs(Off(p))).First();
+            int far = Off(goal);
+            if (far == 0) continue;
+            int dir = goal.Sideways ? (far > 0 ? 2 : 6) : far > 0 ? 4 : 0;
+            _targets.Add(new Target { Id = $"push:{group.Key}", Slot = group.Key, X = x, Y = y, Cat = Category.Story, Push = dir,
+                                      Name = $"next story step: push this box {Math.Abs(far)} {DName[dir]}" });
+        }
+    }
+
+    // Measured in play in the fortress storeroom: a box at (168,206) stops the player at
+    // columns 168 to 171 and rows 203 to 206. It can be pushed in all four directions.
+    private const int PushSize = 4;
+    private static void AddPushBoxes(object ec, object eh, HashSet<int> into)
+    {
+        foreach (int slot in Gsd2Rooms.Pushes(ec).Select(p => p.Slot).Distinct())
+        {
+            var h = UiText.Element(eh, slot);
+            int x = PosPx(Val(h, "x")), y = PosPx(Val(h, "y"));
+            if (h != null && Get(h, "disp") == 1 && Get(h, "otyp") == 3 && x >= 0 && y >= 0 && !IsParked(x, y)) AddBox((x, y - PushSize + 1, x + PushSize - 1, y), into);
+        }
+    }
+
+    // Where to stand to push: on the far side from where it has to go.
+    private static IEnumerable<List<(int X, int Y)>> PushSpots(Target t)
+    {
+        for (int back = 1; back <= 4; back++)
+        {
+            var spots = new List<(int X, int Y)>();
+            for (int i = 1; i < PushSize - 1; i++)       // not its corners
+                spots.Add(t.Push switch
+                {
+                    0 => (t.X + i, t.Y + back),
+                    4 => (t.X + i, t.Y - PushSize + 1 - back),
+                    2 => (t.X - back, t.Y - i),
+                    _ => (t.X + PushSize - 1 + back, t.Y - i),
+                });
+            yield return spots;
+        }
+    }
 
     /// <summary>The next story scene as a target: the place or person in this room,
     /// or the exit to take when it plays somewhere else.</summary>
@@ -510,6 +573,8 @@ internal static partial class Gsd2Path
                 if (h == null || Get(h, "disp") != 1 || x < 0 || y < 0 || IsParked(x, y)) continue;
                 string who = Gsd2Rooms.PersonName(ec, Get(h, "fpno")) ?? Gsd2Rooms.ObjectName(ec, s.Slot);
                 bool person = Get(h, "otyp") is 1 or 2;
+                if (Middle(s.Slot) is { } mid) (x, y) = mid;
+                if (AddWayWithin(ec, room, x, y, StepWord(s) + (hint == null ? "" : ": " + hint))) return;
                 _targets.Add(new Target { Id = "story:" + s.Slot, Slot = s.Slot, X = x, Y = y, Cat = Category.Story, Person = person,
                                           Name = StepWord(s) + ": " + (hint ?? (person ? $"talk to {who ?? "this person"}" : $"examine {who ?? "this"}")) });
             }
@@ -533,6 +598,7 @@ internal static partial class Gsd2Path
                     }
                 }
                 var (x, y) = NearestCell(zone, px, py);
+                if (!spent && AddWayWithin(ec, room, x, y, StepWord(s) + (hint == null ? "" : ": " + hint))) return;
                 _targets.Add(new Target { Id = "story:" + zone.Id, Slot = -1, X = x, Y = y, Cat = Category.Story, Exit = zone, Zone = true,
                                           Name = StepWord(s) + (hint == null ? "" : ": " + hint) +
                                                  (spent ? ", after leaving and coming back" : "") });
@@ -558,9 +624,23 @@ internal static partial class Gsd2Path
             string town = s.File == room.Substring(0, 4) ? null : Gsd2Rooms.FileName(s.File);
             string what = Gsd2Story.Guide.Hint(s) ?? (town == null ? null : $"in {town}");
             _targets.Add(new Target { Id = "story:way", Slot = -1, X = x, Y = y, Cat = Category.Story, Exit = exit,
-                                      Name = $"{StepWord(s)}{(what == null ? "" : ": " + what)}, through the {exit.Name}" });
+                                      Name = Gsd2Rooms.OnWorldMap(ec) ? $"{StepWord(s)}: {(what == null || what == $"in {exit.Name}" ? "" : what + ", ")}go to {exit.Name}"
+                                                                       : $"{StepWord(s)}{(what == null ? "" : ": " + what)}, through the {exit.Name}" });
             return;
         }
+    }
+
+    // Several rooms can share one map. When the step is in another of them, go by the
+    // exit from here that comes out nearest to it.
+    private static bool AddWayWithin(object ec, string room, int x, int y, string name)
+    {
+        if (!OutOfReach(new Target { X = x, Y = y })) return false;
+        var exit = Gsd2Rooms.Exits(ec).Where(e => e.To == room && !OutOfReach(new Target { Exit = e }))
+                                      .OrderBy(e => Dist(e.ToX, e.ToY, x, y)).FirstOrDefault();
+        if (exit == null) return false;
+        var (ex, ey) = NearestCell(exit, Get(ec, "px"), Get(ec, "py"));
+        _targets.Add(new Target { Id = "story:way", Slot = -1, X = ex, Y = ey, Cat = Category.Story, Exit = exit, Name = $"{name}, through the {exit.Name}" });
+        return true;
     }
 
     // Doorways can lie just past the map's edge, so only an open end is cut to it.
@@ -587,7 +667,7 @@ internal static partial class Gsd2Path
             RefreshTargets(NavProbe.Player);
             foreach (var t in _targets)
             {
-                if (t.Cat == Category.Story && !t.Zone) continue;   // already there as an exit or person
+                if (t.Cat == Category.Story && !t.Zone && t.Push < 0) continue;   // already there as an exit or person
                 var spot = new Spot
                 {
                     Id = t.Id, Name = t.Name, Kind = t.Cat == Category.People ? Cue.Person : t.Cat == Category.Exits ? Cue.Exit : Cue.Thing,
@@ -690,6 +770,7 @@ internal static partial class Gsd2Path
             AddFootprint(eh, t.Slot, cells);
             AddOwnBox(eh, t.X, t.Y, cells);
         }
+        else if (t.Push < 0 && t.Slot > 0 && Box(Val(_ec, "ehuman"), t.Slot) is { } b) AddBox(b, cells);
         if (cells.Count == 0) cells.Add(Key(t.X, t.Y));
         return cells;
     }
@@ -723,11 +804,35 @@ internal static partial class Gsd2Path
         _blkTerrain = _blkObject = _blkPeople = 0;
         ReadLayers(ec, fresh);
         int px = Get(ec, "px"), py = Get(ec, "py");
-        var path = BestRoute(t, px, py);
+        List<Node> path = null;
+        // Towns on the world map swallow whoever steps on them: go around the others,
+        // with a step to spare where there is room.
+        if (Gsd2Rooms.OnWorldMap(ec))
+            for (int spare = 1; spare >= 0 && path == null; spare--)
+            {
+                MarkOtherTowns(ec, t, px, py, spare);
+                path = BestRoute(t, px, py);
+                _towns.Clear();
+            }
+        path ??= BestRoute(t, px, py);
         // A box may be only a place to talk from, so a way through one beats no way.
         if (path == null && _boxes.Count > 0) { _useBoxes = false; path = BestRoute(t, px, py); }
         Gsd2Walk.Quarantine(ec, "pathfind");
         return path;
+    }
+
+    private static readonly HashSet<int> _towns = new();
+
+    private static void MarkOtherTowns(object ec, Target t, int px, int py, int spare)
+    {
+        _towns.Clear();
+        foreach (var e in Gsd2Rooms.Exits(ec))
+        {
+            if (t.Exit != null && t.Exit.To == e.To) continue;
+            for (int y = e.Y0 - spare; y <= e.Y1 + spare; y++)
+                for (int x = e.X0 - spare; x <= e.X1 + spare; x++) _towns.Add(Key(x, y));
+        }
+        _towns.Remove(Key(px, py));
     }
 
     private static List<Node> BestRoute(Target t, int px, int py)
@@ -743,6 +848,15 @@ internal static partial class Gsd2Path
     // Where a route may end, best first.
     private static IEnumerable<List<(int X, int Y)>> GoalSets(Target t)
     {
+        if (t.Push >= 0)
+        {
+            foreach (var spots in PushSpots(t)) yield return spots;
+            yield break;
+        }
+        // An invisible box answers from the middle of its sides only, as the rope in the
+        // storeroom showed: from (167,220) for the 16x16 box at (168,218), not from (167,218).
+        if (t.Exit == null && Middle(t.Slot) is { } mid && Box(Val(_ec, "ehuman"), t.Slot) is { } solid)
+            yield return new List<(int X, int Y)> { (solid.X0 - 1, mid.Y), (solid.X1 + 1, mid.Y), (mid.X, solid.Y1 + 1), (mid.X, solid.Y0 - 1) };
         if (t.Exit != null)
         {
             var e = t.Exit;
@@ -888,7 +1002,7 @@ internal static partial class Gsd2Path
         _people.Clear(); _boxes.Clear(); _avoid.Clear();
         var todo = new Queue<(int X, int Y)>();
         todo.Enqueue((px, py)); _reach.Add(Key(px, py));
-        while (todo.Count > 0 && _reach.Count < 40000)
+        while (todo.Count > 0 && _reach.Count < 80000)   // the largest world maps have 76,800 cells
         {
             var (x, y) = todo.Dequeue();
             for (int d = 0; d < 8; d++)
