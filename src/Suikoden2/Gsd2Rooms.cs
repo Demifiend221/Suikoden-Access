@@ -104,12 +104,39 @@ internal static class Gsd2Rooms
     /// <summary>Talking to this slot does something, so it is worth walking to.</summary>
     public static bool Answers(object ec, int slot) { Load(ec); return _answers.Contains(slot); }
 
-    /// <summary>The name of the area the player is in, or null.</summary>
-    public static string Here(object ec)
+    /// <summary>The room the player is in without the town, or null when it has no name.
+    /// Named by the doorway one stands at, then by the map. One map often holds every
+    /// house of a town: there the one doorway the player could walk to tells the house.</summary>
+    public static string RoomName(object ec, int px, int py, Func<int, int, bool> canWalkTo)
     {
-        string town = TownName(ec);
-        if (town == null) return null;
-        return Labels.TryGetValue($"{_file}.{_map}", out var room) ? $"{town}, {room}" : town;
+        Load(ec);
+        if (_file == null) return null;
+        string start = $"{_file}.{_map}:", near = null;
+        int best = 4;
+        var around = new HashSet<string>();
+        foreach (var (key, label) in Labels)
+        {
+            if (!key.StartsWith(start, StringComparison.Ordinal)) continue;
+            var at = key.Substring(start.Length).Split(',');
+            if (at.Length != 2 || !int.TryParse(at[0], out int x) || !int.TryParse(at[1], out int y) || !canWalkTo(x, y)) continue;
+            string name = label.Replace(MayBeEmpty, "");
+            around.Add(name);
+            int far = Math.Max(Math.Abs(x - px), Math.Abs(y - py));
+            if (far < best) { best = far; near = name; }
+        }
+        if (near != null) return near;
+        if (Labels.TryGetValue($"{_file}.{_map}", out var room)) return room;
+        return around.Count == 1 ? around.First() : null;
+    }
+
+    /// <summary>What to call a room without a name.</summary>
+    public static string Unnamed(object ec) { Load(ec); return _file == null || Labels.ContainsKey(_file) ? "another room" : $"area {_map + 1}"; }
+
+    /// <summary>A doorway of this map that comes out here, in the same map.</summary>
+    public static bool ComesOut(object ec, int x, int y)
+    {
+        string room = Room(ec);
+        return _exits.Any(e => e.To == room && Math.Abs(e.ToX - x) <= 3 && Math.Abs(e.ToY - y) <= 3);
     }
 
     /// <summary>The town or dungeon without the room, or null.</summary>

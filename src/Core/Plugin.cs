@@ -32,6 +32,9 @@ public class Plugin : BasePlugin
 
         Gsd1Path.AutoWalkEnabled = Config.Bind("Navigation", "AutoWalk", true,
             "Allow Shift+P to walk to the selected target.").Value;
+        Gsd1Place.AnnounceRooms = Config.Bind("Navigation", "AnnounceRooms", true,
+            "Say where you are each time you enter a room, change floors or go outside. " +
+            "When off, only a new town or dungeon is announced.").Value;
 
         ControlCue.Enabled = Config.Bind("Sounds", "ControlReturned", true,
             "Play a short chime when dialogue or a cutscene ends and you can move again.").Value;

@@ -286,6 +286,22 @@ internal static class Gsd1Rooms
         catch (Exception ex) { return Failed(ex); }
     }
 
+    /// <summary>As the exits call this room: its name or its number. Null while unknown.</summary>
+    public static string HereOrNumber(object village)
+    {
+        var room = Current(village);
+        return room == null ? null : RoomName(_rooms.IndexOf(room));
+    }
+
+    /// <summary>Stairs or a doorway of this room come out here, in the same room.</summary>
+    public static bool ComesOut(object village, int x, int y)
+    {
+        var room = Current(village);
+        int map = room == null ? -1 : _rooms.IndexOf(room);
+        return map >= 0 && room.Scripts.SelectMany(s => s.Warps)
+                               .Any(w => w.Map == map && Math.Abs(w.X - x) <= 2 && Math.Abs(w.Y - y) <= 2);
+    }
+
     // get_map_idx is a map picture, and each room has up to two of them.
     private static Room Current(object village)
     {

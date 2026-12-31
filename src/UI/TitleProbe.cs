@@ -2196,6 +2196,7 @@ internal static class BattleReader
             if (ub != null) n += One(h, ub, "SetCustomCursor", nameof(TargetTypePost), done);
 
             n += BattleNarrator.Hook((type, method, post) => One(h, type, method, post, done, typeof(BattleNarrator)), main);
+            n += BattleActions.Hook((type, method, post, pre) => One(h, type, method, post, done, typeof(BattleActions), pre));
 
             Plugin.Logger.LogInfo($"[Battle] hooked {n} methods on UIBattleMain.");
             return n > 0;
@@ -2218,19 +2219,20 @@ internal static class BattleReader
         catch { return 0; }
     }
 
-    private static int One(Harmony h, Type t, string name, string postfix, HashSet<MethodInfo> done, Type from = null)
+    private static int One(Harmony h, Type t, string name, string postfix, HashSet<MethodInfo> done, Type from = null, string prefix = null)
     {
         try
         {
             var m = t.GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic |
-                                      BindingFlags.Instance | BindingFlags.DeclaredOnly);
+                                      BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
             if (m == null) { Plugin.Logger.LogWarning($"[Battle] {t.Name}.{name} NOT DECLARED."); return 0; }
             if (m.IsAbstract || !done.Add(m)) return 0;
             // The compiler gives identical methods of the two games one shared address.
             // Hooking that twice crashes the game on the first call.
             long at = NativeAddress(m);
             if (at != 0 && !_hookedAt.Add(at)) { Plugin.Logger.LogInfo($"[Battle] {t.Name}.{name} is already patched through the other game."); return 0; }
-            h.Patch(m, postfix: new HarmonyMethod(from ?? typeof(BattleReader), postfix));
+            from ??= typeof(BattleReader);
+            h.Patch(m, prefix == null ? null : new HarmonyMethod(from, prefix), postfix == null ? null : new HarmonyMethod(from, postfix));
             Plugin.Logger.LogInfo($"[Battle] patched {t.Name}.{name}");
             return 1;
         }

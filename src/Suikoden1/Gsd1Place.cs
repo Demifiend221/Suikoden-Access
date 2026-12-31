@@ -339,6 +339,33 @@ internal static class Gsd1Place
     private static bool _awayPending;
     private static object _village;
 
+    /// <summary>Also say which room, not only a new town or dungeon.</summary>
+    public static bool AnnounceRooms = true;
+    private static string _spokenRoom;
+    private static int _lastX, _lastY;
+
+    /// <summary>Another room of the same town, once the player can walk there, so a
+    /// scene that plays on the way in is not talked over.</summary>
+    private static void NoteRoom(object village, string key)
+    {
+        if (!AnnounceRooms || !ControlCue.HasControl) return;
+        string id = Gsd1Rooms.RoomId(village);
+        if (id == null) return;
+        var player = UiText.Member(village, "player");
+        int x = NavProbeShared.ToInt(UiText.Member(player, "map_x")), y = NavProbeShared.ToInt(UiText.Member(player, "map_y"));
+        bool jumped = Math.Abs(x - _lastX) + Math.Abs(y - _lastY) > 4;
+        _lastX = x; _lastY = y;
+        bool moved = id != _spokenRoom;
+        if (!moved && !(jumped && Gsd1Rooms.ComesOut(village, x, y))) return;
+        _spokenRoom = id;
+        string own = Gsd1PlaceNames.Get(key, out string source);
+        string room = source == Gsd1PlaceNames.PlayerSource ? own : Gsd1Rooms.HereOrNumber(village);
+        if (room == null) return;
+        string say = moved ? room : $"another part of {room}";
+        Plugin.Logger.LogInfo($"[Nav1] arrived: {say} ({id} at {x},{y})");
+        Narration.Label(say);
+    }
+
     public static void Tick(object village)
     {
         _village = village;
@@ -360,7 +387,7 @@ internal static class Gsd1Place
 
         if (key != _pendingKey) { _pendingKey = key; _pendingAt = now; return; }
         if (now - _pendingAt < SettleSeconds) return;
-        if (key == _settledKey && !_awayPending) { AbsorbBanner(key); return; }
+        if (key == _settledKey && !_awayPending) { AbsorbBanner(key); NoteRoom(village, key); return; }
 
         bool wasAway = _awayPending;
         _awayPending = false;
@@ -371,13 +398,12 @@ internal static class Gsd1Place
         string area = AreaName(key);
         bool areaChanged = area != null && area != _spokenArea;
 
-        // Announce after a load, and on entering a differently named village.
-        // Walking room to room inside one stays silent: the player asks with
-        // Shift+M whenever they want it, and a line on every doorway would be
-        // noise on top of the route they are already following.
+        // Announce after a load, and on entering a differently named village, with
+        // the village's name. Rooms inside it are NoteRoom's.
         if (wasAway || areaChanged)
         {
             _spokenArea = area;
+            _spokenRoom = Gsd1Rooms.RoomId(village);
             var said = Describe(key, false);
             Plugin.Logger.LogInfo($"[Nav1] arrived on {key} ({(wasAway ? "after a load or a scene" : "new village")}); " +
                                   $"announcing '{said}'");

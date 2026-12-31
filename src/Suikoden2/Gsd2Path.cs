@@ -1058,7 +1058,7 @@ internal static partial class Gsd2Path
             if (k && !_k) { RefreshTargets(ec); if (shift) NameSelected(); else SpeakCurrent(ec); }
             if (p && !_p) { RefreshTargets(ec); if (shift) ToggleWalk(ec); else { if (_walking) StopWalk(null, "route asked for"); Pathfind(ec); } }
             bool m = shift && kb[UnityEngine.InputSystem.Key.M].isPressed;
-            if (m && !_m) Narration.Label(Gsd2Rooms.Here(ec) ?? "This place has no name");
+            if (m && !_m) SayWhere(ec);
             _j = j; _k = k; _l = l; _p = p; _m = m;
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[Nav2] tick failed: {e.Message}"); }
@@ -1079,19 +1079,43 @@ internal static partial class Gsd2Path
         !(Gsd1TextInput.IsOpen || Time.realtimeSinceStartup < _blockMoveUntil);
 
     // ── arriving somewhere new ──────────────────────────────────────────────
-    private static string _spokenTown;
+    private static string _spokenTown, _spokenRoom, _spokenName;
+    private static int _lastX, _lastY;
 
-    // As in Suikoden 1: said once on entering a differently named place. Rooms
-    // inside it stay silent, and Shift+M asks.
+    // Said on every change of map, and when a doorway or stairs lead to another place
+    // on the same map. A new town or dungeon is named; inside one, only the room is.
     private static void NoteArrival(object ec)
     {
         if (!ControlCue.HasControl || !FieldIsLive()) return;
+        string room = Gsd2Rooms.Room(ec);
+        if (room == null) return;
+        int x = Get(ec, "px"), y = Get(ec, "py");
+        bool jumped = Math.Abs(x - _lastX) + Math.Abs(y - _lastY) > 4;
+        _lastX = x; _lastY = y;
+        if (Gsd2Rooms.OnWorldMap(ec)) { _spokenTown = null; _spokenRoom = room; return; }   // NavProbe says so
+
         string town = Gsd2Rooms.TownName(ec);
-        if (town == null || town == _spokenTown) return;
-        _spokenTown = town;
-        string here = Gsd2Rooms.Here(ec) ?? town;
-        Plugin.Logger.LogInfo($"[Nav2] arrived: {here}");
-        Narration.Label(here);
+        bool newTown = town != null && town != _spokenTown;
+        if (!newTown && (!Gsd1Place.AnnounceRooms || (room == _spokenRoom && !(jumped && Gsd2Rooms.ComesOut(ec, x, y))))) return;
+        if (town != null) _spokenTown = town;
+        string name = RoomHere(ec);
+        bool sameName = room == _spokenRoom && name == _spokenName;   // between two rooms of one floor
+        _spokenRoom = room; _spokenName = name;
+        string say = newTown ? (name == null ? town : $"{town}, {name}") : sameName ? "another room" : name ?? Gsd2Rooms.Unnamed(ec);
+        Plugin.Logger.LogInfo($"[Nav2] arrived: {say} ({room} at {x},{y})");
+        Narration.Label(say);
+    }
+
+    private static string RoomHere(object ec)
+    {
+        if (!_walking) FindReach(ec);
+        return Gsd2Rooms.RoomName(ec, Get(ec, "px"), Get(ec, "py"), (x, y) => _reachFor == Gsd2Walk.CurrentMapKey && _reach.Contains(Key(x, y)));
+    }
+
+    private static void SayWhere(object ec)
+    {
+        string town = Gsd2Rooms.TownName(ec), room = Gsd2Rooms.OnWorldMap(ec) ? null : RoomHere(ec);
+        Narration.Label(town == null ? room ?? "This place has no name" : room == null ? town : $"{town}, {room}");
     }
 
     private static void CycleCategory(object ec, int delta)
