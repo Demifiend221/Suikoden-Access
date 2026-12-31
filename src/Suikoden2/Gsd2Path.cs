@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.Reflection;
 using UnityEngine;
@@ -43,10 +44,10 @@ namespace SuikodenAccess;
 // per request, and Gsd2Walk is quarantined afterwards so the write can never
 // become a [BLOCKED] row.
 //
-// SELF-CHECK, as in Suikoden 1: the player is standing somewhere walkable, so if
-// the rule calls the player's own cell blocked, a layer is wrong for this map.
-// The object layer is dropped for that request and the fact is logged; if Func1
-// itself says so, there is no route rather than a route through a wall.
+// SELF-CHECK: the player is standing somewhere walkable, so if the object layer
+// calls the player's own cell blocked, that layer is dropped for the request. The
+// terrain rule does call some doorways solid (the camp tents), and those are left
+// as they were entered, so that alone does not stop a route.
 //
 // GOAL. A route ends on a free cell BESIDE the target (any cell touching a
 // person's footprint, or an object's cell), found by one multi-goal search so it
@@ -59,13 +60,14 @@ namespace SuikodenAccess;
 // KEYS (as Suikoden 1)
 //   J / L        previous / next target        K        read current target
 //   Shift+J / L  cycle category                P        pathfind, speak route
+//   Shift+P      walk there (Gsd2AutoWalk.cs)
 //   Shift+K      name the selected target (typed; kept in suikoden2_npc_names.txt)
 //
-// TARGETS are the DISPLAYED entities only (disp=1). Names are not readable from
-// the game (see RefreshTargets), so a target is what the player named it with
-// Shift+K (Gsd2Names), else "person 1..n", numbered nearest first.
+// TARGETS are the DISPLAYED entities only (disp=1). A target is what the player
+// named it with Shift+K (Gsd2Names), else what the game's data says it is
+// (Gsd2Rooms), else "person 1..n".
 // ─────────────────────────────────────────────────────────────────────────────
-internal static class Gsd2Path
+internal static partial class Gsd2Path
 {
     public static bool Enabled = true;
 
@@ -173,12 +175,48 @@ internal static class Gsd2Path
     // ── collision: people (live) ────────────────────────────────────────────
     private static readonly HashSet<int> _people = new HashSet<int>();
 
+    private static readonly HashSet<int> _boxes = new HashSet<int>();
+    private static bool _useBoxes = true;
+
     private static void BuildPeople(object ec)
     {
-        _people.Clear();
+        _people.Clear(); _boxes.Clear();
+        _useBoxes = true;
         var eh = Val(ec, "ehuman");
         int n = NavProbeShared.CountOf(eh);
-        for (int i = 1; i < Math.Max(n, 0); i++) AddFootprint(eh, i, _people);
+        for (int i = 1; i < Math.Max(n, 0); i++)
+        {
+            AddFootprint(eh, i, _people);
+            if (Box(eh, i) is { } b) AddBox(b, _boxes);
+        }
+    }
+
+    // A displayed otyp=4 slot with a size is an invisible solid box, which many
+    // people stand in and which answers when they are talked to. Measured in play on
+    // a 32x16 box at (8,21): the player is stopped at columns 8 to 12 and down to
+    // row 24, so one column and two rows more than its size.
+    private static (int X0, int Y0, int X1, int Y1)? Box(object eh, int i)
+    {
+        var h = UiText.Element(eh, i);
+        if (h == null || Get(h, "otyp") != 4 || Get(h, "disp") != 1) return null;
+        int w = Get(h, "w") / 8, t = Get(h, "h") / 8;
+        if (w <= 0 || t <= 0) return null;
+        int x = PosPx(Val(h, "x")), y = PosPx(Val(h, "y"));
+        return x == int.MinValue || IsParked(x, y) ? null : (x, y, x + w, y + t + 1);
+    }
+
+    private static void AddBox((int X0, int Y0, int X1, int Y1) b, HashSet<int> into)
+    {
+        for (int y = b.Y0; y <= b.Y1; y++)
+            for (int x = b.X0; x <= b.X1; x++) into.Add(Key(x, y));
+    }
+
+    // The box a person stands in belongs to them: a route ends beside it.
+    private static void AddOwnBox(object eh, int x, int y, HashSet<int> into)
+    {
+        int n = NavProbeShared.CountOf(eh);
+        for (int i = 1; i < n; i++)
+            if (Box(eh, i) is { } b && x >= b.X0 && x <= b.X1 && y >= b.Y0 && y <= b.Y1) { AddBox(b, into); return; }
     }
 
     // The cells a displayed person occupies, for collision and as the thing a
@@ -213,7 +251,8 @@ internal static class Gsd2Path
     {
         if (x < 0 || y < 0 || x >= _mapW || y >= _mapH) return true;
         int k = Key(x, y);
-        if (_people.Contains(k)) { _blkPeople++; return true; }
+        if (_avoid.Contains(k)) return true;
+        if (_people.Contains(k) || (_useBoxes && _boxes.Contains(k))) { _blkPeople++; return true; }
         if (_useObjects && _objMask.Contains(k)) { _blkObject++; return true; }
         if (Terrain(x, y)) { _blkTerrain++; return true; }
         return false;
@@ -272,9 +311,15 @@ internal static class Gsd2Path
                 if (closed.Contains(Key(nx, ny))) continue;
                 if (Blocked(nx, ny)) continue;
                 bool diag = DX[d] != 0 && DY[d] != 0;
-                if (diag && Blocked(cur.X + DX[d], cur.Y) && Blocked(cur.X, cur.Y + DY[d])) continue;
+                bool pinched = false;
+                if (diag)
+                {
+                    bool a = Blocked(cur.X + DX[d], cur.Y), b = Blocked(cur.X, cur.Y + DY[d]);
+                    if (a && b) continue;
+                    pinched = a || b;                    // the game may slide past the corner instead
+                }
 
-                int ng = cur.G + (diag ? 14 : 10);
+                int ng = cur.G + (diag ? pinched ? 34 : 14 : 10);
                 if (best.TryGetValue(Key(nx, ny), out var seen) && ng >= seen.G) continue;
                 var node = new Node { X = nx, Y = ny, G = ng, F = ng + Heuristic(nx, ny, live), Parent = cur };
                 best[Key(nx, ny)] = node;
@@ -338,14 +383,14 @@ internal static class Gsd2Path
     }
 
     // ── targets ─────────────────────────────────────────────────────────────
-    private enum Category { All = 0, People = 1, Objects = 2, Count = 3 }
-    private static readonly string[] CatNames = { "All", "People", "Objects" };
+    private enum Category { All = 0, People = 1, Objects = 2, Exits = 3, Story = 4, Count = 5 }
+    private static readonly string[] CatNames = { "All", "People", "Objects", "Exits", "Story" };
 
-    private sealed class Target { public string Id, Name, Key, Sig; public int X, Y, Slot; public Category Cat; public bool Named; }
+    private sealed class Target { public string Id, Name, Key, Sig; public int X, Y, Slot; public Category Cat; public bool Named, Away, Person, Zone; public Gsd2Rooms.Exit Exit; }
 
-    private static readonly List<Target> _targets = new List<Target>();
+    private static List<Target> _targets = new List<Target>();
     private static int _index = -1;
-    private static string _selectedId;
+    private static string _selectedId, _listedMap;
     private static Category _category = Category.All;
     private static string _loggedFor;
 
@@ -355,6 +400,7 @@ internal static class Gsd2Path
     private static void RefreshTargets(object ec)
     {
         _targets.Clear();
+        ReadMapSize(ec);
         var eh = Val(ec, "ehuman");
         int n = NavProbeShared.CountOf(eh);
         var log = new System.Text.StringBuilder();
@@ -376,30 +422,182 @@ internal static class Gsd2Path
             // Only what is on screen is a destination. disp=0 slots are hidden
             // (the 2026-09-29 phantom), and a displayed otyp=4 is the second half
             // of the otyp=2 person beside it, not someone else.
-            // No name is read: EventHumanNameGet takes a CHARACTER number (pno),
-            // and an entity carries none - called with the slot it returned the
-            // recruitable-character roster by index ('character O' for a soldier role 3).
+            // EventHumanNameGet is not used: called with the slot it returned the
+            // recruitable-character roster by index. The sprite number names the
+            // person instead (Gsd2Rooms.PersonName).
             if (disp != 1) continue;
             Category cat;
             if (otyp == 1 || otyp == 2) cat = Category.People;
             else if (otyp == 3) cat = Category.Objects;
-            else continue;
+            else if (otyp != 4) continue;
+            else cat = Category.Objects;
+            string known = Gsd2Rooms.ObjectName(ec, i);
+            if (otyp == 4 && known == null) continue;   // the second half of a person, or scenery
+            // Scenes put a second picture of the player where the player stands.
+            if (cat == Category.People && x == Get(ec, "px") && y == Get(ec, "py")) continue;
+            if (known != null && (known == "save point" || known.EndsWith("treasure chest", StringComparison.Ordinal))) cat = Category.Objects;
             if (_category != Category.All && cat != _category) continue;
+            // Flames, tables and other scenery nobody can use are not destinations.
+            bool answers = Gsd2Rooms.Answers(ec, i);
+            if (cat == Category.Objects && known == null && !answers &&
+                Gsd2Names.Get(mk == null ? null : $"{mk}:{i}", sig) == null) continue;
             string key = mk == null ? null : $"{mk}:{i}";
             string given = Gsd2Names.Get(key, sig);
-            string name = given ?? (cat == Category.People ? "person" : "object");
+            string who = given == null && cat == Category.People ? Gsd2Rooms.PersonName(ec, Get(h, "fpno")) : null;
+            string name = given ?? (who != null && known != null ? $"{who}, {known}" : who ?? known) ??
+                          (cat == Category.People ? "person" : "something to examine");
             _targets.Add(new Target { Id = $"{i}", Name = name, Key = key, Sig = sig, Named = given != null,
                                       X = x, Y = y, Slot = i, Cat = cat });
         }
+        if (_category == Category.All || _category == Category.Exits)
+            foreach (var e in Gsd2Rooms.Exits(ec))
+            {
+                var (ex, ey) = NearestCell(e, Get(ec, "px"), Get(ec, "py"));
+                string key = mk == null ? null : $"{mk}:{e.Id}";
+                string given = Gsd2Names.Get(key, "exit");
+                _targets.Add(new Target { Id = e.Id, Name = given ?? e.Name, Key = key, Sig = "exit", Named = given != null,
+                                          X = ex, Y = ey, Slot = -1, Cat = Category.Exits, Exit = e });
+            }
+        if (_category == Category.All || _category == Category.Story) AddStory(ec, eh);
         if (mk != _loggedFor) { _loggedFor = mk; Plugin.Logger.LogInfo($"[Nav2] entities on {mk}:{log}"); }
 
         // Nearest first, so J/L walk outward from the player.
         int px = Get(ec, "px"), py = Get(ec, "py");
-        _targets.Sort((a, b) => Dist(a.X, a.Y, px, py).CompareTo(Dist(b.X, b.Y, px, py)));
+        // Several tents or rooms can share one map: what cannot be walked to comes last.
+        foreach (var t in _targets) t.Away = OutOfReach(t);
+        // The way out of the tent next door is only noise when this one has its own.
+        _targets.RemoveAll(t => t.Away && t.Exit?.To != null && t.Cat == Category.Exits && !t.Named &&
+                                _targets.Exists(o => !o.Away && o.Cat == Category.Exits && o.Exit.To == t.Exit.To));
+        _targets.Sort((a, b) => (a.Cat == Category.Story) != (b.Cat == Category.Story) ? (a.Cat == Category.Story ? -1 : 1) :
+                                a.Away != b.Away ? a.Away.CompareTo(b.Away)
+                                                 : Dist(a.X, a.Y, px, py).CompareTo(Dist(b.X, b.Y, px, py)));
         NumberRepeatedNames();
 
         int found = _selectedId == null ? -1 : _targets.FindIndex(t => t.Id == _selectedId);
+        // The next story step stays selected as it moves on, and a new room starts at the top.
+        if (found < 0 && _selectedId != null && (_selectedId.StartsWith("story:", StringComparison.Ordinal) || mk != _listedMap)) _index = 0;
+        _listedMap = mk;
         _index = found >= 0 ? found : (_targets.Count > 0 ? Math.Max(0, Math.Min(_index, _targets.Count - 1)) : -1);
+    }
+
+    // ── where the story goes on ─────────────────────────────────────────────
+
+    private static string StepWord(StoryGuide.Step s) => s.Sure ? "next story step" : "possible story step";
+
+    /// <summary>The next story scene as a target: the place or person in this room,
+    /// or the exit to take when it plays somewhere else.</summary>
+    private static void AddStory(object ec, object eh)
+    {
+        string room = Gsd2Rooms.Room(ec);
+        var steps = Gsd2Story.Guide.Next(room);
+        if (steps.Count == 0) return;
+        int px = Get(ec, "px"), py = Get(ec, "py"), added = 0;
+        // A place to go beats the people who only talk about it.
+        bool zones = steps.Exists(s => s.Room == room && s.Slot < 0 && !s.Auto);
+        // Several places that start the same scene are one step: the nearest that can be reached.
+        if (zones)
+            steps = steps.Where(s => s.Room == room && s.Slot < 0 && !s.Auto)
+                         .OrderBy(s => OutOfReach(new Target { Exit = ZoneOf(s) }))
+                         .ThenBy(s => { var c = NearestCell(ZoneOf(s), px, py); return Dist(c.X, c.Y, px, py); }).Take(1).ToList();
+        foreach (var s in steps)
+        {
+            if (s.Room != room || s.Auto || added >= 3 || (s.Slot >= 0 && zones)) continue;
+            string hint = Gsd2Story.Guide.Hint(s);
+            if (s.Slot >= 0)
+            {
+                var h = UiText.Element(eh, s.Slot);
+                int x = PosPx(Val(h, "x")), y = PosPx(Val(h, "y"));
+                if (h == null || Get(h, "disp") != 1 || x < 0 || y < 0 || IsParked(x, y)) continue;
+                string who = Gsd2Rooms.PersonName(ec, Get(h, "fpno")) ?? Gsd2Rooms.ObjectName(ec, s.Slot);
+                bool person = Get(h, "otyp") is 1 or 2;
+                _targets.Add(new Target { Id = "story:" + s.Slot, Slot = s.Slot, X = x, Y = y, Cat = Category.Story, Person = person,
+                                          Name = StepWord(s) + ": " + (hint ?? (person ? $"talk to {who ?? "this person"}" : $"examine {who ?? "this"}")) });
+            }
+            else
+            {
+                // Already played or declined on this visit: it only comes back after leaving the room.
+                bool spent = (Get(ec, "ewflg") & s.Once) != 0;
+                var zone = ZoneOf(s);
+                if (spent)
+                {
+                    var door = Gsd2Rooms.Exits(ec).Where(e => e.To != null)
+                        .OrderBy(e => OutOfReach(new Target { Exit = e }))
+                        .ThenBy(e => { var c = NearestCell(e, px, py); return Dist(c.X, c.Y, px, py); }).FirstOrDefault();
+                    if (door != null)
+                    {
+                        var (dx, dy) = NearestCell(door, px, py);
+                        _targets.Add(new Target { Id = "story:way", Slot = -1, X = dx, Y = dy, Cat = Category.Story, Exit = door,
+                                                  Name = StepWord(s) + (hint == null ? "" : ": " + hint) + $", leave through the {door.Name} and come back" });
+                        added++;
+                        continue;
+                    }
+                }
+                var (x, y) = NearestCell(zone, px, py);
+                _targets.Add(new Target { Id = "story:" + zone.Id, Slot = -1, X = x, Y = y, Cat = Category.Story, Exit = zone, Zone = true,
+                                          Name = StepWord(s) + (hint == null ? "" : ": " + hint) +
+                                                 (spent ? ", after leaving and coming back" : "") });
+            }
+            added++;
+        }
+        if (added > 0) return;
+
+        var doors = Gsd2Rooms.Exits(ec).Where(e => e.To != null).Select(e => e.To).ToHashSet();
+        foreach (var s in steps)
+        {
+            string next = s.Room == room ? null : Gsd2Story.Guide.Toward(room, s.Room, doors);
+            if (next == null) continue;
+            // Several tents can share one map: take the door that comes out nearest the scene.
+            int cx = (s.X0 + s.X1) / 2, cy = (s.Y0 + s.Y1) / 2;
+            bool last = next == s.Room && s.Slot < 0 && !s.Auto;
+            var exit = Gsd2Rooms.Exits(ec).Where(e => e.To == next)
+                .OrderBy(e => OutOfReach(new Target { Exit = e }))
+                .ThenBy(e => last ? Dist(e.ToX, e.ToY, cx, cy) : 0)
+                .ThenBy(e => { var c = NearestCell(e, px, py); return Dist(c.X, c.Y, px, py); }).FirstOrDefault();
+            if (exit == null) continue;
+            var (x, y) = NearestCell(exit, px, py);
+            string town = s.File == room.Substring(0, 4) ? null : Gsd2Rooms.FileName(s.File);
+            string what = Gsd2Story.Guide.Hint(s) ?? (town == null ? null : $"in {town}");
+            _targets.Add(new Target { Id = "story:way", Slot = -1, X = x, Y = y, Cat = Category.Story, Exit = exit,
+                                      Name = $"{StepWord(s)}{(what == null ? "" : ": " + what)}, through the {exit.Name}" });
+            return;
+        }
+    }
+
+    // Doorways can lie just past the map's edge, so only an open end is cut to it.
+    private static Gsd2Rooms.Exit ZoneOf(StoryGuide.Step s) =>
+        new() { X0 = s.X0, Y0 = s.Y0, Dir = s.Dir, X1 = s.X1 == 999 ? _mapW - 1 : s.X1, Y1 = s.Y1 == 999 ? _mapH - 1 : s.Y1 };
+
+    // The cell of a doorway closest to the player: what distance and bearing mean for it.
+    private static (int X, int Y) NearestCell(Gsd2Rooms.Exit e, int px, int py) =>
+        (Math.Clamp(px, e.X0, e.X1), Math.Clamp(py, e.Y0, e.Y1));
+
+    // ── for the exploration sounds ──────────────────────────────────────────
+    internal static (int X, int Y, int, int) Place() =>
+        (Get(NavProbe.Player, "px"), Get(NavProbe.Player, "py"), Get(NavProbe.Player, "mx"), Get(NavProbe.Player, "my"));
+
+    /// <summary>Everyone and everything on screen, without disturbing the list
+    /// the player is browsing.</summary>
+    internal static void CollectSpots(List<Spot> into)
+    {
+        var (targets, index, selected, category, listed) = (_targets, _index, _selectedId, _category, _listedMap);
+        _targets = new List<Target>();
+        _category = Category.All;
+        try
+        {
+            RefreshTargets(NavProbe.Player);
+            foreach (var t in _targets)
+            {
+                if (t.Cat == Category.Story && !t.Zone) continue;   // already there as an exit or person
+                var spot = new Spot
+                {
+                    Id = t.Id, Name = t.Name, Kind = t.Cat == Category.People ? Cue.Person : t.Cat == Category.Exits ? Cue.Exit : Cue.Thing,
+                    Cells = { (t.X, t.Y) },
+                };
+                foreach (int f in Footprint(t)) spot.Cells.Add((f >> 16, (short)(f & 0xffff)));
+                into.Add(spot);
+            }
+        }
+        finally { (_targets, _index, _selectedId, _category, _listedMap) = (targets, index, selected, category, listed); }
     }
 
     // Occupant fingerprint for a player-given name (see Gsd2Names). Only fields
@@ -428,8 +626,17 @@ internal static class Gsd2Path
     {
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var t in _targets) { counts.TryGetValue(t.Name, out int c); counts[t.Name] = c + 1; }
+        foreach (var same in _targets.Where(t => t.Exit != null).GroupBy(t => t.Name)
+                                     .Where(g => g.Count() > 1).Select(g => g.ToList()).ToList())
+            if (same.Count == counts[same[0].Name] &&
+                Sides.Words(same.Select(t => ((t.Exit.X0 + t.Exit.X1) / 2, (t.Exit.Y0 + t.Exit.Y1) / 2)).ToList()) is string[] sides)
+            {
+                counts[same[0].Name] = 0;
+                for (int i = 0; i < same.Count; i++) { same[i].Name = $"{sides[i]} {same[i].Name}"; counts[same[i].Name] = 1; }
+            }
+        // Numbered by slot, not by distance, so a number stays with its person.
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var t in _targets)
+        foreach (var t in _targets.OrderBy(t => t.Slot < 0 ? int.MaxValue : t.Slot).ThenBy(t => t.Id, StringComparer.Ordinal))
         {
             if (counts[t.Name] < 2) continue;
             seen.TryGetValue(t.Name, out int k); seen[t.Name] = k + 1;
@@ -448,10 +655,12 @@ internal static class Gsd2Path
 
     private static void SpeakCurrent(object ec)
     {
-        if (_index < 0 || _index >= _targets.Count) { Narration.Label($"No {CatNames[(int)_category].ToLowerInvariant()} targets"); return; }
+        if (_index < 0 || _index >= _targets.Count) { Narration.Label(_category == Category.Story ? "The next story step is not known here"
+                                                                                                                    : $"No {CatNames[(int)_category].ToLowerInvariant()} targets"); return; }
         var t = _targets[_index];
         int px = Get(ec, "px"), py = Get(ec, "py");
-        Narration.Label($"{t.Name}, {Bearing(px, py, t.X, t.Y)}");
+        Narration.Label($"{t.Name}, {Bearing(px, py, t.X, t.Y)}{(t.Away ? ", not reachable from here" : "")}, " +
+                        $"{_index + 1} of {_targets.Count}");
     }
 
     private static string Bearing(int fx, int fy, int tx, int ty)
@@ -465,86 +674,247 @@ internal static class Gsd2Path
     }
 
     // ── P ───────────────────────────────────────────────────────────────────
+    private static void ReadMapSize(object ec)
+    {
+        int w = Get(ec, "mapw"), h = Get(ec, "maph");
+        _mapW = w > 0 ? w / 8 : 120; _mapH = h > 0 ? h / 8 : 120;
+    }
+
+    private static HashSet<int> Footprint(Target t)
+    {
+        var cells = new HashSet<int>();
+        if (t.Exit != null) return cells;
+        if (t.Cat == Category.People || t.Person)
+        {
+            var eh = Val(_ec, "ehuman");
+            AddFootprint(eh, t.Slot, cells);
+            AddOwnBox(eh, t.X, t.Y, cells);
+        }
+        if (cells.Count == 0) cells.Add(Key(t.X, t.Y));
+        return cells;
+    }
+
+    /// <summary>Read the collision layers as they are now. The terrain answers are
+    /// kept until the map changes or the player asks for a new route.</summary>
+    private static void ReadLayers(object ec, bool fresh)
+    {
+        string mk = Gsd2Walk.CurrentMapKey ?? "?";
+        if (fresh || _terrainFor != mk) { _terrain.Clear(); _terrainFor = mk; }
+        ReadMapSize(ec);
+        BuildObjectMask(ec, mk);
+        BuildPeople(ec);
+        _useObjects = true;
+        int own = Key(Get(ec, "px"), Get(ec, "py"));
+        _people.Remove(own); _boxes.Remove(own);
+        if (_objMask.Contains(own))
+        {
+            _useObjects = false;
+            Plugin.Logger.LogInfo($"[Nav2] object layer off for this route: the player's own cell reads solid on {mk}.");
+        }
+    }
+
+    private static string _terrainFor;
+
+    /// <summary>The route to a target, or null. Speaks nothing.</summary>
+    private static List<Node> Route(object ec, Target t, bool fresh)
+    {
+        if (!BindFunc1(ec)) return null;
+        _f1Calls = 0; _f1Throws = 0; _f1FirstThrow = null;
+        _blkTerrain = _blkObject = _blkPeople = 0;
+        ReadLayers(ec, fresh);
+        int px = Get(ec, "px"), py = Get(ec, "py");
+        var path = BestRoute(t, px, py);
+        // A box may be only a place to talk from, so a way through one beats no way.
+        if (path == null && _boxes.Count > 0) { _useBoxes = false; path = BestRoute(t, px, py); }
+        Gsd2Walk.Quarantine(ec, "pathfind");
+        return path;
+    }
+
+    private static List<Node> BestRoute(Target t, int px, int py)
+    {
+        foreach (var goals in GoalSets(t))
+        {
+            var path = goals.Contains((px, py)) ? new List<Node> { new Node { X = px, Y = py } } : FindPath(px, py, goals);
+            if (path != null) return path;
+        }
+        return null;
+    }
+
+    // Where a route may end, best first.
+    private static IEnumerable<List<(int X, int Y)>> GoalSets(Target t)
+    {
+        if (t.Exit != null)
+        {
+            var e = t.Exit;
+            var inside = new List<(int X, int Y)>();
+            for (int y = e.Y0; y <= e.Y1; y++)
+                for (int x = e.X0; x <= e.X1; x++) inside.Add((x, y));
+            yield return inside;
+
+            // Some doorways read as solid or lie past the map's edge: stop just
+            // before them and walk on from there. The middle comes first, since the
+            // opening is often narrower than the area that leads out.
+            int mx = (e.X0 + e.X1) / 2, my = (e.Y0 + e.Y1) / 2;
+            bool upDown = e.Dir is 0 or 1;
+            if (e.Dir >= 0)
+                for (int back = 1; back <= 4; back++)
+                    for (int off = 0; off <= 1; off++)
+                    {
+                        int d = ExitDir(e);
+                        var (nx, ny) = upDown ? (mx, d == 4 ? e.Y0 : e.Y1) : (d == 2 ? e.X0 : e.X1, my);
+                        var middle = new List<(int X, int Y)>();
+                        foreach (int side in off == 0 ? new[] { 0 } : new[] { -1, 1 })
+                            middle.Add((nx - DX[d] * back + (upDown ? side : 0), ny - DY[d] * back + (upDown ? 0 : side)));
+                        yield return middle;
+                    }
+            for (int back = 1; back <= 4; back++)
+            {
+                var before = new List<(int X, int Y)>();
+                foreach (int d in e.Dir >= 0 ? new[] { ExitDir(e) } : new[] { 0, 2, 4, 6 })
+                    foreach (var (x, y) in inside)
+                    {
+                        var c = (x - DX[d] * back, y - DY[d] * back);
+                        if (!inside.Contains(c)) before.Add(c);
+                    }
+                yield return before;
+            }
+            yield break;
+        }
+
+        // In line with the target first: seen in play, a person answers from the row
+        // or column they stand in and not from one beside it. Then anywhere square
+        // on, corners, and straight across a counter.
+        var foot = Footprint(t);
+        var inLine = new List<(int X, int Y)>();
+        for (int d = 0; d < 8; d += 2)
+            for (int far = 1; far <= 8; far++)
+            {
+                var c = (X: t.X + DX[d] * far, Y: t.Y + DY[d] * far);
+                if (foot.Contains(Key(c.X, c.Y))) continue;
+                inLine.Add(c);
+                break;
+            }
+        yield return inLine;
+        for (int pass = 0; pass < 5; pass++)
+        {
+            var goals = new List<(int X, int Y)>();
+            int far = Math.Max(1, pass);
+            foreach (int f in foot)
+                for (int d = pass == 1 ? 1 : 0; d < 8; d += 2)
+                {
+                    var c = (X: (f >> 16) + DX[d] * far, Y: (short)(f & 0xffff) + DY[d] * far);
+                    if (!foot.Contains(Key(c.X, c.Y))) goals.Add(c);
+                }
+            yield return goals;
+        }
+    }
+
+    // Gsd2Rooms.Compass order (south, north, west, east) as an index into DX/DY.
+    private static int ExitDir(Gsd2Rooms.Exit e) => e.Dir switch { 0 => 4, 1 => 0, 2 => 6, 3 => 2, _ => -1 };
+
+    /// <summary>The way to keep walking to go through an exit from here, or -1.</summary>
+    private static int ThroughExit(Gsd2Rooms.Exit e, int x, int y)
+    {
+        if (e.Dir >= 0) return ExitDir(e);
+        var (nx, ny) = NearestCell(e, x, y);
+        return WayTo(Math.Sign(nx - x), Math.Sign(ny - y));
+    }
+
+    private static int WayTo(int dx, int dy)
+    {
+        for (int d = 0; d < 8; d++) if (DX[d] == dx && DY[d] == dy) return d;
+        return -1;
+    }
+
     private static void Pathfind(object ec)
     {
         if (_index < 0 || _index >= _targets.Count) { Narration.Label("No target selected"); return; }
         if (!BindFunc1(ec)) { Narration.Label("Collision unavailable"); return; }
         var t = _targets[_index];
         var sw = Stopwatch.StartNew();
-
-        _terrain.Clear(); _f1Calls = 0; _f1Throws = 0; _f1FirstThrow = null;
-        _blkTerrain = _blkObject = _blkPeople = 0;
-        int w = Get(ec, "mapw"), h = Get(ec, "maph");
-        _mapW = w > 0 ? w / 8 : 120; _mapH = h > 0 ? h / 8 : 120;
-        string mk = Gsd2Walk.CurrentMapKey ?? "?";
-        BuildObjectMask(ec, mk);
-        BuildPeople(ec);
-        _useObjects = true;
-
-        // What the route must end BESIDE: a person's whole footprint, or an
-        // object's own cell. v67 excepted the target from the people layer and
-        // aimed at its cell, so a route could end inside a person the engine
-        // will not let the player enter ("east 1" into the sentry, v66 log).
-        var footprint = new HashSet<int>();
-        if (t.Cat == Category.People) AddFootprint(Val(ec, "ehuman"), t.Slot, footprint);
-        if (footprint.Count == 0) footprint.Add(Key(t.X, t.Y));
-
+        _avoid.Clear();
         int px = Get(ec, "px"), py = Get(ec, "py");
-        string selfNote = "";
-        if (Blocked(px, py))
-        {
-            bool byTerrain = Terrain(px, py);
-            bool byPeople = _people.Contains(Key(px, py));
-            if (byPeople) { _people.Remove(Key(px, py)); selfNote += " people-footprint-on-player dropped;"; }
-            if (_objMask.Contains(Key(px, py))) { _useObjects = false; selfNote += " object layer OFF (player's cell read solid);"; }
-            if (byTerrain)
-            {
-                Plugin.Logger.LogWarning($"[Nav2] SELF-CHECK FAILED: Func1 calls the player's own cell ({px},{py}) solid on {mk}. No route.");
-                Narration.Label("Collision reads wrong here. No route.");
-                Gsd2Walk.Quarantine(ec, "P pathfind");
-                return;
-            }
-            Plugin.Logger.LogWarning($"[Nav2] self-check at ({px},{py}) on {mk}:{selfNote}");
-        }
-
-        // Every cell touching the footprint is a goal; FindPath drops the blocked ones.
-        var goals = new List<(int X, int Y)>();
-        var seenGoal = new HashSet<int>();
-        foreach (int f in footprint)
-        {
-            int fx = f >> 16, fy = (short)(f & 0xffff);
-            for (int d = 0; d < 8; d++)
-            {
-                int gx = fx + DX[d], gy = fy + DY[d];
-                int gk = Key(gx, gy);
-                if (footprint.Contains(gk) || !seenGoal.Add(gk)) continue;
-                goals.Add((gx, gy));
-            }
-        }
-
-        var path = seenGoal.Contains(Key(px, py))
-            ? new List<Node> { new Node { X = px, Y = py } }
-            : FindPath(px, py, goals);
-        Gsd2Walk.Quarantine(ec, "P pathfind");
+        var path = Route(ec, t, true);
 
         string stats = $"Func1 {_f1Calls} calls ({_f1Throws} threw{(_f1FirstThrow != null ? ": " + _f1FirstThrow : "")}), " +
                        $"blocked by terrain {_blkTerrain} / objects {_blkObject} / people {_blkPeople}, " +
                        $"objects {(_useObjects ? "on" : "OFF")}, {sw.ElapsedMilliseconds} ms";
         if (path == null)
         {
-            Narration.Label($"No path to {t.Name}. {Bearing(px, py, t.X, t.Y)}");
-            Plugin.Logger.LogInfo($"[Nav2] pathfind FAILED to {t.Name} ({t.X},{t.Y}) from ({px},{py}) on {mk}: {stats}");
+            SayNoPath(t);
+            Plugin.Logger.LogInfo($"[Nav2] pathfind FAILED to {t.Name} ({t.X},{t.Y}) from ({px},{py}) on {Gsd2Walk.CurrentMapKey}: {stats}");
             return;
         }
         var end = path[path.Count - 1];
-        string face = Facing(end.X, end.Y, footprint);
-        string route = Describe(path) + (face == null ? "" : path.Count < 2 ? $", face {face}" : $", then face {face}");
-        Plugin.Logger.LogInfo($"[Nav2] path to {t.Name} ({t.X},{t.Y}) from ({px},{py}) on {mk}: {path.Count - 1} steps -> {route} [{stats}]");
+        string route;
+        if (t.Exit != null)
+        {
+            int on = ThroughExit(t.Exit, end.X, end.Y);
+            route = path.Count < 2 ? "you are at it" : Describe(path);
+            if (on >= 0) route += $", {(path.Count < 2 ? "" : "then ")}keep going {DName[on]}";
+        }
+        else
+        {
+            string face = Facing(end.X, end.Y, Footprint(t));
+            route = Describe(path);
+            if (face != null) route += path.Count < 2 ? $", face {face}" : $", then face {face}";
+            else route = (path.Count < 2 ? "" : route + ". ") + $"{t.Name} is {(path.Count < 2 ? "" : "then ")}{Bearing(end.X, end.Y, t.X, t.Y)}";
+        }
+        Plugin.Logger.LogInfo($"[Nav2] path to {t.Name} ({t.X},{t.Y}) from ({px},{py}) on {Gsd2Walk.CurrentMapKey}: {path.Count - 1} steps -> {route} [{stats}]");
         Narration.Label(route);
     }
 
+    private static void SayNoPath(Target t) =>
+        Narration.Label($"No path to {t.Name}. {Bearing(Get(_ec, "px"), Get(_ec, "py"), t.X, t.Y)}");
+
+    // ── what can be walked to at all ────────────────────────────────────────
+    private const int ReachSlack = 4;                    // across a counter, or a doorway past the edge
+    private const float ReachSeconds = 15f;
+    private static readonly HashSet<int> _reach = new HashSet<int>();
+    private static string _reachFor;
+    private static float _reachAt;
+
+    /// <summary>Flood the floor from the player, ignoring people, who move.</summary>
+    private static void FindReach(object ec)
+    {
+        int px = Get(ec, "px"), py = Get(ec, "py");
+        string mk = Gsd2Walk.CurrentMapKey;
+        if (mk == null || !BindFunc1(ec)) { _reach.Clear(); return; }
+        if (_reachFor == mk && _reach.Contains(Key(px, py)) && Time.realtimeSinceStartup - _reachAt < ReachSeconds) return;
+        var sw = Stopwatch.StartNew();
+        _reachFor = mk; _reachAt = Time.realtimeSinceStartup;
+        _reach.Clear();
+        ReadLayers(ec, false);
+        _people.Clear(); _boxes.Clear(); _avoid.Clear();
+        var todo = new Queue<(int X, int Y)>();
+        todo.Enqueue((px, py)); _reach.Add(Key(px, py));
+        while (todo.Count > 0 && _reach.Count < 40000)
+        {
+            var (x, y) = todo.Dequeue();
+            for (int d = 0; d < 8; d++)
+            {
+                int nx = x + DX[d], ny = y + DY[d];
+                if (_reach.Contains(Key(nx, ny)) || Blocked(nx, ny)) continue;
+                if (d % 2 == 1 && Blocked(nx, y) && Blocked(x, ny)) continue;
+                _reach.Add(Key(nx, ny)); todo.Enqueue((nx, ny));
+            }
+        }
+        Gsd2Walk.Quarantine(ec, "reach");
+        Plugin.Logger.LogInfo($"[Nav2] {_reach.Count} cells can be reached on {mk}, {sw.ElapsedMilliseconds} ms.");
+    }
+
+    private static bool OutOfReach(Target t)
+    {
+        if (_reachFor != Gsd2Walk.CurrentMapKey || _reach.Count < 4) return false;   // not known
+        var (x0, x1, y0, y1) = t.Exit is { } e ? (e.X0, e.X1, e.Y0, e.Y1) : (t.X, t.X, t.Y, t.Y);
+        for (int y = y0 - ReachSlack; y <= y1 + ReachSlack; y++)
+            for (int x = x0 - ReachSlack; x <= x1 + ReachSlack; x++)
+                if (_reach.Contains(Key(x, y))) return false;
+        return true;
+    }
+
     // ── tick ────────────────────────────────────────────────────────────────
-    private static bool _j, _k, _l, _p;
+    private static bool _j, _k, _l, _p, _m;
 
     public static void Tick(object ec)
     {
@@ -565,11 +935,17 @@ internal static class Gsd2Path
             _wasTyping = typing;
             if (typing) { _j = j; _k = k; _l = l; _p = p; return; }
 
+            WalkTick(ec, kb);
+            NoteArrival(ec);
+            if ((j && !_j) || (k && !_k) || (l && !_l) || (p && !_p)) { if (!_walking) FindReach(ec); }
+
             if (j && !_j) { if (shift) CycleCategory(ec, -1); else { RefreshTargets(ec); Select(_index - 1); SpeakCurrent(ec); } }
             if (l && !_l) { if (shift) CycleCategory(ec, 1); else { RefreshTargets(ec); Select(_index + 1); SpeakCurrent(ec); } }
             if (k && !_k) { RefreshTargets(ec); if (shift) NameSelected(); else SpeakCurrent(ec); }
-            if (p && !_p) { RefreshTargets(ec); Pathfind(ec); }
-            _j = j; _k = k; _l = l; _p = p;
+            if (p && !_p) { RefreshTargets(ec); if (shift) ToggleWalk(ec); else { if (_walking) StopWalk(null, "route asked for"); Pathfind(ec); } }
+            bool m = shift && kb[UnityEngine.InputSystem.Key.M].isPressed;
+            if (m && !_m) Narration.Label(Gsd2Rooms.Here(ec) ?? "This place has no name");
+            _j = j; _k = k; _l = l; _p = p; _m = m;
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[Nav2] tick failed: {e.Message}"); }
     }
@@ -587,6 +963,22 @@ internal static class Gsd2Path
     /// skips, so NavProbe keeps capturing the live EVENTCON.</remarks>
     public static bool MoveBlockPrefix() =>
         !(Gsd1TextInput.IsOpen || Time.realtimeSinceStartup < _blockMoveUntil);
+
+    // ── arriving somewhere new ──────────────────────────────────────────────
+    private static string _spokenTown;
+
+    // As in Suikoden 1: said once on entering a differently named place. Rooms
+    // inside it stay silent, and Shift+M asks.
+    private static void NoteArrival(object ec)
+    {
+        if (!ControlCue.HasControl || !FieldIsLive()) return;
+        string town = Gsd2Rooms.TownName(ec);
+        if (town == null || town == _spokenTown) return;
+        _spokenTown = town;
+        string here = Gsd2Rooms.Here(ec) ?? town;
+        Plugin.Logger.LogInfo($"[Nav2] arrived: {here}");
+        Narration.Label(here);
+    }
 
     private static void CycleCategory(object ec, int delta)
     {

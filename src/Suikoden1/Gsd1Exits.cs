@@ -191,6 +191,9 @@ internal static class Gsd1Exits
         //
         // A doorway inside one map is not lost by this: those come from the
         // event table now (§1.7), which knows them before they are ever crossed.
+        // The position reads 0,0 for a moment while the next map loads.
+        if (x == 0 && y == 0) return;
+
         if (_lastMap != null && map != _lastMap)
         {
             bool changed = false;

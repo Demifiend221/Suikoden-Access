@@ -1,0 +1,294 @@
+# Suikoden I room labels, in our own words. No game text.
+# <area file>.<room number> = <what an exit to it is called>
+# <area file> = <what an exit from a neighbouring area is called>
+# Shops, inns and other services are recognised from the game's data and only
+# need a line here when a better name helps. Keep these free of story surprises.
+
+va1 = Gregminster
+va1.1 = McDohl house, ground floor
+va1.2 = McDohl house, upstairs
+va1.4 = inn, upper floor
+va1.5 = inn, far room
+va1.7 = Sonya's house
+va1.9 = Milich's house
+va1.10 = Milich's house, inner room
+va1.13 = house
+va1.14 = house
+va1.15 = house
+va1.17 = palace gate
+va3 = Lenankamp
+vaa = Gregminster Palace
+vaa.0 = palace, entrance hall
+vaa.1 = palace, offices
+vaa.2 = palace, audience hall
+vaa.10 = palace gate
+vac = Gregminster
+vac.1 = McDohl house, ground floor
+vac.2 = McDohl house, upstairs
+vac.3 = inn
+vac.4 = inn, upper floor
+vac.5 = inn, far room
+vac.7 = Sonya's house
+vac.9 = Milich's house
+vac.10 = Milich's house, inner room
+vac.13 = house
+vac.14 = house
+vac.17 = palace gate
+vad = Gregminster Palace
+vad.10 = palace gate
+
+# Rockland, early and late in the game
+va2.1 = house
+va2.2 = house
+va2.3 = military commander's residence
+va2.7 = residence, side room
+va2.8 = residence, side room
+va2.9 = residence, side room
+va2.10 = residence, side room
+vz2.1 = house
+vz2.2 = house
+vz2.3 = military commander's residence
+vz2.7 = residence, side room
+vz2.8 = residence, side room
+vz2.9 = residence, side room
+vz2.10 = residence, side room
+
+# Lenankamp
+va3.3 = inn, guest room
+va3.8 = house
+va3.9 = house
+vz3.3 = inn, guest room
+vz3.8 = house
+vz3.9 = house
+
+# Sarady
+va5.3 = house
+vz5.3 = house
+
+# Seika
+vb1.1 = house
+vb1.5 = school
+
+# Kaku
+vb2.2 = house
+vb2.5 = tavern
+vb2.6 = tavern, downstairs
+vb2.8 = tavern, back room
+
+# Kouan
+vb3.1 = house
+vb3.5 = Lepant's mansion
+vb3.6 = mansion, side room
+vb3.7 = mansion, hallway
+vb3.8 = mansion, side room
+vb3.9 = mansion, side room
+vb3.13 = warehouse
+
+# Great Forest Village (0, 7 to 10), Great Forest (1 to 5), Kobold Village (6, 11 to 13)
+vb6.0 = Great Forest Village
+vb6.1 = Great Forest, area 1
+vb6.2 = Great Forest, area 2
+vb6.3 = Great Forest, area 3
+vb6.4 = Great Forest, area 4
+vb6.5 = Great Forest, area 5
+vb6.6 = Kobold Village
+# Shop lists have an item shop here, the game's data an armor shop. Not settled.
+vb6.13 = shop
+vb6.8 = house
+vb6.11 = house
+
+# Village of the Dwarves
+vc2.1 = house
+vc2.2 = house
+vc2.3 = house
+vc2.7 = inn, guest room
+vc2.8 = house
+vc2.9 = chief's house
+
+# Village of the Elves
+vc4.11 = prison cell
+vc4.1 = village
+vc4.2 = house
+vc4.3 = house
+vc4.4 = house
+vc4.9 = chief's house
+
+# Antei, Teien, Rikon
+vd1.1 = house
+vd1.5 = house
+vd1.7 = inn, guest room
+vd2.1 = house
+vd2.2 = house
+vd3.4 = inn, guest room
+
+# Warriors' Village
+ve1.1 = chief's house
+
+# Kirov
+vg1.1 = house
+vg1.2 = house
+vg1.6 = house
+
+# Whole areas, checked against published guides and the game's own dialogue
+va2 = Rockland
+va4 = Magician's Island
+va5 = Sarady
+va6 = Fortress of Kwaba
+va7 = Mt. Seifu
+va8 = Mt. Tigerwolf
+vb1 = Seika
+vb2 = Kaku
+vb3 = Kouan
+vb5 = Toran Castle
+vc2 = Village of the Dwarves
+vc3 = Dwarves' Vault
+vc4 = Village of the Elves
+vc6 = Pannu Yakuta Castle
+vd1 = Antei
+vd2 = Teien
+vd3 = Rikon
+vd5 = Soniere Prison
+vd6 = Scarleticia Castle
+vd7 = Northern Checkpoint
+ve1 = Warriors' Village
+ve2 = Cave of the Past
+ve3 = Neclord's Castle
+ve6 = Neclord's Castle, outside
+vf1 = Dragons' Den
+vf2 = Seek Valley
+vf3 = Dragon Knights' Fortress
+vg1 = Kirov
+vg2 = Kalekka
+vg3 = Secret Factory
+vh1 = Moravia Castle
+vi1 = Village of the Hidden Rune
+
+# Smaller places
+va3.1 = hidden room
+vc6.2 = rest point
+vg2.1 = house
+vg2.2 = house
+vg2.3 = house
+vg2.4 = house
+vg2.5 = house
+vi1.1 = house
+vi1.2 = house
+
+# The castle. Its files are one per floor and wing, for each size it grows to (a, b, c).
+# <letter>@<number> = the file that an exit with that number goes to
+vb@16 = vb5cg
+vb@17 = vb5c1
+vb@18 = vb5c2
+vb@19 = vb5c3
+vb@20 = vb5c4
+vb@21 = vb5ca
+vb@22 = vb5cb
+vb@23 = vb5cc
+vb@24 = vb5bg
+vb@25 = vb5b1
+vb@26 = vb5b2
+vb@27 = vb5b3
+vb@28 = vb5b4
+vb@29 = vb5ba
+vb@30 = vb5bb
+vb@32 = vb5ag
+vb@33 = vb5a1
+vb@34 = vb5a2
+vb@38 = vb5ab
+vb5a1.0 = first floor
+vb5a1.1 = first floor, west hub
+vb5a1.2 = first floor, east passage
+vb5a1.3 = first floor, west passage
+vb5a1.5 = elevator
+vb5a1.6 = stairs up to the second floor
+vb5a1.7 = stairs down to the ground floor
+vb5a2.0 = second floor
+vb5a2.1 = second floor, terrace
+vb5a2.2 = elevator
+vb5a2.3 = stairs down to the first floor
+vb5ab.0 = east tower
+vb5ab.1 = east tower, room 2
+vb5ab.2 = east tower, room 3
+vb5ag.0 = docks
+vb5ag.1 = ground floor
+vb5ag.2 = basement
+vb5ag.3 = ground floor, side room
+vb5ag.7 = stairs up to the first floor
+vb5ag.8 = elevator
+vb5b1.0 = first floor
+vb5b1.1 = first floor, west hub
+vb5b1.2 = first floor, east passage
+vb5b1.3 = first floor, west passage
+vb5b1.5 = elevator
+vb5b1.6 = stairs up to the second floor
+vb5b1.7 = stairs down to the ground floor
+vb5b2.0 = second floor
+vb5b2.1 = second floor, terrace
+vb5b2.2 = elevator
+vb5b2.3 = stairs down to the first floor
+vb5b2.4 = stairs up to the third floor
+vb5b3.0 = third floor
+vb5b3.1 = elevator
+vb5b3.2 = stairs down to the second floor
+vb5b3.3 = stairs up to the fourth floor
+vb5b3.5 = third floor
+vb5b3.6 = third floor
+vb5b4.0 = fourth floor
+vb5b4.1 = fourth floor, passage
+vb5b4.2 = stairs down to the third floor
+vb5b4.3 = your room
+vb5b4.4 = elevator
+vb5ba.0 = west wing
+vb5ba.1 = west wing, room 2
+vb5ba.2 = west wing, room 3
+vb5ba.3 = west wing, workshop
+vb5bb.0 = east tower
+vb5bb.1 = east tower, room 2
+vb5bb.2 = east tower, room 3
+vb5bg.0 = docks
+vb5bg.1 = ground floor
+vb5bg.2 = basement
+vb5bg.3 = ground floor, side room
+vb5bg.7 = stairs up to the first floor
+vb5bg.8 = elevator
+vb5c1.0 = first floor
+vb5c1.1 = first floor, west hub
+vb5c1.2 = first floor, east passage
+vb5c1.3 = first floor, west passage
+vb5c1.5 = elevator
+vb5c1.6 = stairs up to the second floor
+vb5c1.7 = stairs down to the ground floor
+vb5c1.4 = first floor, north passage
+vb5c2.0 = second floor
+vb5c2.1 = second floor, terrace
+vb5c2.2 = elevator
+vb5c2.3 = stairs down to the first floor
+vb5c2.4 = stairs up to the third floor
+vb5c3.0 = third floor
+vb5c3.1 = elevator
+vb5c3.2 = stairs down to the second floor
+vb5c3.3 = stairs up to the fourth floor
+vb5c4.0 = fourth floor
+vb5c4.1 = fourth floor, passage
+vb5c4.2 = stairs down to the third floor
+vb5c4.3 = your room
+vb5c4.4 = roof
+vb5c4.5 = elevator
+vb5c4.6 = stairs up to the roof
+vb5c4.7 = your room
+vb5ca.0 = west wing
+vb5ca.1 = west wing, room 2
+vb5ca.2 = west wing, room 3
+vb5ca.3 = west wing, workshop
+vb5cb.0 = east tower
+vb5cb.1 = east tower, room 2
+vb5cb.2 = east tower, room 3
+vb5cc.0 = north wing
+vb5cc.1 = north wing, room 2
+vb5cc.2 = north wing, room 3
+vb5cg.0 = docks
+vb5cg.1 = ground floor
+vb5cg.2 = basement
+vb5cg.3 = ground floor, side room
+vb5cg.7 = stairs up to the first floor
+vb5cg.8 = elevator

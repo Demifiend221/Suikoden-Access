@@ -207,5 +207,9 @@ internal static class Gsd1TextInput
 /// </remarks>
 internal static class Gsd1MovementBlock
 {
-    public static bool Prefix() => !Gsd1TextInput.IsOpen;
+    public static bool Prefix(object __instance)
+    {
+        Gsd1Path.BeforePlayerMove(__instance);
+        return !Gsd1TextInput.IsOpen;
+    }
 }

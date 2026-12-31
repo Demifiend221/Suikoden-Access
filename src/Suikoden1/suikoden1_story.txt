@@ -1,0 +1,1175 @@
+# Suikoden I story steps, numbers only, no game text. Generated from the area scripts.
+# step <file.map>; <where>; <story flags needed>; <flags that must be clear>; <flags it sets>; <place in the story, negative = on the side>; <steps that follow>; <1 = also depends on the party or the castle>
+# hint <flag> = what to do, in our own words
+# way <file.map> = rooms its exits lead to
+# ride <file.map> = where a scene there carries the player
+step va1.0; auto; 4.2; 3.16; 3.16; 280; 5; 0
+step va1.0; auto; 5.32; 5.64 6.8; 5.64; 460; 15; 0
+step va1.0; auto; 6.2; 24.64; 24.64; 491; 1; 0
+step va1.0; talk 35; ; 6.4; 6.4; 500; 1; 0
+step va1.0; zone 96 106 82 82; 6.4; 6.8; 6.8; 510; 4; 0
+step va1.1; auto; 0.16; 0.32; 0.32; 50; 1; 0
+step va1.1; auto; 20.4; 1.32; 1.32; 130; 4; 0
+step va1.1; auto; 4.8; 4.64; 4.64; 380; 3; 0
+step va1.1; auto; 4.8 4.64; 5.1; 5.1; 400; 2; 0
+step va1.1; auto; 5.1; 5.4; 5.4; 420; 3; 0
+step va1.1; talk 108; 5.8; 5.16 5.32; 5.16; 440; 1; 0
+step va1.1; talk 6; ; 1.1 1.16; 1.1; 80; 2; 0
+step va1.1; talk 6; 5.4; 5.8; 5.8; 430; 3; 0
+step va1.1; zone 16 19 34 36; 1.32; 1.64; 1.64; 140; 9; 0
+step va1.1; zone 22 24 31 31; 5.8; 5.32; 5.32; 450; 6; 0
+step va1.1; zone 22 24 46 46; 1.32; 1.64; 1.64; 140; 9; 0
+step va1.1; zone 27 30 34 36; 1.32; 1.64; 1.64; 140; 9; 0
+step va1.2; auto; 3.16; 4.8; 4.8; 350; 6; 0
+step va1.2; auto; 4.8; 4.128 5.1; 4.128; 390; 1; 0
+step va1.2; zone 10 10 36 36; ; 1.16; 1.16; 120; 15; 0
+step va1.2; zone 23 23 12 12; 1.16; 20.4 35.16; 35.16; 121; 1; 0
+step va1.2; zone 3 3 37 37; 1.16 35.16; 20.4; 20.4; 122; 2; 0
+step va1.3; zone 16 30 41 41; 6.1; 6.2; 6.2; 490; 2; 0
+step va1.5; auto; 5.64; 5.128; 5.128; 470; 4; 0
+step va1.5; zone 14 14 8 14; 5.64; 6.1; 6.1; 480; 1; 0
+step va2.0; at 29 9; 7.1; 7.8; 7.8; 590; 1; 0
+step va2.0; auto; 7.16; 7.32; 7.32; 610; 3; 0
+step va2.0; auto; 7.2; 7.4; 7.4; 580; 12; 0
+step va2.0; talk 121; ; 7.2; 7.2; 570; 2; 0
+step va2.0; zone 58 62 52 52; 4.1; 4.2 34.8; 34.8; 321; 0; 0
+step va2.0; zone 62 64 32 32; 4.1; 4.2 34.8; 34.8; 321; 0; 0
+step va2.0; zone 74 78 52 52; 4.1; 4.2 34.8; 34.8; 321; 0; 0
+step va2.10; auto; 7.4; 46.8; 46.8; 581; 0; 0
+step va2.3; auto; ; 3.32; 3.32; 290; 13; 0
+step va2.3; auto; 3.32 4.1; 4.2; 4.2; 330; 6; 0
+step va2.3; zone 10 11 28 31; 7.4; 46.4; 46.4; 581; 0; 0
+step va2.3; zone 50 52 25 26; 7.4; 46.2; 46.2; 581; 0; 0
+step va2.3; zone 54 56 44 48; 7.8; 7.16; 7.16; 600; 1; 0
+step va2.3; zone 68 69 44 48; 7.4; 46.1; 46.1; 581; 0; 0
+step va2.7; auto; 7.4; 46.16; 46.16; 581; 0; 0
+step va3.0; auto; 6.8; 6.16; 6.16; 520; 1; 0
+step va3.1; at 37 9; 7.1; 24.32; 24.32; 561; 3; 0
+step va3.1; auto; ; 6.128; 6.128; 550; 1; 0
+step va3.1; auto; 9.32; 9.64 10.1; 9.64; 780; 1; 0
+step va3.1; talk 109; 7.128; 8.1; 8.1; 640; 4; 0
+step va3.1; talk 109; 7.32; 8.1; 8.1; 640; 4; 0
+step va3.1; talk 145; 7.1; 24.32; 24.32; 561; 3; 0
+step va3.1; talk 200; 7.1; 24.32; 24.32; 561; 3; 0
+step va3.1; zone 23 24 10 17; 9.32; 10.2 47.1; 47.1; 771; 0; 0
+step va3.1; zone 26 33 14 15; 9.32; 10.2 47.1; 47.1; 771; 0; 0
+step va3.1; zone 30 30 30 45; 9.32; 10.2 47.2; 47.2; 771; 0; 0
+step va3.1; zone 30 30 32 45; 6.128; 7.1; 7.1; 560; 7; 0
+step va3.1; zone 34 34 62 73; 9.32; 10.1 10.2; 10.1; 800; 4; 0
+step va3.1; zone 35 41 41 41; 9.32; 9.128; 9.128; 790; 0; 0
+step va3.1; zone 8 12 60 65; 10.1; 10.2; 10.2; 810; 7; 0
+step va3.2; at 42 29; 6.16; 6.32; 6.32; 530; 4; 0
+step va3.2; at 56 9; 6.32; 6.64; 6.64; 540; 2; 0
+step va3.2; auto; 10.2; 10.4; 10.4; 820; 2; 0
+step va3.2; auto; 9.16; 9.32; 9.32; 770; 10; 0
+step va4.0; auto; ; 2.16; 2.16; 200; 2; 0
+step va4.0; auto; 2.16; 20.16; 20.16; 201; 1; 0
+step va4.10; auto; 2.4; 37.64; 37.64; 181; 1; 0
+step va4.10; talk 118; ; 2.2; 2.2; 170; 5; 0
+step va4.11; auto; 2.2; 2.4; 2.4; 180; 17; 0
+step va5.0; auto; 8.64; 8.128; 8.128; 710; 2; 0
+step va5.1; at 12 13; 8.128; 9.2; 9.2; 730; 2; 0
+step va5.1; auto; 8.128; 9.1; 9.1; 720; 0; 0
+step va5.1; auto; 9.4; 9.8; 9.8; 750; 2; 0
+step va5.1; talk 109; 9.2; 9.4; 9.4; 740; 1; 0
+step va5.1; zone 28 29 17 20; 9.8; 9.16; 9.16; 760; 6; 0
+step va5.1; zone 28 29 28 29; 9.8; 9.16; 9.16; 760; 6; 0
+step va6.1; auto; 10.4; 10.8; 10.8; 830; 2; 0
+step va6.2; auto; 10.8; 10.16; 10.16; 840; 1; 0
+step va7.0; auto; 4.1; 24.128; 24.128; 1990; 0; 0
+step va7.0; zone 28 28 36 40; 3.32; 3.64; 3.64; 300; 0; 0
+step va7.13; zone 27 27 27 27; 3.32; 4.1; 4.1; 320; 9; 0
+step va7.9; zone 31 31 23 23; 3.32; 3.128; 3.128; 310; 0; 0
+step va8.0; auto; 8.1; 8.2; 8.2; 650; 1; 0
+step va8.10; auto; 8.16 8.32; 8.64; 8.64; 700; 2; 0
+step va8.10; talk 40; ; 8.32; 8.32; 690; 1; 0
+step va8.10; talk 78; ; 8.16; 8.16; 680; 1; 0
+step va8.5; zone 16 38 25 26; 8.2; 8.4; 8.4; 660; 4; 0
+step va9.0; zone 22 24 0 2; 208.16; 210.2; 210.2; -1; 3; 0
+step va9.0; zone 22 24 45 47; 210.4; 210.8; 210.8; -1; 5; 0
+step va9.0; zone 22 24 51 53; 210.2; 210.1; 210.1; -1; 0; 0
+step va9.1; zone 33 38 20 26; 210.2; 210.4; 210.4; -1; 5; 0
+step vaa.0; auto; 1.128; 2.32; 2.32; 210; 0; 0
+step vaa.0; auto; 2.4 20.32; 20.8 20.16; 20.16; 201; 1; 0
+step vaa.0; auto; 20.32; 2.4 20.8 20.16; 20.16; 201; 1; 0
+step vaa.0; talk 19; 1.128; 20.32; 20.32; 151; 5; 0
+step vaa.1; at 21 37; 0.64; 0.16; 0.16; 40; 8; 0
+step vaa.1; at 21 37; 1.64; 1.128; 1.128; 150; 4; 0
+step vaa.1; at 21 37; 2.128; 3.1; 3.1; 240; 2; 0
+step vaa.1; at 21 37; 2.4; 2.64; 2.64; 220; 9; 0
+step vaa.1; at 21 37; 2.64; 2.128; 2.128; 230; 2; 0
+step vaa.1; at 21 37; 3.1; 3.2; 3.2; 250; 2; 0
+step vaa.1; at 21 37; 3.2; 3.4; 3.4; 260; 2; 0
+step vaa.1; at 21 37; 3.4; 3.8; 3.8; 270; 2; 0
+step vaa.1; talk 113; 0.64; 0.16; 0.16; 40; 8; 0
+step vaa.1; talk 113; 1.64; 1.128; 1.128; 150; 4; 0
+step vaa.1; talk 113; 2.128; 3.1; 3.1; 240; 2; 0
+step vaa.1; talk 113; 2.4; 2.64; 2.64; 220; 9; 0
+step vaa.1; talk 113; 2.64; 2.128; 2.128; 230; 2; 0
+step vaa.1; talk 113; 3.1; 3.2; 3.2; 250; 2; 0
+step vaa.1; talk 113; 3.2; 3.4; 3.4; 260; 2; 0
+step vaa.1; talk 113; 3.4; 3.8; 3.8; 270; 2; 0
+step vaa.1; zone 31 39 37 39; 0.64; 0.8; 0.8; 30; 2; 0
+step vaa.2; talk 110; ; 0.64; 0.64; 60; 12; 0
+step vaa.2; talk 16; ; 0.1 0.64; 0.1; 0; 1; 0
+step vaa.2; talk 16; 0.64; 0.2; 0.2; 10; 1; 0
+step vaad.0; auto; 32.128; 33.1; 33.1; 2640; 2; 0
+step vaad.0; auto; 33.2; 33.4; 33.4; 2660; 1; 0
+step vaad.0; auto; 33.8; 33.16; 33.16; 2680; 2; 0
+step vaad.1; auto; 33.1; 33.2; 33.2; 2650; 1; 0
+step vaad.1; auto; 33.16; 33.32; 33.32; 2690; 2; 0
+step vaad.1; auto; 33.32; 33.64; 33.64; 2700; 5; 1
+step vaad.1; auto; 33.4; 33.8; 33.8; 2670; 1; 0
+step vac.0; auto; ; 25.1; 25.1; 2000; 1; 0
+step vac.0; auto; 25.1; 25.2; 25.2; 2010; 2; 0
+step vac.16; auto; 26.8; 44.8; 44.8; 2111; 2; 0
+step vac.16; auto; 44.8; 44.16; 44.16; 2112; 1; 1
+step vac.17; auto; 25.2; 25.4; 25.4; 2020; 2; 0
+step vac.17; auto; 25.4; 25.8; 25.8; 2030; 1; 0
+step vad.9; auto; 25.128; 34.64; 34.64; 2071; 6; 0
+step vad.9; auto; 25.16; 25.32; 25.32; 2050; 4; 1
+step vad.9; auto; 25.32; 34.16; 34.16; 2051; 4; 1
+step vad.9; auto; 25.64; 25.128; 25.128; 2070; 2; 1
+step vad.9; auto; 26.1; 34.32; 34.32; 2081; 2; 1
+step vad.9; auto; 26.2; 26.4; 26.4; 2100; 1; 1
+step vad.9; auto; 26.4; 26.8; 26.8; 2110; 10; 0
+step vad.9; auto; 26.8; 34.128; 34.128; 2111; 0; 0
+step vad.9; auto; 34.16; 25.64; 25.64; 2060; 4; 1
+step vad.9; auto; 34.32; 26.2; 26.2; 2090; 2; 1
+step vad.9; auto; 34.64; 26.1 233.4; 233.4; 2072; 5; 0
+step vad.9; auto; 34.64 233.4; 26.1; 26.1; 2080; 2; 0
+step vad.9; zone 18 20 55 55; 25.8; 25.16; 25.16; 2040; 3; 0
+step vb1.0; talk 27; 20.8; 10.32; 10.32; 850; 1; 0
+step vb1.0; talk 27; 20.8 45.1; 10.32; 10.32; 850; 1; 0
+step vb1.0; zone 47 51 32 32; 10.64; 10.128; 10.128; 870; 3; 0
+step vb1.5; auto; 10.128; 11.1; 11.1; 880; 2; 0
+step vb1.5; auto; 11.1; 11.2; 11.2; 890; 2; 0
+step vb1.5; talk 128; ; 20.8; 20.8; -1; 2; 0
+step vb1.5; talk 27; ; 10.64 11.1; 10.64; 860; 1; 0
+step vb1.5; talk 27; 11.2; 11.4; 11.4; 900; 2; 0
+step vb1.5; talk 27; 11.4; 11.8; 11.8; 910; 4; 0
+step vb1.5; zone 0 255 0 23; 11.4; 11.8; 11.8; 910; 4; 0
+step vb2.0; talk 180; 37.128; 43.32; 43.32; -1; 1; 0
+step vb2.2; talk 17; ; 230.8; 230.8; -1; 22; 0
+step vb2.5; talk 3; ; 11.16; 11.16; 920; 2; 0
+step vb2.6; auto; 11.128; 12.16; 12.16; 1000; 2; 0
+step vb2.6; auto; 11.32; 12.2; 12.2; 970; 3; 0
+step vb2.6; auto; 11.32; 12.2 12.4; 12.4; 980; 3; 0
+step vb2.6; auto; 11.32 12.2; 12.8; 12.8; 990; 2; 0
+step vb2.6; auto; 11.32 12.4; 12.8; 12.8; 990; 2; 0
+step vb2.6; talk 32; 11.16; 11.32; 11.32; 930; 6; 0
+step vb2.6; talk 32; 11.32 12.2 12.8; 11.128; 11.128; 950; 1; 0
+step vb2.6; talk 88; ; 160.16; 160.16; -1; 2; 1
+step vb3.0; auto; 13.16; 13.32; 13.32; 1090; 2; 0
+step vb3.0; auto; 47.64; 47.128; 47.128; -1; 0; 0
+step vb3.0; talk 15; ; 47.64; 47.64; -1; 1; 0
+step vb3.0; talk 44; 12.128; 13.1; 13.1; 1040; 3; 0
+step vb3.0; zone 47 47 29 29; 13.64; 13.128; 13.128; 1110; 1; 0
+step vb3.2; auto; 13.32; 13.64; 13.64; 1100; 1; 0
+step vb3.2; talk 15; 13.1; 13.2; 13.2; 1050; 1; 0
+step vb3.30; at 19 16; ; 13.16; 13.16; 1080; 3; 0
+step vb3.5; zone 44 46 29 29; 13.128; 14.1; 14.1; 1120; 0; 0
+step vb3.7; zone 8 22 24 24; 14.8 14.16; 14.32 46.64; 46.64; 1161; 0; 0
+step vb3.9; auto; ; 13.8; 13.8; 1070; 2; 0
+step vb3.9; auto; ; 14.4; 14.4; 1140; 1; 0
+step vb3.9; auto; 14.4; 14.8; 14.8; 1150; 7; 0
+step vb3.9; auto; 14.8; 14.16 14.128; 14.128; 1190; 1; 0
+step vb3.9; auto; 14.8; 14.32 14.64; 14.64; 1180; 1; 0
+step vb3.9; talk 30; ; 14.16; 14.16; 1160; 10; 0
+step vb3.9; talk 6; ; 14.32; 14.32; 1170; 2; 0
+step vb4.0; auto; 198.4; 198.2 198.8; 198.2 198.8; -1; 10; 0
+step vb4.0; talk 27; ; 198.16; 198.16; -1; 1; 0
+step vb4.0; zone 49 51 10 22; 198.1; 198.4; 198.4; -1; 2; 0
+step vb5.0; auto; ; 12.32; 12.32; 1010; 1; 0
+step vb5.0; talk 38; ; 24.16 35.64; 24.16 35.64; 1960; 2; 0
+step vb5.1; auto; ; 12.128; 12.128; 1030; 19; 0
+step vb5.1; auto; ; 12.64; 12.64; 1020; 2; 0
+step vb5a1.0; auto; 14.16; 19.16; 19.16; 1161; 10; 1
+step vb5a1.0; zone 64 66 13 14; ; 160.1; 160.1; -1; 1; 1
+step vb5a2.0; auto; 12.128; 35.2; 35.2; 1031; 3; 0
+step vb5a2.0; auto; 15.2; 20.1; 20.1; 1211; 0; 0
+step vb5a2.0; auto; 15.4; 15.8; 15.8; 1230; 7; 1
+step vb5a2.0; talk 17; 230.8; 230.16; 230.16; -1; 8; 0
+step vb5a2.0; talk 27; ; 44.2; 44.2; 2539; 3; 0
+step vb5a2.0; talk 27; 230.16; 230.32; 230.32; -1; 0; 0
+step vb5a2.0; talk 27; 35.2; 35.4; 35.4; 1032; 0; 0
+step vb5a2.0; zone 52 54 27 29; 230.2; 230.4; 230.4; -1; 0; 0
+step vb5a2.4; auto; 19.16; 19.64 45.1; 45.1; 1162; 1; 0
+step vb5a2.4; auto; 19.32; 19.64; 19.64; 1163; 2; 0
+step vb5a2.4; auto; 19.64; 19.128; 19.128; 1164; 4; 0
+step vb5a2.4; zone 4 14 22 27; 19.128; 15.2; 15.2; 1210; 4; 0
+step vb5a2.4; zone 52 54 29 29; 19.16; 19.32; 19.32; 1162; 2; 0
+step vb5ag.0; zone 12 22 34 34; 15.2; 15.4; 15.4; 1220; 3; 0
+step vb5ag.0; zone 12 22 35 36; 15.8; 20.2; 20.2; 1231; 0; 0
+step vb5ag.0; zone 14 20 40 40; 22.8; 22.16; 22.16; -1; 9; 0
+step vb5ag.0; zone 16 16 21 21; 19.8; 230.2; 230.2; -1; 40; 0
+step vb5b1.0; zone 58 60 13 13; ; 160.1; 160.1; -1; 1; 1
+step vb5b1.1; talk 100; ; 45.8; 45.8; -1; 2; 0
+step vb5b2.0; auto; 31.8; 31.16; 31.16; 2520; 6; 0
+step vb5b3.0; auto; 197.1 233.64; 231.64; 231.64; -1; 4; 0
+step vb5b3.0; auto; 197.1 233.64; 231.64 233.128; 233.128; -1; 6; 0
+step vb5b3.0; auto; 206.4 233.64; 232.4; 232.4; -1; 5; 0
+step vb5b3.0; auto; 206.4 233.64; 232.4 233.128; 233.128; -1; 6; 0
+step vb5b3.0; auto; 230.8 233.64; 230.16; 230.16; -1; 8; 0
+step vb5b3.0; auto; 230.8 233.64; 230.16 233.128; 233.128; -1; 6; 0
+step vb5b3.0; auto; 232.32; 232.128; 232.128; 2532; 20; 0
+step vb5b3.0; auto; 30.16; 30.32; 30.32; 2450; 6; 0
+step vb5b3.0; auto; 32.32; 32.128 35.128; 35.128; 2611; 0; 0
+step vb5b3.0; talk 115; ; 44.2; 44.2; 2539; 3; 0
+step vb5b3.0; talk 115; 214.16; 44.2; 44.2; 2539; 3; 0
+step vb5b3.0; talk 17; 230.8; 230.16 233.64; 233.64; -1; 26; 0
+step vb5b3.0; talk 17; 231.8; 231.16; 231.16; -1; 17; 0
+step vb5b3.0; talk 23; 197.1; 231.64 233.64; 233.64; -1; 26; 0
+step vb5b3.0; talk 27; ; 44.2; 44.2; 2539; 3; 0
+step vb5b3.0; talk 27; 194.1; 230.64; 230.64; -1; 8; 0
+step vb5b3.0; talk 27; 195.8; 230.128; 230.128; -1; 8; 0
+step vb5b3.0; talk 27; 200.2; 232.2; 232.2; -1; 16; 0
+step vb5b3.0; talk 27; 206.4; 232.4 233.64; 233.64; -1; 26; 0
+step vb5b3.0; talk 27; 214.16; 44.2; 44.2; 2539; 3; 0
+step vb5b3.0; talk 27; 230.16; 230.32; 230.32; -1; 0; 0
+step vb5b3.0; talk 27; 231.1; 231.2; 231.2; -1; 4; 0
+step vb5b3.0; talk 27; 232.128; 232.64; 232.64; 2533; 13; 0
+step vb5b3.0; talk 27; 232.8; 232.16; 232.16; -1; 16; 0
+step vb5b3.0; talk 27; 29.2; 29.4; 29.4; 2340; 5; 0
+step vb5b3.0; talk 27; 32.32; 32.128; 32.128; 2630; 2; 0
+step vb5b3.0; talk 30; 232.2; 232.8; 232.8; -1; 6; 0
+step vb5b3.0; zone 55 57 22 24; 231.128; 232.1; 232.1; -1; 0; 0
+step vb5b3.0; zone 57 63 32 34; 196.4; 231.1; 231.1; -1; 6; 0
+step vb5b3.0; zone 57 63 32 34; 230.2; 230.4; 230.4; -1; 0; 0
+step vb5b3.2; auto; 31.2; 31.4; 31.4; 2500; 4; 0
+step vb5b3.4; auto; 22.16; 29.1; 29.1; 2320; 9; 0
+step vb5b3.5; talk 27; 24.4; 30.16; 30.16; 2440; 6; 0
+step vb5b3.6; auto; 32.1; 32.16; 32.16; 2600; 4; 0
+step vb5b3.6; auto; 32.1; 32.2; 32.2; 2570; 4; 0
+step vb5b3.6; auto; 32.16; 32.32; 32.32; 2610; 15; 1
+step vb5b3.6; auto; 32.2; 32.4; 32.4; 2580; 0; 1
+step vb5b3.6; auto; 32.2; 32.8; 32.8; 2590; 0; 1
+step vb5b3.6; talk 27; 31.64; 32.1; 32.1; 2560; 6; 0
+step vb5b4.0; auto; 29.16; 30.2; 30.2; 2410; 2; 0
+step vb5b4.0; auto; 30.2; 30.4; 30.4; 2420; 2; 0
+step vb5b4.0; auto; 30.64; 30.128; 30.128; 2470; 4; 1
+step vb5b4.3; auto; 31.16; 31.32; 31.32; 2530; 8; 0
+step vb5b4.3; zone 22 24 29 31; 231.4; 231.8; 231.8; -1; 18; 0
+step vb5b4.3; zone 23 23 12 12; 29.1; 29.2; 29.2; 2330; 2; 1
+step vb5bg.0; auto; 231.64; 231.128; 231.128; -1; 6; 0
+step vb5bg.0; auto; 31.32; 232.32; 232.32; 2531; 4; 0
+step vb5bg.0; auto; 32.32; 32.64; 32.64; 2620; 0; 0
+step vb5bg.0; talk 20; 231.16; 231.32; 231.32; -1; 7; 0
+step vb5bg.0; zone 16 16 21 21; 19.8; 230.2; 230.2; -1; 40; 0
+step vb5bg.0; zone 16 16 21 21; 200.2; 232.2 233.2; 233.2; -1; 0; 0
+step vb5bg.1; auto; 22.8; 22.16; 22.16; -1; 9; 0
+step vb5bg.2; auto; 193.32 193.64 198.2; 192.32 193.1 193.16; 193.16; -1; 2; 0
+step vb5bg.2; auto; 30.32; 30.64; 30.64; 2460; 6; 0
+step vb5bg.2; auto; 31.4; 31.8; 31.8; 2510; 5; 0
+step vb5bg.2; auto; 31.64; 31.128 32.1; 31.128; 2550; 0; 0
+step vb5bg.3; auto; 30.128; 31.1; 31.1; 2480; 4; 0
+step vb5c1.0; zone 56 58 13 13; ; 160.1; 160.1; -1; 1; 1
+step vb5c1.1; talk 100; ; 45.8; 45.8; -1; 2; 0
+step vb5c3.0; auto; 31.8; 31.16; 31.16; 2520; 6; 1
+step vb5c3.0; auto; 45.4; 45.16; 45.16; -1; 1; 0
+step vb5c3.2; auto; 31.2; 31.4; 31.4; 2500; 4; 0
+step vb5c4.0; auto; 197.1 233.64; 231.64; 231.64; -1; 4; 0
+step vb5c4.0; auto; 197.1 233.64; 231.64 233.128; 233.128; -1; 6; 0
+step vb5c4.0; auto; 206.4 233.64; 232.4; 232.4; -1; 5; 0
+step vb5c4.0; auto; 206.4 233.64; 232.4 233.128; 233.128; -1; 6; 0
+step vb5c4.0; auto; 22.16; 29.1; 29.1; 2320; 9; 0
+step vb5c4.0; auto; 230.8 233.64; 230.16; 230.16; -1; 8; 0
+step vb5c4.0; auto; 230.8 233.64; 230.16 233.128; 233.128; -1; 6; 0
+step vb5c4.0; auto; 232.32; 232.128; 232.128; 2532; 20; 0
+step vb5c4.0; auto; 29.16; 30.2; 30.2; 2410; 2; 0
+step vb5c4.0; auto; 30.16; 30.32; 30.32; 2450; 6; 0
+step vb5c4.0; auto; 30.2; 30.4; 30.4; 2420; 2; 0
+step vb5c4.0; auto; 30.64; 30.128; 30.128; 2470; 4; 1
+step vb5c4.0; auto; 32.32; 32.128 35.128; 35.128; 2611; 0; 0
+step vb5c4.0; talk 115; ; 44.2; 44.2; 2539; 3; 0
+step vb5c4.0; talk 115; 214.16; 44.2; 44.2; 2539; 3; 0
+step vb5c4.0; talk 17; 230.8; 230.16 233.64; 233.64; -1; 26; 0
+step vb5c4.0; talk 17; 231.8; 231.16; 231.16; -1; 17; 0
+step vb5c4.0; talk 23; 197.1; 231.64 233.64; 233.64; -1; 26; 0
+step vb5c4.0; talk 27; ; 44.2; 44.2; 2539; 3; 0
+step vb5c4.0; talk 27; 194.1; 230.64; 230.64; -1; 8; 0
+step vb5c4.0; talk 27; 195.8; 230.128; 230.128; -1; 8; 0
+step vb5c4.0; talk 27; 200.2; 232.2; 232.2; -1; 16; 0
+step vb5c4.0; talk 27; 206.4; 232.4 233.64; 233.64; -1; 26; 0
+step vb5c4.0; talk 27; 214.16; 44.2; 44.2; 2539; 3; 0
+step vb5c4.0; talk 27; 230.16; 230.32; 230.32; -1; 0; 0
+step vb5c4.0; talk 27; 231.1; 231.2; 231.2; -1; 4; 0
+step vb5c4.0; talk 27; 232.128; 232.64; 232.64; 2533; 13; 0
+step vb5c4.0; talk 27; 232.8; 232.16; 232.16; -1; 16; 0
+step vb5c4.0; talk 27; 24.4; 30.16; 30.16; 2440; 6; 0
+step vb5c4.0; talk 27; 29.2; 29.4; 29.4; 2340; 5; 0
+step vb5c4.0; talk 27; 31.64; 32.1; 32.1; 2560; 6; 0
+step vb5c4.0; talk 27; 32.32; 32.128; 32.128; 2630; 2; 0
+step vb5c4.0; talk 27; 37.8; 37.16; 37.16; -1; 1; 0
+step vb5c4.0; talk 30; 232.2; 232.8; 232.8; -1; 6; 0
+step vb5c4.0; zone 41 43 14 24; 196.4; 231.1; 231.1; -1; 6; 0
+step vb5c4.0; zone 41 43 14 24; 230.2; 230.4; 230.4; -1; 0; 0
+step vb5c4.0; zone 55 57 22 24; 231.128; 232.1; 232.1; -1; 0; 1
+step vb5c4.3; auto; 31.16; 31.32; 31.32; 2530; 8; 0
+step vb5c4.3; zone 22 24 29 31; 231.4; 231.8; 231.8; -1; 18; 0
+step vb5c4.3; zone 23 23 12 12; 29.1; 29.2; 29.2; 2330; 2; 1
+step vb5c4.7; auto; 31.16; 31.32; 31.32; 2530; 8; 0
+step vb5c4.7; zone 22 24 29 31; 231.4; 231.8; 231.8; -1; 18; 0
+step vb5c4.7; zone 23 23 15 15; 29.1; 29.2; 29.2; 2330; 2; 1
+step vb5c4.8; auto; 32.1; 32.16; 32.16; 2600; 4; 0
+step vb5c4.8; auto; 32.1; 32.2; 32.2; 2570; 4; 0
+step vb5c4.8; auto; 32.16; 32.32; 32.32; 2610; 15; 1
+step vb5c4.8; auto; 32.2; 32.4; 32.4; 2580; 0; 1
+step vb5c4.8; auto; 32.2; 32.8; 32.8; 2590; 0; 1
+step vb5c4.8; talk 27; 31.64; 32.1; 32.1; 2560; 6; 0
+step vb5cg.0; auto; 231.64; 231.128; 231.128; -1; 6; 0
+step vb5cg.0; auto; 31.32; 232.32; 232.32; 2531; 4; 0
+step vb5cg.0; talk 20; 231.16; 231.32; 231.32; -1; 7; 0
+step vb5cg.0; zone 16 16 21 21; 19.8; 230.2; 230.2; -1; 40; 0
+step vb5cg.0; zone 16 16 21 21; 200.2; 232.2 233.2; 233.2; -1; 0; 1
+step vb5cg.1; auto; 22.8; 22.16; 22.16; -1; 9; 0
+step vb5cg.2; auto; 193.32 193.64 198.2; 192.32 193.1 193.16; 193.16; -1; 2; 0
+step vb5cg.2; auto; 30.32; 30.64; 30.64; 2460; 6; 0
+step vb5cg.2; auto; 31.4; 31.8; 31.8; 2510; 5; 0
+step vb5cg.2; auto; 31.64; 31.128 32.1; 31.128; 2550; 0; 0
+step vb5cg.3; auto; 30.128; 31.1; 31.1; 2480; 4; 0
+step vb5g.1; auto; ; 12.128; 12.128; 1030; 19; 0
+step vb5g.1; auto; ; 12.64; 12.64; 1020; 2; 0
+step vb6.0; zone 30 36 37 37; 15.8; 15.16; 15.16; 1240; 1; 0
+step vb6.1; zone 45 45 0 255; 15.16; 46.128; 46.128; 1241; 0; 0
+step vb6.12; talk 51; ; 160.8; 160.8; -1; 2; 1
+step vb6.3; zone 20 20 6 8; ; 160.4; 160.4; -1; 2; 1
+step vb6.6; auto; 15.32; 15.64; 15.64; 1260; 2; 0
+step vb6.6; auto; 15.64; 16.1; 16.1; 1280; 1; 0
+step vb6.6; auto; 15.8; 15.32; 15.32; 1250; 1; 0
+step vb6.6; auto; 17.16; 18.8; 18.8; 1470; 3; 0
+step vb6.6; auto; 17.2; 17.4; 17.4; 1380; 1; 0
+step vb6.6; auto; 17.8; 17.16; 17.16; 1400; 1; 0
+step vb7d.0; auto; ; 33.128; 33.128; 2710; 4; 0
+step vb7d.1; auto; ; 34.4; 34.4; 2715; 2; 0
+step vb8.1; auto; 37.4 45.32; 37.2; 37.2; -1; 0; 0
+step vb8.1; talk 11; ; 37.4 45.32; 37.4 45.32; -1; 3; 1
+step vb9.0; auto; 31.1; 31.2; 31.2; 2490; 4; 0
+step vb9.1; auto; 31.1; 31.2; 31.2; 2490; 4; 0
+step vc1.5; auto; 16.64; 17.1; 17.1; 1360; 2; 0
+step vc1.8; zone 26 26 26 31; 16.2; 16.4; 16.4; 1300; 2; 0
+step vc2.9; talk 150; 16.32; 16.64; 16.64; 1340; 2; 0
+step vc2.9; talk 150; 16.4; 16.8 47.4; 16.8 47.4; 1301; 6; 0
+step vc2.9; talk 150; 16.4 47.4; 16.8; 16.8; 1310; 5; 0
+step vc3.0; talk 152; 16.8; 16.16; 16.16; 1320; 2; 0
+step vc3.15; zone 18 20 18 18; ; 21.8; 21.8; -1; 2; 0
+step vc3.15; zone 18 20 40 40; ; 21.64; 21.64; -1; 2; 0
+step vc3.15; zone 22 22 36 38; ; 21.32; 21.32; -1; 2; 0
+step vc3.15; zone 30 30 48 50; ; 21.128; 21.128; -1; 2; 0
+step vc3.15; zone 32 34 52 52; ; 22.1; 22.1; -1; 2; 0
+step vc3.15; zone 36 38 30 30; ; 21.16; 21.16; -1; 2; 0
+step vc3.15; zone 8 10 20 20; ; 21.4; 21.4; -1; 2; 0
+step vc3.21; auto; 23.1 23.2 23.4 23.8 23.16 23.32 23.64 23.128; 22.4; 22.4; -1; 0; 0
+step vc3.21; zone 23 25 19 20; ; 22.2; 22.2; -1; 8; 0
+step vc3.21; zone 37 39 19 20; ; 22.2; 22.2; -1; 8; 0
+step vc3.5; at 23 14; ; 16.32 21.1; 21.1; -1; 1; 0
+step vc3.5; at 37 14; ; 16.32 21.2; 21.2; -1; 2; 0
+step vc3.5; at 9 14; ; 16.32 20.128; 20.128; -1; 1; 0
+step vc4.0; auto; 18.4; 16.2; 16.2; 1290; 1; 0
+step vc4.1; auto; 16.1; 17.32; 17.32; 1281; 1; 0
+step vc4.11; talk 36; 18.1; 18.2; 18.2; 1284; 1; 0
+step vc4.11; zone 28 30 15 15; 18.2; 18.4; 18.4; 1285; 3; 0
+step vc4.9; auto; 17.32; 17.64; 17.64; 1282; 1; 0
+step vc4.9; talk 138; 17.64; 18.1; 18.1; 1283; 1; 0
+step vc5.0; auto; 17.1; 17.2; 17.2; 1370; 1; 0
+step vc6.0; auto; 18.32; 18.64; 18.64; 1500; 1; 0
+step vc6.0; auto; 19.8; 19.1; 19.1; -1; 0; 0
+step vc6.14; auto; 18.16; 18.32; 18.32; 1490; 2; 0
+step vc6.14; auto; 18.64; 19.2; 19.2; 1501; 2; 0
+step vc6.14; auto; 18.8; 18.16; 18.16; 1480; 3; 0
+step vc6.14; auto; 19.2; 19.4; 19.4; 1502; 1; 0
+step vc6.14; talk 200; ; 19.8; 19.8; -1; 8; 0
+step vc6.14; talk 25; ; 19.8; 19.8; -1; 8; 0
+step vd1.0; at 10 10; 194.4 200.4 210.16; 213.16; 213.16; -1; 1; 0
+step vd1.0; talk 50; 207.2; 195.16; 195.16; -1; 1; 0
+step vd1.1; talk 45; ; 195.1 230.64; 195.1; -1; 1; 0
+step vd1.1; talk 45; 230.64; 195.4; 195.4; -1; 1; 0
+step vd1.5; talk 34; 195.4; 195.8; 195.8; -1; 12; 0
+step vd1.6; auto; 195.32; 195.64; 195.64; -1; 0; 0
+step vd1.7; talk 57; ; 161.1; 161.1; -1; 2; 0
+step vd2.0; zone 53 55 14 16; 192.4; 192.8; 192.8; -1; 2; 0
+step vd2.1; talk 20; ; 192.1 192.4 193.16; 192.1; -1; 1; 0
+step vd2.1; talk 20; 193.16; 192.1 192.2 192.4; 192.2 192.4; -1; 1; 0
+step vd2.1; talk 20; 193.16; 192.4; 192.4; -1; 1; 0
+step vd2.2; talk 67; 192.8; 192.16; 192.16; -1; 0; 0
+step vd3.0; zone 38 40 6 8; 192.32; 193.1; 193.1; -1; 4; 0
+step vd3.0; zone 50 52 68 71; 193.32 193.64 198.2; 192.32 193.1 193.16; 193.16; -1; 2; 0
+step vd3.0; zone 60 62 66 71; 198.2; 192.32 193.1 193.32; 193.32; -1; 6; 0
+step vd3.0; zone 61 62 67 71; 193.4; 193.8; 193.8; -1; 4; 0
+step vd3.0; zone 64 66 39 41; 193.2; 193.4; 193.4; -1; 1; 0
+step vd3.4; auto; 193.1; 193.2; 193.2; -1; 2; 0
+step vd3.4; talk 56; ; 37.128; 37.128; -1; 2; 1
+step vd4.0; talk 7; 193.8; 194.1; 194.1; -1; 7; 0
+step vd5.0; zone 37 40 16 19; 230.128; 196.1 196.4; 196.1; -1; 4; 0
+step vd5.1; zone 6 12 54 56; ; 196.8; 196.8; -1; 2; 0
+step vd5.1; zone 8 10 51 52; 196.2; 196.4; 196.4; -1; 29; 0
+step vd5.7; auto; 196.128; 222.8; 222.8; -1; 1; 0
+step vd5.7; auto; 196.16; 222.1; 222.1; -1; 1; 0
+step vd5.7; auto; 196.32; 222.2; 222.2; -1; 1; 0
+step vd5.7; auto; 196.64; 222.4; 222.4; -1; 1; 0
+step vd5.7; zone 19 34 62 64; ; 196.128; 196.128; -1; 1; 0
+step vd5.7; zone 35 50 62 64; ; 196.64; 196.64; -1; 1; 0
+step vd5.7; zone 36 56 15 19; ; 196.16; 196.16; -1; 1; 0
+step vd5.7; zone 36 56 43 45; ; 196.32; 196.32; -1; 1; 0
+step vd5.7; zone 5 15 62 64; 196.1; 196.2; 196.2; -1; 8; 0
+step vd6.0; auto; 197.4; 197.8; 197.8; -1; 1; 0
+step vd6.0; auto; 231.2; 197.4; 197.4; -1; 12; 0
+step vd6.0; zone 23 25 39 41; 197.4; 197.1; 197.1; -1; 36; 0
+step vd6.0; zone 53 55 39 41; 197.4; 197.1; 197.1; -1; 36; 0
+step vd6.2; zone 7 10 21 23; ; 197.2; 197.2; -1; 2; 0
+step vd7.0; auto; 29.4; 29.8; 29.8; 2350; 2; 0
+step vd7.0; auto; 29.8; 29.16; 29.16; 2360; 4; 0
+step vd7.0; auto; 30.4; 30.8; 30.8; 2430; 0; 0
+step vd7.0; zone 30 36 16 16; 24.4; 165.128; 165.128; 1941; 0; 1
+step ve1.0; at 50 9; 210.16; 200.4; 200.4; -1; 3; 0
+step ve1.0; auto; 162.64; 162.128; 162.128; -1; 0; 0
+step ve1.0; auto; 203.64; 204.4; 204.4; -1; 3; 0
+step ve1.0; talk 140; 205.16; 204.1; 204.1; -1; 11; 0
+step ve1.0; zone 28 30 26 28; 203.16; 203.64; 203.64; -1; 3; 0
+step ve1.0; zone 42 44 83 85; 202.2; 203.1; 203.1; -1; 5; 0
+step ve1.1; talk 140; 203.1; 203.2; 203.2; -1; 6; 0
+step ve1.1; talk 35; 203.2; 203.16; 203.16; -1; 19; 0
+step ve1.1; zone 26 33 0 255; 203.2; 203.4; 203.4; -1; 1; 0
+step ve1.1; zone 27 33 32 34; 203.2 203.4; 203.8; 203.8; -1; 1; 0
+step ve1.1; zone 38 40 13 15; 204.4; 203.128; 203.128; -1; 3; 0
+step ve2.0; auto; 205.1; 205.2; 205.2; -1; 10; 0
+step ve2.1; at 21 10; ; 187.4; 187.4; -1; 2; 0
+step ve2.1; auto; 187.4; 205.64; 205.64; -1; 0; 1
+step ve2.1; talk 18; 203.128; 205.1; 205.1; -1; 2; 0
+step ve2.22; zone 20 26 48 49; 205.2; 205.4; 205.4; -1; 5; 0
+step ve2.22; zone 22 24 35 37; 205.8; 205.16; 205.16; -1; 13; 0
+step ve2.23; zone 21 26 18 25; 213.4; 205.8; 205.8; -1; 3; 0
+step ve2.23; zone 21 26 18 25; 213.8; 205.8; 205.8; -1; 3; 0
+step ve3.1; at 20 9; 200.4 210.16; 194.4; 194.4; -1; 2; 0
+step ve3.1; zone 26 36 59 61; ; 221.128; 221.128; -1; 2; 0
+step ve3.10; auto; 206.1 221.8; 206.4 221.16; 221.16; -1; 4; 0
+step ve3.21; auto; 206.1 221.16; 206.4 221.32; 221.32; -1; 4; 0
+step ve3.23; auto; 206.2; 206.16; 206.16; -1; 0; 0
+step ve3.23; zone 38 40 59 63; 206.1; 206.2; 206.2; -1; 13; 0
+step ve3.4; auto; 206.1; 206.4 221.8; 221.8; -1; 3; 0
+step ve3.5; zone 21 26 12 14; ; 206.8 221.2 221.4; 206.8 221.2 221.4; -1; 1; 0
+step ve4.0; auto; 202.16; 202.4; 202.4; -1; 1; 0
+step ve4.0; auto; 202.2; 202.8; 202.8; -1; 1; 0
+step ve4.0; auto; 202.8; 202.16; 202.16; -1; 1; 0
+step ve4.0; zone 0 255 28 30; 202.1 232.16; 202.2; 202.2; -1; 9; 0
+step ve4.0; zone 45 47 5 8; 232.16; 202.1; 202.1; -1; 5; 0
+step ve5.20; zone 11 19 48 55; 205.8; 205.16; 205.16; -1; 13; 0
+step ve5.20; zone 21 24 18 25; 213.4; 205.8; 205.8; -1; 3; 0
+step ve5.20; zone 21 24 18 25; 213.8; 205.8; 205.8; -1; 3; 0
+step ve5.20; zone 25 37 58 66; 205.2; 205.4; 205.4; -1; 5; 0
+step ve6.0; auto; 206.1; 206.4 221.8; 221.8; -1; 3; 0
+step ve6.0; talk 140; 206.1; 206.2 206.32; 206.32; -1; 1; 0
+step ve6.0; zone 37 41 7 8; ; 221.128; 221.128; -1; 2; 0
+step ve6.0; zone 38 40 7 11; 206.2; 206.4; 206.4; -1; 30; 0
+step ve6.0; zone 55 56 11 18; 204.1; 206.1; 206.1; -1; 29; 0
+step vf1.0; talk 159; 207.1; 207.2; 207.2; -1; 4; 0
+step vf1.0; talk 50; 195.16 207.2; 207.4; 207.4; -1; 9; 0
+step vf1.8; zone 1 3 45 47; 208.8; 207.16; 207.16; -1; 2; 0
+step vf1.8; zone 23 25 10 16; 207.4; 207.8; 207.8; -1; 4; 0
+step vf2.0; zone 15 23 14 22; 209.16; 209.4; 209.4; -1; 2; 0
+step vf2.0; zone 18 20 248 253; 220.1; 209.1 209.16; 209.1 209.16; -1; 15; 0
+step vf2.0; zone 18 20 248 254; 209.1 220.1; 209.16; 209.16; -1; 2; 0
+step vf2.1; at 26 7; ; 210.16; 210.16; -1; 4; 0
+step vf2.9; zone 35 41 10 22; 209.1; 209.128; 209.128; -1; 0; 0
+step vf3.0; zone 15 32 39 51; 207.16; 220.16; 220.16; -1; 0; 0
+step vf3.0; zone 20 30 44 51; 220.2; 220.1; 220.1; -1; 5; 0
+step vf3.0; zone 24 26 20 24; 209.4; 220.2; 220.2; -1; 2; 0
+step vf3.0; zone 30 32 30 34; 220.32; 220.64; 220.64; -1; 0; 0
+step vf3.1; zone 22 24 14 16; 208.32; 208.64; 208.64; -1; 5; 0
+step vf3.2; at 29 12; ; 187.16; 187.16; -1; 2; 0
+step vf3.2; auto; 187.16; 220.128; 220.128; -1; 0; 1
+step vf3.2; auto; 210.8; 208.32; 208.32; -1; 11; 0
+step vf3.2; talk 77; ; 208.8; 208.8; -1; 1; 0
+step vf3.2; talk 77; 208.2; 208.8; 208.8; -1; 1; 0
+step vf3.2; talk 77; 208.64; 208.128; 208.128; -1; 1; 0
+step vf3.2; talk 77; 209.2; 208.16; 208.16; -1; 3; 0
+step vf3.2; zone 16 18 32 34; 207.8; 208.2; 208.2; -1; 4; 0
+step vf3.2; zone 28 30 32 34; 207.8; 208.2; 208.2; -1; 4; 0
+step vf4.0; zone 28 32 43 47; 209.1; 209.2; 209.2; -1; 5; 0
+step vg1.0; at 41 37; ; 163.1; 163.1; -1; 5; 1
+step vg1.0; at 41 39; ; 163.1; 163.1; -1; 5; 1
+step vg1.0; auto; 200.1; 200.2; 200.2; -1; 14; 0
+step vg1.0; talk 119; 163.2; 163.4; 163.4; -1; 2; 0
+step vg1.0; talk 125; 163.1; 163.2; 163.2; -1; 2; 0
+step vg1.0; talk 126; 163.4; 163.8; 163.8; -1; 2; 0
+step vg1.0; talk 181; ; 163.1; 163.1; -1; 5; 1
+step vg1.1; zone 14 16 11 11; ; 162.2; 162.2; -1; 1; 0
+step vg1.5; auto; 163.64; 163.128; 163.128; -1; 0; 0
+step vg1.5; talk 125; 163.8; 163.16; 163.16; -1; 1; 0
+step vg1.6; talk 24; 199.32; 200.1; 200.1; -1; 6; 0
+step vg2.0; zone 26 27 9 9; ; 201.2; 201.2; -1; 1; 0
+step vg2.0; zone 27 27 33 33; ; 201.1; 201.1; -1; 1; 0
+step vg2.0; zone 28 29 9 9; ; 201.4; 201.4; -1; 1; 0
+step vg2.0; zone 30 31 9 9; ; 201.8; 201.8; -1; 1; 0
+step vg2.0; zone 37 37 33 33; ; 201.1; 201.1; -1; 1; 0
+step vg2.3; talk 106; ; 37.8; 37.8; -1; 1; 1
+step vg3.0; talk 40; 199.1; 199.4; 199.4; -1; 0; 0
+step vg3.0; talk 78; 199.1; 199.8; 199.8; -1; 0; 0
+step vg3.0; zone 14 16 43 45; 199.1; 199.2; 199.2; -1; 1; 0
+step vg3.1; talk 5; 199.1; 199.32; 199.32; -1; 4; 0
+step vg3.1; zone 22 24 25 27; 199.2; 199.16; 199.16; -1; 0; 0
+step vh1.0; auto; 22.128; 22.32; 22.32; -1; 0; 0
+step vh1.0; zone 24 38 28 28; ; 22.64; 22.64; -1; 1; 0
+step vh1.1; auto; 22.64; 24.1; 24.1; 1920; 1; 0
+step vh1.13; auto; 24.1; 24.2; 24.2; 1930; 0; 0
+step vh1.5; auto; ; 24.4; 24.4; 1940; 28; 0
+step vh1.6; zone 49 49 49 49; ; 35.1; 35.1; -1; 1; 0
+step vi1.0; auto; 205.4; 211.1; 211.1; -1; 1; 0
+step vi1.0; talk 108; 211.4; 211.8; 211.8; -1; 6; 0
+step vi1.0; talk 132; 211.8; 211.16; 211.16; -1; 5; 0
+step vi1.0; zone 27 43 36 41; 211.1; 211.2; 211.2; -1; 1; 0
+step vi1.0; zone 38 52 29 31; 211.2; 211.4; 211.4; -1; 1; 0
+step vi1.0; zone 45 47 23 25; 211.32; 211.64; 211.64; -1; 4; 0
+step vi1.3; auto; 211.64; 211.128; 211.128; -1; 10; 0
+step vi1.3; talk 132; 211.16; 211.32; 211.32; -1; 4; 0
+step vi2.0; zone 21 25 42 45; 213.1; 213.2; 213.2; -1; 0; 0
+step vi2.0; zone 30 38 66 75; 211.128; 213.1; 213.1; -1; 2; 0
+step vs1.2; zone 24 28 23 25; 214.4; 214.8; 214.8; 2536; 10; 0
+step vs1.2; zone 24 28 24 27; 214.8; 214.32; 214.32; 2537; 10; 0
+step vs1.6; zone 16 22 34 36; 214.2; 214.128; 214.128; 2535; 0; 0
+step vs1.6; zone 16 22 39 41; 214.2; 214.4; 214.4; 2535; 16; 0
+step vs2.0; talk 27; 214.64; 214.32 224.1; 224.1; 2536; 1; 0
+step vs2.0; zone 29 33 29 39; 232.64; 214.2; 214.2; 2534; 5; 0
+step vs2.0; zone 42 44 24 26; 214.32; 214.16; 214.16; 2538; 8; 0
+step vs2.0; zone 42 44 33 35; 214.2; 214.64; 214.64; 2535; 4; 0
+step vs2.2; zone 24 28 23 25; 214.4; 214.8; 214.8; 2536; 10; 0
+step vs2.2; zone 24 28 24 27; 214.8; 214.32; 214.32; 2537; 10; 0
+step vs2.6; zone 16 22 39 41; 214.2; 214.4; 214.4; 2535; 16; 0
+step vz2.10; auto; 7.4; 46.8; 46.8; 581; 0; 0
+step vz2.7; auto; 7.4; 46.16; 46.16; 581; 0; 0
+step vz3.3; talk 136; ; 45.2; 45.2; -1; 1; 0
+hint 0.16 = report to Kraze in his office at the palace
+hint 0.32 = go home
+hint 1.16 = go to your room upstairs
+hint 35.16 = join the others for supper
+hint 20.4 = go to bed
+hint 1.32 = go downstairs
+hint 1.64 = leave the house
+hint 1.128 = report to Kraze at the palace
+hint 20.32 = the dragon knight by the stable at the palace
+hint 20.16 = the dragon by the stable at the palace
+hint 2.2 = the seer's tower on Magician's Island
+hint 2.4 = the astrologer on Magician's Island
+hint 2.64 = report back to Kraze at the palace
+hint 3.32 = the commander's mansion in Rockland
+hint 4.1 = the bandits on Mt. Seifu
+hint 4.2 = report back in Rockland
+hint 3.16 = go back to Gregminster
+hint 4.8 = go upstairs at home
+hint 5.32 = leave the house
+hint 5.64 = go outside
+hint 6.1 = leave the inn room
+hint 6.2 = go down into the inn
+hint 6.4 = find a way out of the city
+hint 6.8 = the city gate
+hint 6.16 = go to Lenankamp
+hint 6.32 = take a room at the inn in Lenankamp
+hint 6.64 = the way out at the back of the inn room
+hint 7.1 = the meeting in the hideout
+hint 7.8 = free the prisoner in Rockland
+hint 7.16 = the commander's mansion in Rockland
+hint 7.32 = go back outside
+hint 8.1 = report back in the hideout
+hint 8.2 = go to Mt. Tigerwolf
+hint 8.4 = the inn on Mt. Tigerwolf
+hint 8.128 = go on to Sarady
+hint 9.2 = take a room at the inn in Sarady
+hint 9.16 = leave the inn
+hint 9.32 = go back to the inn in Lenankamp
+hint 10.1 = go through the hideout
+hint 10.2 = go on through the hideout
+hint 10.8 = go to the Fortress of Kwaba
+hint 10.16 = go through the fortress
+hint 10.32 = find Mathiu in Seika
+hint 10.64 = Mathiu's house in Seika
+hint 10.128 = leave the house
+hint 11.1 = go back to Mathiu's house
+hint 11.16 = ask for a boatman in Kaku
+hint 11.32 = the boatman in the gambling den in Kaku
+way va1.0 = va1.0 va1.1 va1.11 va1.13 va1.14 va1.15 va1.17 va1.3 va1.6 va1.7 va1.8 va1.9 world
+way va1.1 = va1.0 va1.2
+way va1.10 = va1.9
+way va1.11 = va1.0
+way va1.13 = va1.0
+way va1.14 = va1.0
+way va1.15 = va1.0
+way va1.17 = va1.0 vaa.0
+way va1.2 = va1.1 va1.3
+way va1.3 = va1.0 va1.4 va1.9
+way va1.4 = va1.3 va1.5
+way va1.5 = va1.4
+way va1.6 = va1.0
+way va1.7 = va1.0
+way va1.8 = va1.0
+way va1.9 = va1.0 va1.10
+way va2.0 = va2.1 va2.2 va2.3 va2.4 va2.5 va2.6 world
+way va2.1 = va2.0
+way va2.10 = va2.3
+way va2.2 = va2.0
+way va2.3 = va2.0 va2.1 va2.10 va2.7 va2.8 va2.9
+way va2.4 = va2.0
+way va2.5 = va2.0
+way va2.6 = va2.0
+way va2.7 = va2.3
+way va2.8 = va2.3
+way va2.9 = va2.3
+way va3.0 = va3.2 va3.4 va3.5 va3.6 va3.7 va3.8 va3.9 world
+way va3.1 = va3.2 va3.3
+way va3.2 = va3.0 va3.1 va3.3
+way va3.3 = va3.2
+way va3.4 = va3.0
+way va3.5 = va3.0
+way va3.6 = va3.0
+way va3.7 = va3.0
+way va3.8 = va3.0
+way va3.9 = va3.0
+way va4.0 = va4.1
+way va4.1 = va4.0 va4.12
+way va4.10 = va4.11 va4.9
+way va4.11 = va4.10
+way va4.12 = va4.1 va4.2
+way va4.2 = va4.12 va4.3
+way va4.3 = va4.2 va4.3 va4.4
+way va4.4 = va4.3 va4.5
+way va4.5 = va4.4 va4.6
+way va4.6 = va4.5 va4.7
+way va4.7 = va4.6 va4.8
+way va4.8 = va4.7 va4.9
+way va4.9 = va4.10 va4.8
+way va5.0 = va5.1 va5.2 va5.3 world
+way va5.1 = va5.0
+way va5.2 = va5.0
+way va5.3 = va5.0
+way va6.0 = va6.0 va6.1 va6.2
+way va6.1 = va6.0 world
+way va6.2 = va6.0 world
+way va7.0 = va7.1 world
+way va7.1 = va7.0 va7.2
+way va7.10 = va7.11 va7.9
+way va7.11 = va7.10 va7.12
+way va7.12 = va7.11 va7.13
+way va7.13 = va7.0 va7.12
+way va7.2 = va7.1 va7.3 va7.4 va7.5
+way va7.3 = va7.2
+way va7.4 = va7.2
+way va7.5 = va7.2 va7.6
+way va7.6 = va7.5 va7.7
+way va7.7 = va7.6 va7.8
+way va7.8 = va7.7 va7.9
+way va7.9 = va7.10 va7.8
+way va8.0 = va8.1 world
+way va8.1 = va8.0 va8.2
+way va8.10 = va8.10 va8.5
+way va8.2 = va8.1 va8.3
+way va8.3 = va8.2 va8.4
+way va8.4 = va8.3 va8.5
+way va8.5 = va8.10 va8.4 va8.6
+way va8.6 = va8.5 va8.7
+way va8.7 = va8.6 va8.8
+way va8.8 = va8.7 va8.9
+way va8.9 = va8.8 world
+way va9.1 = va9.0
+way vaa.0 = vaa.0 vaa.1 vaa.10
+way vaa.1 = vaa.0 vaa.2 vaa.6
+way vaa.10 = va1.0 vaa.0
+way vaa.2 = vaa.1 vaa.3
+way vaa.3 = vaa.2 vaa.4
+way vaa.4 = vaa.3 vaa.5
+way vaa.5 = vaa.4 vaa.6
+way vaa.6 = vaa.5 vaa.7
+way vaa.7 = vaa.6 vaa.8
+way vaa.8 = vaa.7 vaa.9
+way vaa.9 = vaa.8
+way vac.0 = vac.11 vac.13 vac.14 vac.17 vac.6 vac.7 vac.8 world
+way vac.1 = vac.0 vac.2
+way vac.10 = vac.9
+way vac.11 = vac.0
+way vac.13 = vac.0
+way vac.14 = vac.0
+way vac.17 = va9.0 vac.0
+way vac.2 = vac.1
+way vac.3 = vac.0 vac.4
+way vac.4 = vac.3 vac.5
+way vac.5 = vac.4
+way vac.6 = vac.0
+way vac.7 = vac.0
+way vac.8 = vac.0
+way vac.9 = vac.0 vac.10
+way vad.0 = vad.1 vad.10
+way vad.1 = vad.0 vad.2
+way vad.10 = va1.0 vad.0
+way vad.2 = vad.1 vad.3
+way vad.3 = vad.2 vad.5
+way vad.5 = vad.3 vad.6
+way vad.6 = vad.5 vad.7
+way vad.7 = vad.0 vad.6 vad.8
+way vad.8 = vad.7 vad.9
+way vad.9 = vad.8
+way vb1.0 = vb1.0 vb1.1 vb1.2 vb1.3 vb1.4 vb1.5 world
+way vb1.1 = vb1.0
+way vb1.2 = vb1.0
+way vb1.3 = vb1.0
+way vb1.4 = vb1.0
+way vb1.5 = vb1.0
+way vb2.0 = vb2.1 vb2.2 vb2.3 vb2.4 vb2.5 vb2.7 vb5.0 world
+way vb2.1 = vb2.0
+way vb2.2 = vb2.0
+way vb2.3 = vb2.0
+way vb2.4 = vb2.0
+way vb2.5 = vb2.0 vb2.3 vb2.6
+way vb2.6 = vb2.5 vb2.8
+way vb2.7 = vb2.0
+way vb2.8 = vb2.6
+way vb3.0 = vb3.0 vb3.1 vb3.2 vb3.20 vb3.3 vb3.4 vb3.5 world
+way vb3.1 = vb3.0
+way vb3.11 = vb3.0 vb3.12
+way vb3.12 = vb3.11 vb3.14
+way vb3.13 = vb3.14 vb3.15 vb3.17 vb3.20
+way vb3.14 = vb3.12 vb3.13
+way vb3.15 = vb3.13
+way vb3.17 = vb3.13
+way vb3.2 = vb3.0 vb3.2
+way vb3.20 = vb3.0 vb3.13 vb3.28
+way vb3.28 = vb3.20 vb3.29
+way vb3.29 = vb3.28 vb3.30
+way vb3.3 = vb3.0
+way vb3.30 = vb3.29
+way vb3.4 = vb3.0
+way vb3.5 = vb3.0 vb3.21 vb3.6 vb3.7
+way vb3.6 = vb3.5
+way vb3.7 = vb3.5 vb3.8 vb3.9
+way vb3.8 = vb3.7
+way vb3.9 = vb3.7
+way vb4.0 = world
+way vb5.0 = vb2.0 vb5.1 vb5.9
+way vb5.1 = world
+way vb5.10 = vb5.11 vb5.9
+way vb5.11 = vb5.10 vb5.12
+way vb5.12 = vb5.11 vb5.13
+way vb5.13 = vb5.12 vb5.14
+way vb5.14 = vb5.13 vb5.15
+way vb5.15 = vb5.14 vb5.16
+way vb5.16 = vb5.15 vb5.17
+way vb5.17 = vb5.16 vb5.18
+way vb5.18 = vb5.17 vb5.19
+way vb5.2 = vb5.1
+way vb5.7 = vb5.1 vb7.0
+way vb5.9 = vb5.0 vb5.10
+way vb5a1.0 = vb5a1.1 vb5a1.2 vb5a1.3 vb5a1.6 vb5a1.7
+way vb5a1.1 = vb5a1.0
+way vb5a1.2 = vb5a1.0 vb5ab.1
+way vb5a1.6 = vb5a1.0 vb5a2.0
+way vb5a1.7 = vb5a1.0 vb5ag.1
+way vb5a2.0 = vb4.0 vb5a2.1 vb5a2.3
+way vb5a2.1 = vb5a2.0
+way vb5a2.3 = vb5a1.0 vb5a2.0
+way vb5a2.4 = vb5a2.0
+way vb5ab.0 = vb5a1.0 vb5ab.1
+way vb5ab.1 = vb5ab.0 vb5ab.2
+way vb5ab.2 = vb5ab.1
+way vb5ag.0 = vb5a2.0 vb5ag.1 vb5ag.3 world
+way vb5ag.1 = vb5ag.0 vb5ag.2 vb5ag.7
+way vb5ag.2 = vb5ag.1
+way vb5ag.3 = vb5ag.0
+way vb5ag.7 = vb5a1.0 vb5ag.1
+way vb5b1.0 = vb5b1.1 vb5b1.10 vb5b1.2 vb5b1.6 vb5b1.7
+way vb5b1.1 = vb5b1.0 vb5b1.3
+way vb5b1.2 = vb5b1.0 vb5bb.1
+way vb5b1.3 = vb5b1.1 vb5ba.1
+way vb5b1.6 = vb5b1.0 vb5b2.0
+way vb5b1.7 = vb5b1.0 vb5bg.1
+way vb5b1.8 = vb5b1.0
+way vb5b2.0 = vb5b2.1 vb5b2.2 vb5b2.3 vb5b2.4
+way vb5b2.1 = vb5b2.0
+way vb5b2.3 = vb5b1.0 vb5b2.0
+way vb5b2.4 = vb5b2.0 vb5b3.0 vb5b3.4 vb5b3.5 vb5b3.6
+way vb5b3.0 = vb5b3.2 vb5b3.3 world
+way vb5b3.2 = vb5b2.0 vb5b3.0 vb5b3.5 vb5b3.6
+way vb5b3.3 = vb5b3.0 vb5b3.5 vb5b3.6 vb5b4.0
+way vb5b3.5 = vb5b3.0 vb5b3.2 vb5b3.3
+way vb5b3.6 = vb5b3.2 vb5b3.3 vb5b3.6
+way vb5b4.0 = vb5b4.1 vb5b4.2 vb5b4.4
+way vb5b4.1 = vb5b4.0 vb5b4.3
+way vb5b4.2 = vb5b3.0 vb5b3.4 vb5b3.5 vb5b3.6 vb5b4.0
+way vb5b4.3 = vb5b4.1
+way vb5ba.0 = vb5b1.1 vb5ba.1
+way vb5ba.1 = vb5ba.0 vb5ba.2
+way vb5ba.2 = vb5ba.1 vb5ba.3
+way vb5ba.3 = vb5ba.2
+way vb5bb.0 = vb5b1.0 vb5bb.1
+way vb5bb.1 = vb5bb.0 vb5bb.2
+way vb5bb.2 = vb5bb.1
+way vb5bg.0 = vb5b4.3 vb5bg.1 vb5bg.3 world
+way vb5bg.1 = vb5bg.0 vb5bg.2 vb5bg.7
+way vb5bg.2 = vb5bg.1
+way vb5bg.3 = vb5bg.0
+way vb5bg.7 = vb5b1.0 vb5bg.1
+way vb5c1.0 = vb5b1.10 vb5c1.1 vb5c1.2 vb5c1.5 vb5c1.6 vb5c1.7
+way vb5c1.1 = vb5c1.0 vb5c1.3 vb5c1.4
+way vb5c1.2 = vb5c1.0 vb5cb.1
+way vb5c1.3 = vb5c1.1 vb5ca.1
+way vb5c1.4 = vb5c1.1 vb5cc.2
+way vb5c1.6 = vb5c1.0 vb5c2.0
+way vb5c1.7 = vb5c1.0 vb5cg.1
+way vb5c1.8 = vb5c1.1
+way vb5c2.0 = vb5c2.1 vb5c2.3 vb5c2.4
+way vb5c2.1 = vb5c2.0
+way vb5c2.3 = vb5c1.0 vb5c2.0
+way vb5c2.4 = vb5c2.0 vb5c3.0
+way vb5c3.0 = vb5c3.2 vb5c3.3
+way vb5c3.2 = vb5c2.0 vb5c3.0
+way vb5c3.3 = vb5c3.0 vb5c4.0
+way vb5c4.0 = vb5c4.0 vb5c4.1 vb5c4.2 vb5c4.5 vb5c4.6 vb5c4.8 world
+way vb5c4.1 = vb5c4.0 vb5c4.3 vb5c4.7
+way vb5c4.2 = vb5c3.0 vb5c4.0
+way vb5c4.3 = vb5c4.1 vb5c4.3
+way vb5c4.4 = vb5c4.6
+way vb5c4.6 = vb5c4.0 vb5c4.4
+way vb5c4.7 = vb5c4.1 vb5c4.7
+way vb5c4.8 = vb5c4.2 vb5c4.3 vb5c4.6
+way vb5ca.0 = vb5c1.1 vb5ca.1
+way vb5ca.1 = vb5ca.0 vb5ca.2
+way vb5ca.2 = vb5ca.1 vb5ca.3
+way vb5ca.3 = vb5ca.2
+way vb5cb.0 = vb5c1.0 vb5cb.1
+way vb5cb.1 = vb5cb.0 vb5cb.2
+way vb5cb.2 = vb5cb.1
+way vb5cc.0 = vb5c1.1 vb5cc.2
+way vb5cc.1 = vb5cc.2
+way vb5cc.2 = vb5cc.0 vb5cc.1
+way vb5cg.0 = vb5c4.3 vb5c4.7 vb5cg.1 vb5cg.3 world
+way vb5cg.1 = vb5cg.0 vb5cg.2 vb5cg.3 vb5cg.7
+way vb5cg.2 = vb5cg.1
+way vb5cg.3 = vb5cg.0
+way vb5cg.7 = vb5c1.0 vb5cg.1
+way vb5g.1 = world
+way vb6.0 = vb6.1 vb6.10 vb6.7 vb6.8 vb6.9 world
+way vb6.1 = vb6.0 vb6.1 vb6.2
+way vb6.10 = vb6.0
+way vb6.11 = vb6.6
+way vb6.12 = vb6.6
+way vb6.13 = vb6.6
+way vb6.2 = vb6.1 vb6.3
+way vb6.3 = vb6.2 vb6.4
+way vb6.4 = vb6.3 vb6.5
+way vb6.5 = vb6.4 vb6.6
+way vb6.6 = vb6.11 vb6.12 vb6.13 vb6.5 world
+way vb6.7 = vb6.0
+way vb6.8 = vb6.0
+way vb6.9 = vb6.0
+way vb7.2 = vb7.4
+way vb7.4 = vb5.19 vb7.2 vb7.5
+way vb7.5 = vb7.4
+way vb7a.0 = vb7a.2 vb7a.3
+way vb7a.2 = vb7a.0
+way vb7a.3 = vb7a.0
+way vb8.0 = vb8.1 world
+way vb8.1 = vb8.0
+way vc1.0 = vc1.1 world
+way vc1.1 = vc1.0 vc1.2
+way vc1.10 = vc1.9 world
+way vc1.2 = vc1.1 vc1.3 vc1.4
+way vc1.3 = vc1.2
+way vc1.4 = vc1.2 vc1.5
+way vc1.5 = vc1.4 vc1.6
+way vc1.6 = vc1.5 vc1.7
+way vc1.7 = vc1.6 vc1.8
+way vc1.8 = vc1.7 vc1.9
+way vc1.9 = vc1.10 vc1.8
+way vc2.0 = vc2.1 vc2.10 vc2.2 vc2.3 vc2.4 vc2.5 vc2.6 vc2.8 vc2.9 world
+way vc2.1 = vc2.0
+way vc2.10 = vc2.0 vc2.11
+way vc2.11 = vc2.10
+way vc2.2 = vc2.0
+way vc2.3 = vc2.0
+way vc2.4 = vc2.0
+way vc2.5 = vc2.0
+way vc2.6 = vc2.0 vc2.7
+way vc2.7 = vc2.6
+way vc2.8 = vc2.0
+way vc2.9 = vc2.0
+way vc3.0 = vc3.1 world
+way vc3.1 = vc3.0 vc3.2
+way vc3.10 = vc3.11 vc3.9
+way vc3.11 = vc3.10 vc3.12
+way vc3.12 = vc3.11 vc3.13
+way vc3.13 = vc3.12 vc3.14
+way vc3.14 = vc3.13 vc3.15
+way vc3.15 = vc3.0 vc3.1 vc3.14 vc3.16 vc3.2 vc3.3 vc3.5
+way vc3.16 = vc3.15 vc3.17
+way vc3.17 = vc3.16 vc3.18
+way vc3.18 = vc3.17 vc3.19
+way vc3.19 = vc3.18 vc3.20
+way vc3.2 = vc3.1 vc3.3
+way vc3.20 = vc3.19 vc3.21
+way vc3.21 = vc3.20 vc3.22
+way vc3.22 = vc3.21 vc3.23 vc3.24 vc3.25
+way vc3.23 = vc3.22 vc3.26
+way vc3.24 = vc3.22
+way vc3.25 = vc3.22
+way vc3.26 = vc3.23 vc3.27 vc3.28 vc3.29
+way vc3.27 = vc3.26
+way vc3.28 = vc3.26
+way vc3.29 = vc3.26 vc3.30
+way vc3.3 = vc3.2 vc3.4
+way vc3.30 = vc3.29 vc3.31 vc3.32 vc3.33
+way vc3.31 = vc3.30
+way vc3.32 = vc3.30
+way vc3.33 = vc3.30
+way vc3.4 = vc3.3 vc3.5
+way vc3.5 = vc3.4 vc3.6
+way vc3.6 = vc3.5 vc3.7
+way vc3.7 = vc3.6 vc3.8
+way vc3.8 = vc3.7 vc3.9
+way vc3.9 = vc3.10 vc3.8
+way vc4.0 = vc4.1 world
+way vc4.1 = vc4.0 vc4.2 vc4.3 vc4.4 vc4.5 vc4.6 vc4.7 vc4.8 vc4.9
+way vc4.10 = vc4.11 vc4.9
+way vc4.11 = vc4.10
+way vc4.2 = vc4.1
+way vc4.3 = vc4.1
+way vc4.4 = vc4.1
+way vc4.5 = vc4.1
+way vc4.6 = vc4.1
+way vc4.7 = vc4.1
+way vc4.8 = vc4.1
+way vc4.9 = vc4.0 vc4.1 vc4.10 vc4.11
+way vc5.0 = world
+way vc6.0 = vc6.1 world
+way vc6.1 = vc6.0 vc6.2 vc6.3 vc6.4 vc6.7
+way vc6.10 = vc6.7
+way vc6.11 = vc6.7
+way vc6.12 = vc6.13 vc6.7
+way vc6.13 = vc6.12 vc6.15
+way vc6.14 = vc6.16
+way vc6.15 = vc6.13 vc6.16
+way vc6.16 = vc6.14 vc6.15
+way vc6.2 = vc6.1
+way vc6.3 = vc6.1
+way vc6.4 = vc6.1 vc6.5 vc6.6 vc6.7
+way vc6.5 = vc6.4
+way vc6.6 = vc6.4
+way vc6.7 = vc6.1 vc6.10 vc6.11 vc6.12 vc6.4 vc6.8 vc6.9
+way vc6.8 = vc6.7
+way vc6.9 = vc6.7
+way vd1.0 = vd1.0 vd1.1 vd1.2 vd1.3 vd1.4 vd1.5 vd1.6 world
+way vd1.1 = vd1.0
+way vd1.2 = vd1.0
+way vd1.3 = vd1.0
+way vd1.4 = vd1.0
+way vd1.5 = vd1.0
+way vd1.6 = vd1.0 vd1.3 vd1.4 vd1.5 vd1.7
+way vd1.7 = vd1.6
+way vd2.0 = vd2.1 vd2.2 vd2.3 vd2.4 world
+way vd2.1 = vd2.0
+way vd2.2 = vd2.0
+way vd2.3 = vd2.0
+way vd2.4 = vd2.0
+way vd3.0 = vd3.0 vd3.1 vd3.2 vd3.3 vd3.4 world
+way vd3.1 = vd3.0
+way vd3.2 = vd3.0
+way vd3.3 = vd3.0 vd3.4
+way vd3.4 = vd3.3
+way vd4.0 = vd4.1 world
+way vd4.1 = vd4.0
+way vd5.0 = vd5.1 world
+way vd5.1 = vd5.0 vd5.1 vd5.2 vd5.3 world
+way vd5.2 = vd5.1 vd5.3
+way vd5.3 = vd5.2 vd5.4
+way vd5.4 = vd5.3 vd5.5
+way vd5.5 = vd5.4 vd5.6
+way vd5.6 = vd5.5 vd5.7
+way vd5.7 = vd5.3 vd5.6
+way vd6.0 = vd6.1 vd6.2 vd6.3 world
+way vd6.1 = vd6.0 vd6.2
+way vd6.2 = vd6.0 vd6.1 vd6.3 vd6.4
+way vd6.3 = vd6.0 vd6.2
+way vd6.4 = vd6.2
+way vd7.0 = world
+way ve1.0 = ve1.0 ve1.1 ve1.2 ve1.3 ve1.4 ve1.5 world
+way ve1.1 = ve1.0 ve1.1
+way ve1.2 = ve1.0
+way ve1.3 = ve1.0
+way ve1.4 = ve1.0
+way ve1.5 = ve1.0
+way ve2.0 = ve2.1 ve2.3 world
+way ve2.1 = ve2.0 ve2.5
+way ve2.10 = ve2.8
+way ve2.11 = ve2.8
+way ve2.12 = ve2.14 ve2.8
+way ve2.13 = ve2.14
+way ve2.14 = ve2.12 ve2.13 ve2.15
+way ve2.15 = ve2.14 ve2.16 ve2.17
+way ve2.16 = ve2.15
+way ve2.17 = ve2.15 ve2.18
+way ve2.18 = ve2.17 ve2.19 ve2.20
+way ve2.19 = ve2.18
+way ve2.2 = ve2.0
+way ve2.20 = ve2.18 ve2.21
+way ve2.21 = ve2.20 ve2.22
+way ve2.22 = ve2.0 ve2.21 ve2.23 world
+way ve2.23 = ve2.22
+way ve2.3 = ve2.0 ve2.4
+way ve2.4 = ve2.3 ve2.6
+way ve2.5 = ve2.6
+way ve2.6 = ve2.4 ve2.5 ve2.7 ve2.8
+way ve2.7 = ve2.6
+way ve2.8 = ve2.10 ve2.11 ve2.12 ve2.6 ve2.9
+way ve2.9 = ve2.8
+way ve3.0 = ve3.1 world
+way ve3.1 = ve3.2 ve3.25 ve3.26 ve6.0
+way ve3.10 = ve3.27 ve3.9
+way ve3.11 = ve3.12 ve3.13 ve3.14 ve3.15 ve3.27
+way ve3.12 = ve3.11
+way ve3.13 = ve3.11
+way ve3.14 = ve3.11
+way ve3.15 = ve3.11 ve3.16 ve3.17 ve3.18 ve3.19 ve3.20 ve3.22 ve3.23
+way ve3.16 = ve3.15
+way ve3.17 = ve3.15
+way ve3.18 = ve3.15
+way ve3.19 = ve3.15
+way ve3.2 = ve3.1 ve3.4
+way ve3.20 = ve3.15 ve3.21
+way ve3.21 = ve3.20 ve3.22
+way ve3.22 = ve3.15 ve3.21
+way ve3.23 = ve3.15 ve3.2
+way ve3.24 = ve3.25 ve3.26
+way ve3.25 = ve3.1 ve3.24
+way ve3.26 = ve3.1 ve3.24
+way ve3.27 = ve3.10 ve3.11
+way ve3.3 = ve3.4 ve3.5
+way ve3.4 = ve3.2 ve3.3
+way ve3.5 = ve3.3 ve3.6 ve3.7 ve3.8 ve3.9
+way ve3.6 = ve3.5
+way ve3.7 = ve3.5
+way ve3.8 = ve3.5
+way ve3.9 = ve3.10 ve3.5
+way ve4.0 = ve4.0 world
+way ve5.1 = ve2.0 ve5.4
+way ve5.10 = ve5.14 ve5.8
+way ve5.11 = ve5.14
+way ve5.12 = ve5.12 ve5.13 ve5.15
+way ve5.13 = ve5.14 ve5.16 ve5.17
+way ve5.14 = ve5.15
+way ve5.15 = ve5.15 ve5.18
+way ve5.16 = ve5.17 ve5.19 ve5.20
+way ve5.17 = ve5.18
+way ve5.18 = ve5.18
+way ve5.19 = ve5.20
+way ve5.2 = ve5.3 ve5.6
+way ve5.20 = ve5.0
+way ve5.3 = ve5.6
+way ve5.4 = ve5.4 ve5.5 ve5.7 ve5.8
+way ve5.5 = ve5.6
+way ve5.6 = ve5.10 ve5.11 ve5.12 ve5.6 ve5.9
+way ve5.7 = ve5.8
+way ve5.8 = ve5.8
+way ve5.9 = ve5.8
+way ve6.0 = ve3.1 world
+way vf1.0 = vf1.1 world
+way vf1.1 = vf1.0 vf1.2
+way vf1.10 = vf1.9 world
+way vf1.2 = vf1.1 vf1.3
+way vf1.3 = vf1.2 vf1.4
+way vf1.4 = vf1.3 vf1.5
+way vf1.5 = vf1.4 vf1.6
+way vf1.6 = vf1.5 vf1.7
+way vf1.7 = vf1.6 vf1.8
+way vf1.8 = vf1.7 vf1.8 vf1.9
+way vf1.9 = vf1.10 vf1.8
+way vf2.0 = vf2.1 vf2.2 world
+way vf2.1 = vf2.0 vf2.3
+way vf2.10 = vf2.11 vf2.9 world
+way vf2.11 = vf2.10
+way vf2.2 = vf2.1 vf2.3
+way vf2.3 = vf2.1 vf2.4
+way vf2.4 = vf2.3 vf2.5 vf2.7 vf2.8
+way vf2.5 = vf2.4 vf2.6
+way vf2.6 = world
+way vf2.7 = vf2.4 vf2.8
+way vf2.8 = vf2.4 vf2.7 vf2.9
+way vf2.9 = vf2.10 vf2.8
+way vf3.0 = vf3.1 world
+way vf3.1 = vf3.0 vf3.2
+way vf3.2 = vf1.8 vf3.0 vf3.1 vf3.2
+way vf3.3 = vf3.1
+way vf4.0 = world
+way vg1.0 = vg1.0 vg1.1 vg1.2 vg1.3 vg1.4 vg1.5 vg1.6 world
+way vg1.1 = vg1.0
+way vg1.2 = vg1.0
+way vg1.3 = vg1.0
+way vg1.4 = vg1.0
+way vg1.5 = vg1.0
+way vg1.6 = vg1.0
+way vg2.0 = vg2.1 vg2.2 vg2.3 vg2.4 vg2.5 world
+way vg2.1 = vg2.0
+way vg2.2 = vg2.0
+way vg2.3 = vg2.0
+way vg2.4 = vg2.0
+way vg2.5 = vg2.0
+way vg3.0 = vg3.1 world
+way vg3.1 = vg3.0
+way vh1.0 = vh1.1 vh1.3 vh1.5 world
+way vh1.1 = vh1.0 vh1.2
+way vh1.10 = vh1.11 vh1.15
+way vh1.11 = vh1.10 vh1.6
+way vh1.12 = vh1.6
+way vh1.13 = vh1.6
+way vh1.14 = vh1.10 vh1.11
+way vh1.15 = vh1.10 vh1.6
+way vh1.2 = vh1.1 vh1.3
+way vh1.3 = vh1.2 vh1.4
+way vh1.4 = vh1.3 vh1.7
+way vh1.6 = vh1.11 vh1.12 vh1.13 vh1.15 vh1.3 vh1.9
+way vh1.7 = vh1.4 vh1.8
+way vh1.8 = vh1.7 vh1.9
+way vh1.9 = vh1.6 vh1.8
+way vi1.0 = vi1.0 vi1.1 vi1.2 vi1.3
+way vi1.1 = vi1.0
+way vi1.2 = vi1.0
+way vi1.3 = vi1.0 vi2.0
+way vi2.0 = vi2.1 vi2.2 vi2.3 world
+way vi2.1 = vi2.0
+way vi2.2 = vi2.0
+way vi2.3 = vi2.0
+way vs1.1 = vs1.0 vs1.2
+way vs1.2 = vs1.1 vs1.3
+way vs1.3 = vs1.2 vs1.4
+way vs1.4 = vs1.3 vs1.5
+way vs1.5 = vs1.4 vs1.6
+way vs1.6 = vs1.1 vs1.5 vs1.7
+way vs1.7 = vs1.6
+way vs2.0 = world
+way vs2.1 = vs2.0 vs2.2
+way vs2.2 = vs2.1 vs2.3
+way vs2.3 = vs2.2 vs2.4
+way vs2.4 = vs2.3 vs2.5
+way vs2.5 = vs2.4 vs2.6
+way vs2.6 = vs2.5 vs2.7
+way vs2.7 = vs2.6
+way vz2.0 = vz2.0 vz2.1 vz2.2 vz2.3 vz2.4 vz2.5 vz2.6 world
+way vz2.1 = vz2.0
+way vz2.10 = vz2.3
+way vz2.2 = vz2.0
+way vz2.3 = vz2.0 vz2.10 vz2.7 vz2.8 vz2.9
+way vz2.4 = vz2.0
+way vz2.5 = vz2.0
+way vz2.6 = vz2.0
+way vz2.7 = vz2.3
+way vz2.8 = vz2.3
+way vz2.9 = vz2.3
+way vz3.0 = vz3.2 vz3.4 vz3.5 vz3.6 vz3.7 vz3.8 vz3.9 world
+way vz3.1 = vz3.2
+way vz3.2 = vz3.0 vz3.1 vz3.3
+way vz3.3 = vz3.0 vz3.2
+way vz3.4 = vz3.0
+way vz3.5 = vz3.0
+way vz3.6 = vz3.0
+way vz3.7 = vz3.0
+way vz3.8 = vz3.0
+way vz3.9 = vz3.0
+way vz5.0 = vz5.1 vz5.2 vz5.3 world
+way vz5.1 = vz5.0
+way vz5.2 = vz5.0
+way vz5.3 = vz5.0
+ride va4.0 = vaa.0

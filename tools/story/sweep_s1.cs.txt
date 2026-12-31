@@ -1,0 +1,24 @@
+using System; using System.IO; using System.Linq; using System.Collections.Generic; using SuikodenAccess;
+namespace BepInEx { static class Paths { public static string ConfigPath = Path.GetTempPath(); } }
+namespace UnityEngine { static class Time { public static float realtimeSinceStartup; } }
+namespace SuikodenAccess { class Log { public void LogInfo(string s){} public void LogWarning(string s)=>Console.WriteLine("WARN "+s); } static class Plugin { public static Log Logger=new(); } }
+class P { static void Main(string[] a){
+ StoryGuide New(byte[] fl){ var g=new StoryGuide{Table="s1",AgeFile="sweep-none.txt",FlagsInOrder=true,Read=()=>(byte[])fl.Clone()}; UnityEngine.Time.realtimeSinceStartup+=1; g.Tick(); return g; }
+ var all=(List<StoryGuide.Step>)typeof(StoryGuide).GetField("_steps",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(New(new byte[256]));
+ var main=all.Where(s=>s.Depth>=0&&s.Followers>0).GroupBy(s=>s.Depth).OrderBy(g=>g.Key).Select(g=>g.ToList()).ToList();
+ // the player stands where the step before took place
+ int ok=0,near=0,wrong=0,none=0,sureWrong=0,auto=0,noway=0; var fl=new byte[256]; string room="va1.0"; var bad=new List<string>();
+ foreach(var f in main.SelectMany(m=>m).SelectMany(s=>s.On)) if(!all.Any(s=>s.Sets.Contains(f))&&f.Byte<35) { }
+ foreach(var g in main){ string added="";
+  foreach(var s in g.OrderBy(s=>s.On.Count(f=>(fl[f.Byte]&f.Bit)==0)).ThenBy(s=>s.On.Sum(f=>f.Byte)).Take(1)) foreach(var f in s.On) if((fl[f.Byte]&f.Bit)==0){ added+=" "+f.Byte+"."+f.Bit; fl[f.Byte]|=(byte)f.Bit; }   // whatever it waits for has happened
+  if(added!="") bad.Add($"   (not set by any earlier step:{added}, for {g[0].Room} {g[0].Depth})"); var guide=New(fl); var next=guide.Next(room);
+  bool hit=next.Count>0&&next[0].Sets.Intersect(g[0].Sets).Any();
+  if(g.Any(s=>s.Auto&&s.Room==room)) auto++;
+  else if(next.Count==0){none++;bad.Add($"{room}: none, wanted {g[0].Room} {g[0].Depth}");}
+  else if(hit){ok++; if(next[0].Room!=room&&guide.Toward(room,next[0].Room)==null)noway++;}
+  else if(next[0].Depth>0&&Math.Abs(next[0].Depth-g[0].Depth)<=60) near++;
+  else {wrong++; if(next[0].Sure)sureWrong++; bad.Add($"{room}: {next[0].Room} {next[0].Depth}{(next[0].Sure?" SURE":"")}, wanted {g[0].Room} {g[0].Depth}");}
+  foreach(var s in g) foreach(var f in s.Sets) fl[f.Byte]|=(byte)f.Bit; room=g[0].Room;
+ }
+ Console.WriteLine($"{main.Count} points: right {ok} ({noway} need a ride), plays by itself {auto}, close by {near}, wrong {wrong} (said as sure {sureWrong}), nothing {none}");
+ foreach(var b in bad.Take(80)) Console.WriteLine("  "+b); } }

@@ -109,11 +109,18 @@ internal static class Gsd1Events
     private const int PX_NEW = 0x0b, PY_NEW = 0x0c, EVENTTAP = 0x05, PUSHKEY = 0x04;
     private const int EVENTFCHK = 0x07, EVENTFCHK_NO = 0x08;
 
+    // Measured over all 4,800 conditions: 4,840 of them end exactly.
+    private const int PLAYER_X = 0x01, PLAYER_Y = 0x02;
     private static readonly Dictionary<int, int> FormWidth = new Dictionary<int, int>
     {
-        { EVENTTAP, 0 }, { PUSHKEY, 0 }, { CHKEND, 0 },
-        { PX_NEW, 2 }, { PY_NEW, 2 }, { EVENTFCHK, 2 }, { EVENTFCHK_NO, 2 },
+        { PLAYER_X, 2 }, { PLAYER_Y, 2 }, { 0x03, 0 }, { PUSHKEY, 1 }, { EVENTTAP, 0 }, { CHKEND, 0 },
+        { EVENTFCHK, 2 }, { EVENTFCHK_NO, 2 }, { 0x09, 2 }, { 0x0a, 2 }, { PX_NEW, 2 }, { PY_NEW, 2 },
+        { 0x0d, 1 }, { 0x0e, 1 }, { 0x0f, 1 }, { 0x10, 1 }, { 0x11, 1 }, { 0x12, 2 }, { 0x13, 2 },
+        { 0x14, 2 }, { 0x15, 1 }, { 0x16, 2 }, { 0x17, 1 }, { 0x18, 2 }, { 0x19, 1 }, { 0x1a, 0 },
     };
+
+    /// <summary>How many operands a condition has, or -1.</summary>
+    internal static int FormLength(int op) => FormWidth.TryGetValue(op, out int w) ? w : -1;
 
     private const int VILLAGEOUT = 0x03, COMMANDEND = 0xfd, EVENTSTAIRS = 0x21;
 
@@ -127,6 +134,12 @@ internal static class Gsd1Events
         { 0x18, 0 },        // SWINCL
         { 0x41, 1 },        // EVENTSND
         { 0x46, 0 },        // EVENTWWAIT
+        // The four commands a town door runs before its VILLAGEOUT. Measured over
+        // every script in the game; see Gsd1Rooms.
+        { 0x0a, 1 },        // EVENTCNTWAIT
+        { 0x0e, 2 },        // DOOROP
+        { 0x11, 2 },        // SETHUMANDIR
+        { 0x42, 1 },        // EVENTSPL
         { COMMANDEND, 0 },
     };
 
@@ -317,6 +330,9 @@ internal static class Gsd1Events
             return false;
         if (!a.HasRegion)
             return a.TileX == b.TileX && a.TileY == b.TileY;
+        // Two scripts for one doorway can also lie side by side (vb1.0, one row each).
+        if (a.HasWarp && b.HasWarp && a.WarpMap == b.WarpMap && a.WarpX == b.WarpX && a.WarpY == b.WarpY &&
+            a.Rx0 <= b.Rx1 + 1 && b.Rx0 <= a.Rx1 + 1 && a.Ry0 <= b.Ry1 + 1 && b.Ry0 <= a.Ry1 + 1) return true;
         bool overlap = a.Rx0 <= b.Rx1 && b.Rx0 <= a.Rx1 &&
                        a.Ry0 <= b.Ry1 && b.Ry0 <= a.Ry1;
         return overlap &&
@@ -365,7 +381,9 @@ internal static class Gsd1Events
 
             switch (op)
             {
+                case PLAYER_X:
                 case PX_NEW: e.Rx0 = Byte(form, i + 1); e.Rx1 = Byte(form, i + 2); e.HasRegion = true; break;
+                case PLAYER_Y:
                 case PY_NEW: e.Ry0 = Byte(form, i + 1); e.Ry1 = Byte(form, i + 2); e.HasRegion = true; break;
                 case EVENTTAP: e.HasTap = true; break;
                 case PUSHKEY: e.HasPushKey = true; break;
@@ -384,9 +402,11 @@ internal static class Gsd1Events
             }
             i += 1 + w;
         }
-        // A region needs both axes to be a rectangle. One axis alone is a stripe
-        // across the whole map and is not a place to walk to.
-        if (e.Rx0 < 0 || e.Ry0 < 0) e.HasRegion = false;
+        // One axis alone is a whole edge of the map: every exit of Mt. Tigerwolf's end
+        // rooms, Magician's Island and dozens more are written like that.
+        if (!e.HasRegion) return;
+        if (e.Rx0 < 0) { e.Rx0 = 0; e.Rx1 = 255; }
+        if (e.Ry0 < 0) { e.Ry0 = 0; e.Ry1 = 255; }
     }
 
     // ── com: WHAT does it do ────────────────────────────────────────────────
@@ -453,7 +473,7 @@ internal static class Gsd1Events
     private static readonly Dictionary<int, string> ServiceName = new Dictionary<int, string>
     {
         { 1, "menu" }, { 2, "shop" }, { 3, "blacksmith" }, { 4, "rune shop" },
-        { 5, "appraiser" }, { 6, "inn" }, { 7, "save point" }, { 8, "storage" },
+        { 5, "appraiser" }, { 6, "inn" }, { 7, "save point" },   // 8 is "discard an item"
         { 9, "map" },
     };
 
@@ -490,9 +510,7 @@ internal static class Gsd1Events
         {
             e.TileX = (e.Rx0 + e.Rx1) / 2;
             e.TileY = (e.Ry0 + e.Ry1) / 2;
-            for (int y = e.Ry0; y <= e.Ry1 && e.Cells.Count < 64; y++)
-                for (int x = e.Rx0; x <= e.Rx1 && e.Cells.Count < 64; x++)
-                    e.Cells.Add(new[] { x, y });
+            e.Cells.AddRange(Gsd1Path.CellsOf(e.Rx0, e.Rx1, e.Ry0, e.Ry1));
             e.Class = e.HasWarp ? Kind.Exit : Kind.Trigger;
             return;
         }
@@ -591,6 +609,17 @@ internal static class Gsd1Flags
                               $"GetStoryFlagS(i)={(_storyByte != null)} " +
                               $"GetTmpEventFlagS(i,m)={(_tmpBit != null)} " +
                               $"GetTmpEventFlagS(i)={(_tmpByte != null)}");
+    }
+
+    /// <summary>All story flags as they are now, or null. The areas use bytes 0 to 233.</summary>
+    public static byte[] ReadAll()
+    {
+        Resolve();
+        if (_tmpByte == null) return null;
+        var all = new byte[234];
+        var arg = new object[1];
+        for (int i = 0; i < all.Length; i++) { arg[0] = i; all[i] = Convert.ToByte(_tmpByte.Invoke(null, arg)); }
+        return all;
     }
 
     private static string One(System.Reflection.MethodInfo m, params object[] args)

@@ -399,6 +399,8 @@ internal static class Gsd1Place
     {
         var banner = Gsd1VillageBanner.Take(BannerWindow);
         if (banner == null) return;
+        // The same strip announces people joining, so "Gremio" was once stored as a place.
+        if (!IsPlaceName(banner)) { Plugin.Logger.LogInfo($"[Nav1] '{banner}' on the name plate is not this place's name; ignored."); return; }
 
         // The plate is the ground truth for this arrival, so this is the one
         // moment every other candidate can be scored for free. All of them are
@@ -549,6 +551,10 @@ internal static class Gsd1Place
         catch { return "<threw>"; }
     }
 
+    /// <summary>Is this the name the game itself gives the place we are in?</summary>
+    internal static bool IsPlaceName(string text) =>
+        string.Equals(text, CurrentVillageName()?.Trim(), StringComparison.OrdinalIgnoreCase);
+
     private static string AreaName(string key)
     {
         var stored = Gsd1PlaceNames.AreaName(key);
@@ -568,7 +574,8 @@ internal static class Gsd1Place
 
         // A "game" row names the VILLAGE, not this room, so it is not read out
         // as a room name — it is what AreaName already covers.
-        if (source != Gsd1PlaceNames.PlayerSource) room = null;
+        if (source != Gsd1PlaceNames.PlayerSource) room = Gsd1Rooms.Here(_village);
+        if (room == "outside") room = null;
         string area = AreaName(key);
 
         if (room != null && area != null && !string.Equals(room, area, StringComparison.OrdinalIgnoreCase))

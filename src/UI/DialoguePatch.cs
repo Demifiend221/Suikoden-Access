@@ -22,6 +22,7 @@ internal static class Dlg
     private static float _lastChange;
     private static bool _flushed = true;
     private const float SettleSeconds = 0.25f;
+    private static string _spokenBody, _spokenSpeaker;
 
     private static bool IsDialogueLine(string name) =>
         name != null && name.StartsWith("Txt_Command", StringComparison.Ordinal);
@@ -59,7 +60,16 @@ internal static class Dlg
         var speaker = ReadNameLabel();
         var line = string.IsNullOrEmpty(speaker) ? body : speaker.Trim() + ": " + body;
         Plugin.Logger.LogInfo($"[Dialogue] {line}");
-        Speech.Speak(line);
+
+        // A box often grows a sentence at a time. Speak only the new part, queued
+        // so it cannot cut off the part before it. An unchanged line is somebody
+        // repeating themselves and is read in full.
+        bool grew = _spokenBody != null && speaker == _spokenSpeaker &&
+                    body.Length > _spokenBody.Length && body.StartsWith(_spokenBody, StringComparison.Ordinal);
+        Speech.Speak(grew ? body.Substring(_spokenBody.Length) : line, !grew);
+        _spokenBody = body;
+        ControlCue.NoteDialogue();
+        _spokenSpeaker = speaker;
 
         // Suikoden 1 keeps no display name on a map entity, so the navigation
         // target list can only learn who someone is from the dialogue they speak.
@@ -76,7 +86,7 @@ internal static class Dlg
         return Lines.TryGetValue(key, out var v) ? Clean(v) : "";
     }
 
-    public static void ResetNarration() { Lines.Clear(); _flushed = true; }
+    public static void ResetNarration() { Lines.Clear(); _flushed = true; _spokenBody = null; }
 
     public static string SnapshotLines() =>
         string.Join(" | ", Lines.Select(kv => $"{kv.Key}='{kv.Value}'"));
@@ -142,7 +152,7 @@ internal static class ChoiceReader
             _active = true; _lastSel = sel;
             var opt = Dlg.GetLine(lineIdx);
             Plugin.Logger.LogInfo($"[Choice] enter, option {sel}: {opt}");
-            Speech.Speak("Choose a dialogue option. " + opt);
+            Speech.Speak("Choose a dialogue option. " + opt, false);   // after the question
             return;
         }
         if (sel != _lastSel)
@@ -246,7 +256,7 @@ internal static class Gsd1Choices
             _active = true; _lastSel = selectNo;
             var opt = Dlg.GetLine(selectNo);
             Plugin.Logger.LogInfo($"[G1Choice] enter, option {selectNo}: {opt} | {Dlg.SnapshotLines()}");
-            Speech.Speak("Choose a dialogue option. " + opt);
+            Speech.Speak("Choose a dialogue option. " + opt, false);   // after the question
             return;
         }
         if (selectNo != _lastSel)

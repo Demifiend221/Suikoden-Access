@@ -89,3 +89,9 @@ FrameWork.cs
 # Personal assistant instructions.
 /[Cc][Ll][Aa][Uu][Dd][Ee].md
 *.zip
+
+# Our own room labels and story steps (numbers), needed by the build.
+!/src/Suikoden1/suikoden1_rooms.txt
+!/src/Suikoden2/suikoden2_rooms.txt
+!/src/Suikoden1/suikoden1_story.txt
+!/src/Suikoden2/suikoden2_story.txt

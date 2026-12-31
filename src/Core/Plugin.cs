@@ -30,8 +30,21 @@ public class Plugin : BasePlugin
         Speech.DuplicateWindowMs = Config.Bind("Speech", "DuplicateWindowMs", 100,
             "Drop an identical line repeated within this many milliseconds. 0 turns this off.").Value;
 
+        Gsd1Path.AutoWalkEnabled = Config.Bind("Navigation", "AutoWalk", true,
+            "Allow Shift+P to walk to the selected target.").Value;
+
+        ControlCue.Enabled = Config.Bind("Sounds", "ControlReturned", true,
+            "Play a short chime when dialogue or a cutscene ends and you can move again.").Value;
+        Sounds.Volume = Math.Clamp(Config.Bind("Sounds", "Volume", 35,
+            "Volume of the mod's own sounds, 0 to 100.").Value, 0, 100) / 100.0;
+        Explore.On = Config.Bind("Sounds", "Exploration", true,
+            "Sounds for exploring on foot. F3 switches this in the game.");
+        Explore.Walls = Config.Bind("Sounds", "WallBump", true, "Play a knock when you walk against a wall.");
+        Explore.Nearby = Config.Bind("Sounds", "Nearby", true,
+            "Play a sound when a person, thing or exit is near, and when you face one closely enough to use it.");
+
         Speech.Initialize();
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => Speech.Shutdown();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => { Sounds.Close(); Speech.Shutdown(); };
 
         PatchAllTolerantly(new Harmony(PluginInfo.GUID));
 

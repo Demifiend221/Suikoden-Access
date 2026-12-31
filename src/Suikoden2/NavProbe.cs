@@ -45,6 +45,30 @@ internal static class NavProbe
     /// games in one process, and the other game's controller stays referenced).</summary>
     internal static bool Live => _player != null && CapturedAt > Gsd1Nav.CapturedAt;
 
+    /// <summary>A scene or conversation is running. EVENTCON.coml holds the running
+    /// scripts; one with comst 1 is in charge of the game, from its first command to
+    /// its last (measured in play). Others (128) are people walking about.</summary>
+    internal static bool SceneRunning { get; private set; }
+
+    private static bool ReadScene()
+    {
+        try
+        {
+            var lines = (_player as EVENTCON)?.coml;
+            if (lines == null) return false;
+            for (int i = 0; i < lines.Length; i++)
+                if (lines[i] is { } line && line.flg != 0 && line.comst == 1) return true;
+        }
+        catch (Exception e)
+        {
+            if (!_sceneFailed) Plugin.Logger.LogWarning($"[Nav] running scripts unreadable: {e.Message}");
+            _sceneFailed = true;
+        }
+        return false;
+    }
+
+    private static bool _sceneFailed;
+
     public static bool TryHook()
     {
         if (!Enabled || _hooked) return _hooked;
@@ -109,8 +133,10 @@ internal static class NavProbe
 
         if (!_hooked && !TryHook()) return;
 
+        SceneRunning = Live && !_sceneFailed && ReadScene();
         if (Live)
         {
+            Gsd2Story.Guide.Tick();
             // Every frame, not once a second. A position sampled once a second is
             // several tiles from the last one, which tells you where the player
             // went and not which cells they crossed — and "which cells" is the

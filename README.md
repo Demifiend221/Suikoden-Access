@@ -11,7 +11,8 @@ Early development. There is no release yet.
 - Tested: the mod loads, and the title screen prompt is sent to NVDA through Prism.
 - Inherited from Suikoden Access, not yet retested here: dialogue, choices, settings, save and load, name entry, battle, and field navigation.
 - New here, not yet tested in play: storage lists, item descriptions, defense changes when choosing equipment, and F2 to read the current pause sub-menu.
-- Not done: shops, Suikoden II doors and exits, auto-walk.
+- Working in short play tests of both games: named people, objects and exits, spoken routes (P), auto-walk (Shift+P), exploration sounds, a chime when you can move again, and switching between the games without quitting. The target list starts with the next story step, or the exit that leads to it. Suikoden I has been played with it from the breakfast scene to Magician's Island, Suikoden II from the first tent to the first battle at the waterfall. Later parts of both games are prepared from the game's own data but not yet played.
+- Not done: shops, and the special battle modes.
 
 The original project's own status and key list are in [docs/original/README.md](docs/original/README.md). Files it mentions in the project root are now under `src/`.
 

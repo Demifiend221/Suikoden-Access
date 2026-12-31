@@ -93,6 +93,7 @@ internal static class Gsd1Nav
             // they crossed — and "which cells" is exactly what falsifies a
             // collision hypothesis. F6 writes the accumulated set out.
             NoteVisited();
+            Gsd1Story.Guide.Tick();
 
             if (Time.realtimeSinceStartup >= _nextLog)
             {

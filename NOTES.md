@@ -83,3 +83,97 @@ Suikoden II (GSD2)
 - [works] title-screen prompt and Prism speech. All readers' hooks attach.
 - UNTESTED in play: everything past the title screen, including all ported readers.
 - Next: shops. Their window class is not identified; find it from a log taken inside a shop.
+
+## Play session 1 (2026-12-31, Suikoden I) and v0.1.1 changes
+- [works] title, main menu, difficulty, name grid, dialogue with speakers, choices, target list, routes, area name. Pause menu top level only was opened.
+- Holding a key overshoots narrow gaps: about 30 route requests to pass one opening. Answer: auto-walk.
+- Auto-walk (Shift+P, Suikoden I): `Gsd1AutoWalk.cs`. UNTESTED. Input goes through `Pad.PadRead`, then `GRInputManager.IsPress`, then `Village_c.currentPad`. Look for `[Walk] input stage N moves the player`.
+- `map_event_no` 255 = nobody to talk to; hidden. Digit-band names are now "person N" (were wrong, and spoilers).
+- `m_editorWindow` on the name screen is the letter grid, not the name.
+- `saveResultMessage` holds placeholder text when the save screen opens.
+- Session logs are kept in `backups/logs/` (local only).
+
+## Play session 2 (2026-12-31) and changes after it
+- [works] Auto-walk, input stage 1 (`Pad.PadRead`). 7 walks, all arrived or stopped correctly for an event.
+- `Village_c.NewPlayerMove` does not run during dialogue or cutscenes, so its return means the player has control. `ControlCue` plays a chime on that, only if dialogue was spoken in between. UNTESTED in play.
+- Closed menu pages stay active and are faded with CanvasGroup alpha. "Active" alone reads sample text (---, 0123456789). Use `MenuDetailReader.Shown`.
+- Item descriptions live in a visible `UISummary` (label `Txt_Remarks`). Two items with the same description cause no text change, so read it live.
+- F2 rewritten into sentences per page. UNTESTED in play.
+
+### Exploration sounds (added 2026-12-31, UNTESTED in play)
+- `Core/Explore.cs`, shared by both games: wall knock, nearby person/thing/exit, in-reach double tick. F3 toggles, I speaks up to five spots within 12 tiles.
+- A bump means a direction is held (`GRInputManager.IsPress`) while tile and sub-tile movement are unchanged: 0.15 s in Suikoden I, 0.3 s in Suikoden II. These delays are guesses to tune from play.
+- Nearby starts at 5 tiles and resets past 7. In reach = 2 tiles ahead, 3 when bumping (counters). Distances ignore walls.
+- Cutscene triggers are deliberately not signalled (spoilers). Suikoden II has no exits yet.
+- `Core/Sounds.cs` plays generated stereo through waveOut, separate from the game's CRIWARE audio. It replaced PlaySound for the control chime.
+
+### Exit and object names, Suikoden I (added 2026-12-31, UNTESTED in play)
+- `Village_c.vil` (class VIL, asset name such as "va1") holds the event scripts of every room in the area: `eventData[room].eventDat`. Room number = VILLAGEOUT's first operand. `get_map_idx` is NOT the room number; it equals `mapPutMapnum` or `mapPutMapsub` of the room.
+- `Gsd1Rooms` names an exit by the services scripted in the destination room, then by `suikoden1_rooms.txt` (own words, embedded). Destination 252 = another file of the same letter, counted from 0. 250, 251, 254, 255 = world map.
+- Measured offline over 88 areas, 4,847 scripts: MWINOP 1, EVENTMSG 2 (window, index into mapMSGP), STORYMSG 3 (window, sce_msg block, index), EVENTNAME 2 (window, speaker), EVENTSHOP 2, WINOP 5, WINCL 1, DOOROP 2, SETHUMANDIR 2, EVENTCNTWAIT 1, EVENTSPL 1. EVENTMOVE = who, then pairs until 5. The PUSHKEY condition has one operand.
+- Text id = (1001 + 25 * letter + digit) * 1000000 + message number, so va1 = 1002000000.
+- Treasure chest = event with flag1 bit 0x20; its EVENTFCHK_NO condition is the "already opened" flag. EVENTSHOP 8 is "discard an item", not storage.
+- Suikoden II: town data is class MACHIDAT, one asset per area, 236 of them. Likely source for exits there.
+
+### Exit and object names, Suikoden II (added 2026-12-31, UNTESTED in play)
+- `Gsd2Rooms` reads `EVENTCON.mdat` (MACHIDAT, asset name such as "vd01" = area letter, town number + 1). Only the loaded area is in memory, so `suikoden2_rooms.txt` (generated, own words, embedded) says what is behind doors in other files.
+- Script command numbers are the EVENTCON handler order (AssignCmdFunction) with gaps: 12 ECMapChenge (room, x, y), 31 ECFieldCdRead (type, area, town: load the next area), 32 (facing, room, x, y: go there). Area 11 and up = world map. 30 overlay = index, count, bytes. 96 shop = kind, keeper's slot, 4 bytes, count, bytes.
+- Shop kinds: 7 shop, 9 blacksmith, 11 appraiser (confirmed by dialogue), 13 rune shop, 15 inn, 31 trading post. The castle's own: 34 item or armor shop, 35 rune shop, 36 scroll maker, 37 blacksmith (from dialogue, plus a guide's list of what is in that alley). For 7 and 34 the first counted byte is 0 items, 1 armor.
+- Conditions: 1 x range, 2 y range, 3 flag set, 4 flag clear, 5 talk to slot, 9 facing (0 south, 1 north, 2 west, 3 east).
+- Slots 0 to 7 are the party; `eventobj[k]` is slot k + 8 (148 of 148 chest pairs line up).
+- Treasure chest: hides slot k, shows the open picture, plays sound 101 (4, 7).
+- Area name = text number `msdat.name`. Dialogue id = (1001 + area) * 1000000 + (town + 1) * 10000 + message number. The set "add_message" reuses low ids and must be skipped.
+- Checked offline by running Gsd2Rooms.cs itself over all 619 rooms: no warnings.
+- Save point (Journeyman Orb) = yes/no choice, its jump, then command 70 with (0 or 1, 1); see `IsSaveOrb`. 13 found. Dialogue names two of them; the North Swallow Pass, Sindar Ruins, Cave of the Wind, Banner Pass, Tinto Mines, Rockaxe and castle ones fit where Game8's walkthrough puts them.
+
+### Names checked against guides (2026-12-31, UNTESTED in play)
+- Compared with Game8's shop, trading post, rune shop, map and castle pages for both games. Facts only, all wording is ours.
+- Suikoden I EVENTSHOP 2: second operand 0 = item shop, anything else = armor shop. Fits every town in the guide except the Kobold Village (vb6.13), where the guide has an item shop and the data an armor shop. It is labelled just "shop" until someone visits it.
+- Suikoden II shops, armor shops, rune shops and trading posts fit the guide's town lists. The guide's Greenhill rune shop is in the academy area (ve07) and Rockaxe's trading post in vi02.
+- va4 is Magician's Island, not the Lenankamp hideout as first guessed. vb6 is three places: Great Forest Village, the Great Forest and the Kobold Village.
+- 19 Suikoden II areas the game leaves unnamed have names of ours ("vb14 called = Mercenary Fortress"). vb12 "the shrine", vc14 and vi09/vi10 rest on dialogue and neighbours only, not on a guide.
+- Suikoden I castle: one file per floor and wing for each size it grows to (vb5 + a/b/c + g/1-4/a-c). Warp 252's first number picks the file (`vb@16 = vb5cg` in the list), its second the room. Every castle door's name agrees with the room it opens into. Wing order from the guide map.
+- Suikoden II castle: rooms named from the guide's two floor maps, what people there say and the shop data. A shop whose doorway leads to an empty room earlier in the story is "armor shop, may be empty". Which hall is which between the bath, laundry and restaurant (vk06), and the living quarters rooms (vk13), are best guesses.
+- "dead end": one doorway out, one arrival in, both to the same neighbour, nobody to talk to. Worked out at run time for Suikoden I, listed by the generator for Suikoden II. Compared with Game8 dungeon maps: Mt. Seifu, Dwarves' Vault, Pannu Yakuta, Cave of the Past, Neclord's Castle, Seek Valley, Cave of the Wind (rightly none). Cautious: a side room with any dialogue is not marked.
+- Suikoden II houses: 15 or so buildings where residents or furniture show it is a home, plus Coronet's fortune teller. The guide has no town maps for most towns, so the rest still say "a building".
+
+### Play test 3 fixes (2026-12-31, not yet confirmed in play)
+- "trigger N" in the S1 list was a floor area that starts a scene. 267 of them are now never listed; 25 turned out to be real exits (their scripts run commands Gsd1Events cannot read before the warp) and are named by Gsd1Rooms.WalkExit.
+- Two or three exits to the same place are told apart by side ("west exit to ...", Core/Sides.cs), otherwise still by number. The two in McDohl house upstairs are two real staircases.
+- S2 doorways built from touching strips are joined (Gsd2Rooms.JoinStrips). vb1.0 had the same in S1.
+- The strip at the top of the screen (sprt_1, sprt_2) also carries "Gremio" + "has joined your group!". Core/HeaderText.cs speaks it. A name on it only counts as a place when get_village_name() agrees; before, "Gremio" was stored as the name of a0.m3.
+
+### Suikoden II brought level with Suikoden I (2026-12-31, tested in play in the garrison camp only)
+- `Gsd2AutoWalk.cs`: Shift+P. A postfix on GRInputManager.IsPress is enough to move the player. Tested: tent door out, tent door in, 33 steps outdoors with no bump, talking on arrival, cancelling with a movement key.
+- Exits: a doorway can read as solid to Func1 (72,88 on va01.0) or lie past the map's edge (va01.1, row 32 of 30; 291 of 2242 exits in the data). Routes then end just before the middle of it, and the walk pushes on.
+- A displayed otyp=4 slot with w and h is a solid, invisible box around a person; it stops the player from x to x + w/8 and y to y + h/8 + 1. The person answers from their own row or column only: (13,22) and (10,25) work for the soldier at (10,22), (13,21) and (12,25) do not.
+- Names: a person's `fpno` 1 to 173 is the cast, name = text fpno + 1. Seen in play for Jowy (80) and Rowd (145). Other sprites are named by the area's own `etcdata.etc_epname` when it has a list (36 areas); the rest stay "person".
+- Several tents share one map. Targets with no floor the player can reach within 4 cells are listed last and said to be "not reachable from here".
+- NewEventPlayerMove can run while a scene holds the player still. A walk that never moves says "Cannot walk right now".
+- Suikoden I: the position reads 0,0 for a moment while a map changes. It made a finished walk say "Lost the path" and stored exits at 0,0; both fixed.
+- Silent testing: a throwaway plugin queued StateEvents on Keyboard.current with InputSettings.BackgroundBehavior.IgnoreFocus and muted Speech.TrySend and Sounds.Send. Not in the repo.
+- Not checked in either game: the target list and auto-walk on the world map.
+
+### Suikoden II: next story step, control sound, fewer objects (2026-12-31, played from the first tent to the cliff battle)
+- Control: `EVENTCON.coml` is the table of running scripts. An entry with flg != 0 and comst 1 is a scene or conversation in charge of the game; comst 128 is somebody moving about. `NavProbe.SceneRunning` uses it, because NewEventPlayerMove runs on during scenes. noScriptRunning, g_PadMove, est, syust and ewflg say nothing useful. The chime plays when such a script ends after a line of dialogue or after at least 1.5 seconds, so doors stay silent.
+- Story flags: `GAME_WORK.event_flag`, 256 bytes. Script command 9 (byte, bit) sets one, 10 clears one; conditions 3 and 4 ask for set and clear. 0.x, 1.x and 255.x are reused by several areas.
+- A story scene is an event of type 1 whose own script (or its type 128 continuations) sets a flag that it also needs clear. `suikoden2_story.txt` lists 1,195 of them plus which rooms connect, numbers and our own hints only. `Gsd2Story` picks the one unlocked by the newest flag. The order flags appeared in is kept in `BepInEx/config/SuikodenAccess.story2.txt`.
+- "possible story step" = still open, but not unlocked by the newest flag, so it may be optional. Recruiting talks without a story condition are left out.
+- Condition 7 on a scene = not again until the room is entered anew (the bed in the first tent after answering "outside").
+- Known gap: when the game itself moves the player (prison, world map, battles) there may be no exit to point at, and nothing is offered. Everything after the cliff battle was only replayed offline on the table, not played.
+- Objects: a slot is listed only when it has a known name, a talk event, or a name the player gave. The camp went from 33 entries to 12.
+- Exits: dungeon doorways say "area 3, toward <place>" or "dead end with a treasure chest", worked out by the generator per doorway. The first camp, the fortress and the forest house have hand-written room names. A doorway out of reach is hidden when another one to the same place can be reached.
+
+### Suikoden I: next story step, whole-edge exits, both games checked (2026-12-31)
+- `StoryGuide` (Core) is shared; `Gsd1Story` and `Gsd2Story` only hold what differs. `suikoden1_story.txt`: 535 steps, numbers and our own hints only.
+- Suikoden I story flags: `GAME_WORK.GetTmpEventFlagS(i)`, bytes 0 to 233. Command 9 sets, 0x29 clears; conditions 7 and 8 ask for set and clear. The numbers follow the plot in bytes 0 to 34, except 19 to 23 and 34, and 17.32 to 18.4 come between 16.1 and 16.2. No flag is reused by several areas.
+- When nothing waits for the newest flag, the next free or open step by number is offered, also in another town. A step more than 20 flags ahead ranks below open steps in the same area and is only "possible".
+- A scene that carries the player off is not a road. `ride` lines in the table hold the exceptions (Magician's Island back to the palace).
+- Exits: conditions 1 and 2 are an older form of 11 and 12 (x and y range). One range alone is a whole edge of the map. Both were skipped before, which hid every exit of Magician's Island, Mt. Tigerwolf and dozens of other rooms.
+- Palace office doors open by pushing against them, not with confirm. Auto-walk pushes for up to 0.6 seconds per side.
+- The game slides the player around small obstacles, so a blocked walk can bounce between two cells for ever. `SlipGuard` gives up on a cell after being pushed aside there twice (seen once in play, fix checked by simulation only).
+- Switching games: "Return Title Screen" in Settings, then "Back" in the main menu. Objects of the first game stay alive, so the game's name now comes from the loaded scene (GSD1 or GSD2). Tested in both directions.
+- Suikoden II: a scene already declined on this visit now points to the exit ("leave through ... and come back").
+- Played: Suikoden I from upstairs in the McDohl house to the second room of Magician's Island; Suikoden II from the first tent to the woods path.
+- Offline, with the real StoryGuide code at 197 points of Suikoden I's main story: 129 right, 42 scenes that play by themselves, 19 within six flags, 7 wrong. At 17 of the right ones no way on foot is known, so nothing is listed there.
+- Generators are in `tools/story`. They need game data extracted locally, which is not in the repo.

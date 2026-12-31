@@ -20,6 +20,13 @@
     <Reference Include="$(GamePath)\BepInEx\interop\*.dll" Private="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Suikoden1\suikoden1_rooms.txt" LogicalName="suikoden1_rooms.txt" />
+    <EmbeddedResource Include="Suikoden1\suikoden1_story.txt" LogicalName="suikoden1_story.txt" />
+    <EmbeddedResource Include="Suikoden2\suikoden2_rooms.txt" LogicalName="suikoden2_rooms.txt" />
+    <EmbeddedResource Include="Suikoden2\suikoden2_story.txt" LogicalName="suikoden2_story.txt" />
+  </ItemGroup>
+
   <Target Name="DeployToGame" AfterTargets="Build">
     <ItemGroup>
       <DeployFiles Include="$(TargetPath)" />

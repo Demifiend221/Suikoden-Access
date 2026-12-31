@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -96,7 +97,7 @@ namespace SuikodenAccess;
 //   J / L        previous / next target        K        read current target
 //   Shift+J / L  cycle target category         P        pathfind, speak route
 // ─────────────────────────────────────────────────────────────────────────────
-internal static class Gsd1Path
+internal static partial class Gsd1Path
 {
     public static bool Enabled = true;
 
@@ -150,6 +151,34 @@ internal static class Gsd1Path
             if (h > 0) _cellH = h * 2;
         }
         catch { }
+    }
+
+    /// <summary>The cells of an area, cut to the map, for a doorway or a story step.</summary>
+    internal static List<int[]> CellsOf(int x0, int x1, int y0, int y1)
+    {
+        ReadMapBounds();
+        x1 = Math.Min(x1, _cellW > 0 ? _cellW - 1 : x0 + 40);
+        y1 = Math.Min(y1, _cellH > 0 ? _cellH - 1 : y0 + 40);
+        var cells = new List<int[]>();
+        for (int y = y0; y <= y1 && cells.Count < 1500; y++)
+            for (int x = x0; x <= x1 && cells.Count < 1500; x++) cells.Add(new[] { x, y });
+        if (cells.Count == 0) cells.Add(new[] { x0, y0 });   // just past the edge
+        return cells;
+    }
+
+    private static string _wallsFor;
+
+    /// <summary>The cell of an area that matters for distance and direction: the
+    /// nearest one the player could stand on.</summary>
+    private static (int X, int Y) Nearest(List<int[]> cells)
+    {
+        string map = Gsd1Names.MapKey(_village);
+        if (map != _wallsFor) { _wallsFor = map; _tileCache.Clear(); _bldCache.Clear(); }
+        int px = PlayerTileX(), py = PlayerTileY();
+        int Far(int[] c) => Math.Abs(c[0] - px) + Math.Abs(c[1] - py);
+        var near = cells.OrderBy(Far).ToList();
+        var best = near.FirstOrDefault(c => !Blocked(c[0], c[1])) ?? near[0];
+        return (best[0], best[1]);
     }
 
     /// <summary>The ground layer's mask for one CELL. Non-zero means solid.</summary>
@@ -334,6 +363,7 @@ internal static class Gsd1Path
     private static bool Blocked(int sx, int sy)
     {
         if (sx < 0 || sy < 0) return true;
+        if (_avoid.Contains(CellKey(sx, sy))) return true;
         if (TileMask(sx, sy) != 0) { _gndBlocks++; return true; }
         if (BuildingMask(sx, sy) != 0) { _bldBlocks++; return true; }
         return false;
@@ -459,9 +489,9 @@ internal static class Gsd1Path
     // intro) because Village_c keeps event characters in a SECOND list,
     // map_event_human. Doors live further out still, on
     // Village_c.effect_work (EVENT_EFFECT) -> v_work (VILLAGE_WORK) -> map_door.
-    private enum Category { All = 0, People = 1, Events = 2, Doors = 3, Marks = 4, Objects = 5, Scenery = 6, Count = 7 }
+    private enum Category { All = 0, People = 1, Story = 2, Doors = 3, Marks = 4, Objects = 5, Scenery = 6, Count = 7 }
 
-    private static readonly string[] CatNames = { "All", "People", "Events", "Doors", "Places", "Objects", "Scenery" };
+    private static readonly string[] CatNames = { "All", "People", "Story", "Doors", "Places", "Objects", "Scenery" };
 
     private sealed class Target
     {
@@ -486,6 +516,16 @@ internal static class Gsd1Path
         /// the list. The selection follows THIS, not a list index — see
         /// RefreshTargets.</summary>
         public string Id;
+
+        public int Image;        // the person's sprite, which says who it is
+        public string To;        // the room a door leads to, as in the story list
+        public bool Press;       // a door that opens when pushed against
+        public bool Zone;        // a story step to walk onto
+        public bool Talk;        // a story step that is a person
+
+        /// <summary>Something to stand next to and face, not to walk onto.</summary>
+        public bool Touch => Cat is Category.People or Category.Objects || (Cat == Category.Story && !Zone && Cells == null);
+        public bool Person => Cat == Category.People || Talk;
     }
 
     /// <summary>
@@ -513,7 +553,7 @@ internal static class Gsd1Path
         catch { return ""; }
     }
 
-    private static readonly List<Target> _targets = new List<Target>();
+    private static List<Target> _targets = new List<Target>();
     private static int _index = -1;
     private static Category _category = Category.All;
 
@@ -540,6 +580,14 @@ internal static class Gsd1Path
             counts.TryGetValue(t.Name, out int c);
             counts[t.Name] = c + 1;
         }
+
+        foreach (var same in _targets.Where(t => t.Cat == Category.Doors && !string.IsNullOrEmpty(t.Name))
+                                     .GroupBy(t => t.Name).Where(g => g.Count() > 1).Select(g => g.ToList()).ToList())
+            if (same.Count == counts[same[0].Name] && Sides.Words(same.Select(t => (t.TileX, t.TileY)).ToList()) is string[] sides)
+            {
+                counts[same[0].Name] = 0;
+                for (int i = 0; i < same.Count; i++) { same[i].Name = $"{sides[i]} {same[i].Name}"; counts[same[i].Name] = 1; }
+            }
 
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var t in _targets)
@@ -673,8 +721,14 @@ internal static class Gsd1Path
         // only where nothing static covers that spot, which is exactly the
         // fallback it is meant to be.
         _targets.RemoveAll(t => t.Learned && _targets.Exists(o =>
-            !o.Learned && (o.Cat == Category.Doors || o.Cat == Category.Events) &&
+            !o.Learned && o.Cat == Category.Doors &&
             Math.Abs(o.TileX - t.TileX) + Math.Abs(o.TileY - t.TileY) <= 3));
+
+        // With the map's own exits known, a learned one is only the tile where the
+        // player once arrived, not a second way out.
+        if (_targets.Exists(t => t.Cat == Category.Doors && !t.Learned)) _targets.RemoveAll(t => t.Learned);
+
+        if (_category is Category.All or Category.Story) AddStory();
 
         // Scenery is excluded from "All": it is dozens of nameless wall panels
         // per room and it buried the useful targets. It stays reachable only by
@@ -689,6 +743,7 @@ internal static class Gsd1Path
         // bearing are still spoken per item.
         _targets.Sort((a, b) =>
         {
+            if (a.Cat != b.Cat && (a.Cat == Category.Story || b.Cat == Category.Story)) return a.Cat == Category.Story ? -1 : 1;
             int c = a.Cat.CompareTo(b.Cat);
             return c != 0 ? c : a.Ordinal.CompareTo(b.Ordinal);
         });
@@ -706,13 +761,18 @@ internal static class Gsd1Path
         // nothing said about it. The selection now follows the target's own
         // identity and only falls back to a position when that target is really
         // gone.
+        string map = Gsd1Names.MapKey(_village);
+        bool newRoom = map != _listedMap;
+        _listedMap = map;
         if (_targets.Count == 0) { _index = -1; _selectedId = null; return; }
 
         if (_selectedId != null)
         {
             int found = _targets.FindIndex(t => t.Id == _selectedId);
             if (found >= 0) { _index = found; return; }
-            Plugin.Logger.LogInfo($"[Nav1] selected target '{_selectedId}' is gone; keeping position {_index}.");
+            // The next story step stays selected as it moves on, and a new room starts at
+            // the top of its list, not at whatever number was chosen in the last one.
+            if (_selectedId.StartsWith("story:", StringComparison.Ordinal) || newRoom) _index = 0;
         }
 
         if (_index < 0 || _index >= _targets.Count) _index = 0;
@@ -720,7 +780,7 @@ internal static class Gsd1Path
     }
 
     /// <summary>Identity of the selected target, so a rebuild cannot move it.</summary>
-    private static string _selectedId;
+    private static string _selectedId, _listedMap;
 
     /// <summary>Move the cursor and remember WHAT it landed on, not where.</summary>
     private static void Select(int index)
@@ -763,7 +823,7 @@ internal static class Gsd1Path
             if (mapKey == null) return;      // mid-load; nothing readable to add
 
             var events = Gsd1Events.ForCurrentMap(_village, mapKey);
-            int exitNo = 0, objNo = 0, trigNo = 0, doorNo = 0;
+            int exitNo = 0, scenes = 0;
 
             int dropped = 0;
             foreach (var e in events)
@@ -796,13 +856,15 @@ internal static class Gsd1Path
                         // Destination map 254/255 with a 253,253 tile is the
                         // sentinel for leaving the area altogether rather than a
                         // real map index, so it is not read out as one.
-                        fallback = e.WarpMap >= 254
+                        fallback = Gsd1Rooms.ExitName(_village, e) ?? (e.WarpMap >= 254
                             ? $"exit {exitNo}, leaving the area"
-                            : $"exit {exitNo} to map {e.WarpMap}";
+                            : $"exit {exitNo} to map {e.WarpMap}");
                         break;
                     case Gsd1Events.Kind.Object:
                         cat = Category.Objects;
-                        fallback = service ?? $"object {++objNo}";
+                        fallback = Gsd1Rooms.ObjectName(_village, e);
+                        if (fallback == "") { dropped++; continue; }     // nothing happens there
+                        fallback ??= service ?? "something to examine";
                         break;
                     default:
                         // A region trigger that requires a button press is a
@@ -819,33 +881,93 @@ internal static class Gsd1Path
                         // turn out to be signs rather than doors this is one line
                         // to move back, and the name is overridable with Shift+K.
                         bool doorish = e.HasPushKey && e.HasRegion;
-                        cat = doorish ? Category.Doors : Category.Events;
-                        fallback = service
-                                ?? (doorish ? $"doorway {++doorNo}" : $"trigger {++trigNo}");
+                        string walk = doorish || service != null ? null : Gsd1Rooms.WalkExit(_village, e);
+                        // Anything else is a floor area that starts a scene. A sighted
+                        // player sees nothing there, so it is not offered.
+                        if (!doorish && service == null && walk == null) { scenes++; continue; }
+                        cat = doorish || walk != null ? Category.Doors : Category.Objects;
+                        fallback = service ?? walk ?? Gsd1Rooms.ExitName(_village, e);
+                        if (fallback == null)
+                        {
+                            if (!Gsd1Rooms.Speaks(_village, e)) { scenes++; continue; }
+                            cat = Category.Objects;
+                            fallback = "something to examine";
+                        }
                         break;
                 }
 
                 string key = $"{mapKey}:ev:{e.Index}";
+                // Only a long edge moves with the player; a door stays where its middle is.
+                bool wide = e.HasRegion && e.Cells.Count > 40;
+                var (tx, ty) = wide ? Nearest(e.Cells) : (e.TileX, e.TileY);
                 _targets.Add(new Target
                 {
                     Name = Gsd1Names.Get(key, "") ?? fallback,
-                    TileX = e.TileX, TileY = e.TileY,
+                    TileX = tx, TileY = ty,
                     Cat = cat, Ordinal = e.Index, Key = key, Sig = "",
                     Cells = e.Cells != null && e.Cells.Count > 0 ? e.Cells : null,
                     Id = $"ev:{e.Index}",
+                    Press = cat == Category.Doors && e.HasPushKey,
+                    To = cat == Category.Doors ? Gsd1Rooms.LeadsTo(_village, e) : null,
                 });
             }
 
             // Log the zero: "dropped none" and "never filtered" must not look
             // the same. Only when the count changes, so this cannot flood.
+            dropped += scenes;
             if (dropped != _lastDroppedLog)
             {
                 _lastDroppedLog = dropped;
-                Plugin.Logger.LogInfo($"[Nav1] dead-event filter: {dropped} of {events.Count} places dropped " +
+                Plugin.Logger.LogInfo($"[Nav1] dead-event filter: {dropped} of {events.Count} places dropped, {scenes} of them scene areas " +
                                       $"(DropDeadEvents={Gsd1Flags.DropDeadEvents})");
             }
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[Nav1] event refresh failed: {e.Message}"); }
+    }
+
+    // ── for the exploration sounds ──────────────────────────────────────────
+    private static bool _collecting;
+
+    internal static bool Walking => _walking;
+    internal static int WalkDirection => _walkDir;
+
+    internal static (int X, int Y, int, int) Place()
+    {
+        var player = UiText.Member(_village, "player");
+        return (PlayerTileX(), PlayerTileY(),
+                NavProbeShared.ToInt(UiText.Member(player, "map_dx")),
+                NavProbeShared.ToInt(UiText.Member(player, "map_dy")));
+    }
+
+    /// <summary>People, things and exits by the names J and L use, without
+    /// disturbing the list the player is browsing.</summary>
+    internal static void CollectSpots(List<Spot> into)
+    {
+        if (_village == null) return;
+        var browsing = _targets;
+        _targets = new List<Target>();
+        _collecting = true;
+        try
+        {
+            AddEvents();
+            AddHumans("map_human", Category.People, "person");
+            AddStory();
+            _targets.RemoveAll(t => t.Cat == Category.Story && !t.Zone);   // already there as a person or exit
+            NumberRepeatedNames();
+            foreach (var t in _targets)
+            {
+                Cue kind;
+                if (t.Cat == Category.People) kind = Cue.Person;
+                else if (t.Cat == Category.Objects) kind = Cue.Thing;
+                else if (t.Cat is Category.Doors or Category.Story) kind = Cue.Exit;
+                else continue;                           // cutscene triggers would be spoilers
+                var spot = new Spot { Id = t.Id, Name = t.Name, Kind = kind };
+                if (t.Cells != null) foreach (var c in t.Cells) spot.Cells.Add((c[0], c[1]));
+                else spot.Cells.Add((t.TileX, t.TileY));
+                into.Add(spot);
+            }
+        }
+        finally { _targets = browsing; _collecting = false; }
     }
 
     /// <summary>The People targets, named exactly as the player hears them.</summary>
@@ -877,6 +999,88 @@ internal static class Gsd1Path
         return rows;
     }
 
+    private static string StepWord(StoryGuide.Step s) => s.Sure ? "next story step" : "possible story step";
+
+    /// <summary>The next story scene as a target: the place, thing or person in this
+    /// room, or the exit to take when it plays somewhere else.</summary>
+    private static void AddStory()
+    {
+        try
+        {
+            string room = Gsd1Rooms.RoomId(_village);
+            if (room == null) return;
+            var steps = Gsd1Story.Guide.Next(room);
+            int added = 0;
+            // A place to go beats the people who only talk about it.
+            bool zones = steps.Exists(s => s.Room == room && s.Slot < 0 && s.X < 0 && !s.Auto);
+            Target areas = null;                         // several places that start the same scene are one step
+            // The person before the counter in front of them, which has the same scene.
+            foreach (var s in steps.OrderBy(s => s.Slot >= 0 ? 0 : 1))
+            {
+                if (s.Room != room || s.Auto || added >= 3) continue;
+                bool area = s.Slot < 0 && s.X < 0;
+                if (zones && !area) continue;
+                string hint = Gsd1Story.Guide.Hint(s), word = StepWord(s);
+                Target t;
+                if (s.Slot >= 0)
+                {
+                    var who = _targets.Find(p => p.Cat == Category.People && p.Image == s.Slot);
+                    if (who == null) continue;
+                    t = new Target { TileX = who.TileX, TileY = who.TileY, Talk = true, Id = "story:" + who.Id,
+                                     Name = $"{word}: {hint ?? "talk to " + who.Name}" };
+                }
+                else if (!area)
+                {
+                    if (added > 0) continue;             // the counter in front of the same person
+                    var thing = _targets.Find(o => o.Cat == Category.Objects && o.TileX == s.X && o.TileY == s.Y);
+                    t = new Target { TileX = s.X, TileY = s.Y, Id = $"story:at:{s.X},{s.Y}",
+                                     Name = word + (hint != null ? ": " + hint : thing != null ? ": " + thing.Name : ": something to examine") };
+                }
+                else
+                {
+                    var cells = CellsOf(s.X0, s.X1, s.Y0, s.Y1);
+                    var (nx, ny) = Nearest(cells);
+                    if (areas != null)
+                    {
+                        areas.Cells.AddRange(cells);
+                        if (Math.Abs(nx - PlayerTileX()) + Math.Abs(ny - PlayerTileY()) <
+                            Math.Abs(areas.TileX - PlayerTileX()) + Math.Abs(areas.TileY - PlayerTileY())) (areas.TileX, areas.TileY) = (nx, ny);
+                        continue;
+                    }
+                    areas = t = new Target { TileX = nx, TileY = ny,
+                                     Zone = true, Cells = cells, Id = $"story:{s.X0},{s.Y0}", Name = word + (hint == null ? "" : ": " + hint) };
+                }
+                t.Cat = Category.Story;
+                t.Ordinal = added++;
+                _targets.Add(t);
+            }
+            if (added > 0) return;
+
+            // Elsewhere: the way there. The castle has a copy of its scenes for every
+            // size it grows to, so the nearest one is the real one.
+            var doors = _targets.Where(t => t.Cat == Category.Doors && t.To != null).Select(t => t.To).ToHashSet();
+            var way = steps.Where(s => s.Room != room)
+                           .Select(s => (Step: s, Next: Gsd1Story.Guide.Toward(room, s.Room, out int far, doors), Far: far))
+                           .Where(w => w.Next != null).OrderBy(w => w.Far).ToList();
+            foreach (var (s, next, _) in way)
+            {
+                var exits = _targets.Where(t => t.Cat == Category.Doors && t.To == next)
+                    .OrderBy(t => Math.Abs(t.TileX - PlayerTileX()) + Math.Abs(t.TileY - PlayerTileY())).ToList();
+                if (exits.Count == 0) continue;
+                var exit = exits[0];
+                string place = Gsd1Rooms.PlaceName(s.Room);
+                // Not who is waiting there: that could be somebody the player has yet to meet.
+                string what = Gsd1Story.Guide.Hint(s) ?? (place == null || exit.Name.EndsWith(place, StringComparison.Ordinal) ? null
+                                                          : place == "outside" ? place : "in " + place);
+                _targets.Add(new Target { Cat = Category.Story, Id = "story:way", TileX = exit.TileX, TileY = exit.TileY,
+                                          Press = exit.Press, Cells = exit.Cells ?? new List<int[]> { new[] { exit.TileX, exit.TileY } },
+                                          Name = $"{StepWord(s)}{(what == null ? "" : ": " + what)}, through the {exit.Name}" });
+                return;
+            }
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning($"[Nav1] story step failed: {e.Message}"); }
+    }
+
     private static void AddHumans(string listName, Category cat, string label)
     {
         try
@@ -901,6 +1105,10 @@ internal static class Gsd1Path
 
                 int ev = NavProbeShared.ToInt(UiText.Member(h, "map_event_no"));
 
+                // 255 means no event is attached, so there is nobody to talk to.
+                // Played 2026-12-31: two of these sat out of reach on one map.
+                if (ev == 255) continue;
+
                 // Three name sources, in falling order of authority:
                 //   1. what the player typed with Shift+K   (learned, persisted)
                 //   2. the game's own character name         (static, never saved)
@@ -919,25 +1127,23 @@ internal static class Gsd1Path
                 string sig = img > 0 ? "img" + img : Signature(h);
                 string learned = Gsd1Names.Get(key, sig);
 
-                // "possible character C", not "character C", for the band where a named
-                // character and a generic person sprite share one id. The name
-                // is still spoken so the player can find that target and go and
-                // check who it is — which is exactly the observation that will
-                // settle the band — but it is spoken as a question, because a
-                // wrong name asserted as fact is worse than no name. See
-                // Gsd1GameNames.IsAmbiguousBand; this is a hold, not a rule.
+                // In the band where a named character and a generic person sprite
+                // share one id, the person stays "person N". These used to be read
+                // as "possible character C". In play on 2026-12-31 that put six
+                // copies of one name in a room of guards, and named story
+                // characters the player had not met: wrong, and a spoiler.
                 bool provisional = false;
                 string given = img > 0 ? Gsd1GameNames.ForImage(img, out provisional) : null;
-                if (given != null && provisional) given = "possible " + given;
+                if (provisional) given = null;
 
                 _targets.Add(new Target
                 {
                     Name = learned ?? given ?? $"{label} {ev}",
                     TileX = hx, TileY = hy, Cat = cat, Ordinal = ev, Key = key, Sig = sig,
-                    Id = $"{listName}:{ev}",
+                    Id = $"{listName}:{ev}", Image = img,
                 });
             }
-            if (n > 0) Plugin.Logger.LogInfo($"[Nav1] {listName}: {n} entries");
+            if (n > 0 && !_collecting) Plugin.Logger.LogInfo($"[Nav1] {listName}: {n} entries");
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[Nav1] {listName} refresh failed: {e.Message}"); }
     }
@@ -1078,7 +1284,7 @@ internal static class Gsd1Path
 
     private static void SpeakCurrent()
     {
-        if (_index < 0 || _index >= _targets.Count) { Narration.Label("No targets"); return; }
+        if (_index < 0 || _index >= _targets.Count) { Narration.Label(_category == Category.Story ? "The next story step is not known here" : "No targets"); return; }
         var t = _targets[_index];
         Narration.Label($"{t.Name}, {Bearing(PlayerTileX(), PlayerTileY(), t.TileX, t.TileY)}, " +
                         $"{_index + 1} of {_targets.Count}");
@@ -1088,7 +1294,37 @@ internal static class Gsd1Path
     {
         if (_index < 0 || _index >= _targets.Count) { Narration.Label("No target selected"); return; }
         var t = _targets[_index];
+        _avoid.Clear();
+        var path = Route(t);
+        if (path == null) { SayNoPath(t); return; }
 
+        string route = Describe(path);
+        Plugin.Logger.LogInfo($"[Nav1] path to {t.Name}: {path.Count} cells -> {route} " +
+                              $"[blocked by ground {_gndBlocks} / buildings {_bldBlocks}, " +
+                              $"buildings {(_bldEnabled ? "on" : "OFF")}, level {_bldLevel}]");
+
+        // Steps only. K already announces which target is selected, so repeating
+        // the name on every P made the useful part — the directions — arrive late
+        // and read as noise while walking a route step by step. The exception is a
+        // route that cannot end beside the target.
+        var end = path[path.Count - 1];
+        bool touch = t.Touch;
+        if (touch && Math.Abs(end.X - t.TileX) + Math.Abs(end.Y - t.TileY) > 2)
+            route += $". {t.Name} is then {Bearing(end.X, end.Y, t.TileX, t.TileY)}";
+        Narration.Label(route);
+    }
+
+    private static void SayNoPath(Target t) =>
+        Narration.Label($"No path to {t.Name}. {Bearing(PlayerTileX(), PlayerTileY(), t.TileX, t.TileY)}");
+
+    /// <summary>Straight-line spots two or three cells off, for somebody behind a
+    /// counter or desk. Only tried when nothing next to them can be reached.</summary>
+    private static readonly (int, int)[] AcrossCounter =
+        { (0, 2), (0, -2), (2, 0), (-2, 0), (0, 3), (0, -3), (3, 0), (-3, 0) };
+
+    /// <summary>The cell route to a target, or null. Speaks nothing.</summary>
+    private static List<Node> Route(Target t)
+    {
         // Fresh collision reads per request, so a map change can never leave
         // stale walkability behind.
         _tileCache.Clear();
@@ -1140,6 +1376,10 @@ internal static class Gsd1Path
 
         List<Node> path = null;
         int triedCells = 0;
+        // A story area or a way out only counts once stepped on, so its own cells come first.
+        if (t.Zone || t.Cat == Category.Doors || t.To != null || t.Id == "story:way")
+            foreach (var g in goals.Where(g => !Blocked(g[0], g[1])).Take(12))
+                if ((path = FindPath(sx, sy, g[0], g[1])) != null) return path;
         foreach (var g in goals)
         {
             triedCells++;
@@ -1153,25 +1393,23 @@ internal static class Gsd1Path
             if (path != null) break;
         }
 
+        if (path == null && t.Touch)
+        {
+            foreach (var (ox, oy) in AcrossCounter)
+            {
+                path = FindPath(sx, sy, t.TileX + ox, t.TileY + oy);
+                if (path != null) break;
+            }
+        }
+
         if (path == null)
         {
-            Narration.Label($"No path to {t.Name}. {Bearing(px, py, t.TileX, t.TileY)}");
             Plugin.Logger.LogInfo($"[Nav1] pathfind FAILED to {t.Name} ({t.TileX},{t.TileY}) from " +
                                   $"({px},{py}) after {triedCells} candidate cell(s), map {_cellW}x{_cellH} cells, " +
                                   $"blocked by ground {_gndBlocks} / buildings {_bldBlocks} " +
                                   $"(buildings {(_bldEnabled ? "on" : "OFF")}, level {_bldLevel})");
-            return;
         }
-
-        string route = Describe(path);
-        Plugin.Logger.LogInfo($"[Nav1] path to {t.Name}: {path.Count} cells -> {route} " +
-                              $"[blocked by ground {_gndBlocks} / buildings {_bldBlocks}, " +
-                              $"buildings {(_bldEnabled ? "on" : "OFF")}, level {_bldLevel}]");
-
-        // Steps only. K already announces which target is selected, so repeating
-        // the name on every P made the useful part — the directions — arrive late
-        // and read as noise while walking a route step by step.
-        Narration.Label(route);
+        return path;
     }
 
     // ── the live half of the story-flag proof ───────────────────────────────
@@ -1295,7 +1533,7 @@ internal static class Gsd1Path
                 if (shift) NameSelected();
                 else SpeakCurrent();
             }
-            if (p && !_p) { RefreshTargets(); Pathfind(); }
+            if (p && !_p) { RefreshTargets(); if (shift) ToggleWalk(); else Pathfind(); }
 
             // M — mark where the player is standing as a permanent landmark.
             // This is a DESTINATION, not a routing shortcut: A* still finds the
@@ -1314,6 +1552,8 @@ internal static class Gsd1Path
             _n = nk;
 
             _j = j; _k = k; _l = l; _p = p;
+            try { WalkTick(kb); }
+            catch (Exception e) { if (_walking) StopWalk("Auto-walk stopped by an error", e.ToString()); }
         }
         catch { }
     }
@@ -1321,6 +1561,8 @@ internal static class Gsd1Path
     private static void CycleCategory(int delta)
     {
         int c = ((int)_category + delta + (int)Category.Count) % (int)Category.Count;
+        // Nameless wall panels help nobody.
+        if ((Category)c == Category.Scenery) c = delta > 0 ? 0 : c - 1;
         _category = (Category)c;
         // A new category is a new list, so the remembered identity does not
         // belong to it; start at the top deliberately rather than letting the

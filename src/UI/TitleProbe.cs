@@ -88,9 +88,12 @@ internal static class TitleProbe
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
+        ControlCue.Tick();              // chime when the player can move again
+        Explore.Tick();                 // walls and nearby things
+        HeaderText.Tick();              // "... has joined your group!"
         NavProbe.Tick();                // Milestone 5: navigation groundwork (logging only)
 
-        if (_hookingDone) return;
+        if (_hookingDone) { Explore.LogGameKeys(); return; }
         if (Time.realtimeSinceStartup < _nextTry) return;
         _nextTry = Time.realtimeSinceStartup + 1f;
 
@@ -315,7 +318,9 @@ internal static class Narration
         var l = _pendLabel; _pendLabel = null;
         bool useDesc = !_descSpoken && Time.realtimeSinceStartup - _descAt < 1.5f;
         if (useDesc) _descSpoken = true;
-        Label(useDesc ? l + ". " + _desc : l);
+        // An item's own description panel is more use than the general help line.
+        var detail = MenuDetailReader.DescriptionFor(l) ?? (useDesc ? _desc : null);
+        Label(detail != null ? l + ". " + detail : l);
     }
 
     public static void Tick()
@@ -409,10 +414,7 @@ internal static class Gsd
     /// Harmony trampoline, so the vtable hazard that crashed the save-dialog
     /// sweep does not apply.
     ///
-    /// The loaded scene names are the last resort and are logged even when they
-    /// are not used, because they cost nothing and one play session then says
-    /// whether they carry the answer. GSDTitleSelect.SceneNames is {GSD1, GSD2},
-    /// so a scene called after its game is plausible and unverified.
+    /// The scene name was measured in both games and after a switch: always right.
     ///
     /// Nothing is cached: the player can return to the launcher and start the
     /// other game without restarting the process, and this runs once when a menu
@@ -422,6 +424,18 @@ internal static class Gsd
     {
         var notes = new List<string>();
         string answer = null;
+
+        // The loaded scene is named after its game. It comes first because the objects
+        // below outlive their game when the player switches in one session.
+        var scenes = LoadedSceneNames();
+        notes.Add("scenes=[" + scenes + "]");
+        bool s1 = scenes.IndexOf("GSD1", StringComparison.OrdinalIgnoreCase) >= 0;
+        bool s2 = scenes.IndexOf("GSD2", StringComparison.OrdinalIgnoreCase) >= 0;
+        if (s1 != s2)
+        {
+            trace = string.Join("; ", notes);
+            return s1 ? "Suikoden One" : "Suikoden II";
+        }
 
         try
         {
@@ -442,17 +456,6 @@ internal static class Gsd
 
         if (answer == null && LiveStatic("ChapterManager", "GR1Instance", notes)) answer = "Suikoden One";
         if (answer == null && LiveStatic("GRChapterManager", "GRInstance", notes)) answer = "Suikoden II";
-
-        var scenes = LoadedSceneNames();
-        notes.Add("scenes=[" + scenes + "]");
-        if (answer == null)
-        {
-            bool s1 = scenes.IndexOf("GSD1", StringComparison.OrdinalIgnoreCase) >= 0;
-            bool s2 = scenes.IndexOf("GSD2", StringComparison.OrdinalIgnoreCase) >= 0;
-            if (s1 && s2) notes.Add("scene names name BOTH games; not deciding from them");
-            else if (s1) { answer = "Suikoden One"; notes.Add("decided from scene name"); }
-            else if (s2) { answer = "Suikoden II"; notes.Add("decided from scene name"); }
-        }
 
         trace = string.Join("; ", notes);
         return answer;
@@ -1770,11 +1773,15 @@ internal static class SaveLoadReader
         // A save screen that is up while a field event is running identifies that
         // event as a save point — see Gsd1Path.NoteSaveScreenOpened. Fired once
         // per visit, on the first frame Exec runs after the screen appears.
-        if (!_notedSaveScreen) { _notedSaveScreen = true; Gsd1Path.NoteSaveScreenOpened(); }
+        bool firstFrame = !_notedSaveScreen;
+        if (firstFrame) { _notedSaveScreen = true; Gsd1Path.NoteSaveScreenOpened(); }
 
         // The outcome. saveResultMessage is written by the base class itself, so
         // this reports what the game decided rather than assuming success.
         var res = Dlg.Clean(Convert.ToString(UiText.Member(inst, "saveResultMessage")));
+        // Text already there when the screen opens is the prefab's placeholder:
+        // simply opening Continue used to say "Save failed".
+        if (firstFrame) _lastResult = res;
         if (!string.IsNullOrWhiteSpace(res) && res != _lastResult)
         {
             _lastResult = res;
@@ -2014,7 +2021,9 @@ internal static class NameEntryReader
                 var msg = string.Join(" ", UiText.Visible(UiText.Member(_inst, "m_dialog")));
                 if (string.IsNullOrWhiteSpace(msg)) msg = "Please confirm.";
                 Plugin.Logger.LogInfo($"[Name] confirm: '{msg}'");
-                if (TitleProbe.SpeakChanges) Narration.Label(msg);
+                // DialogReader already speaks the box; add the name being confirmed.
+                var chosen = LiveName(_inst);
+                if (TitleProbe.SpeakChanges && !string.IsNullOrWhiteSpace(chosen)) Speech.Speak(chosen, false);
                 return;
             }
 
@@ -2046,13 +2055,13 @@ internal static class NameEntryReader
             // The name is drawn as ONE LABEL PER CHARACTER (hence "U U U" on screen),
             // so reading the first label only ever returned the first letter and the
             // name never appeared to change.
-            foreach (var f in new[] { "m_editorWindow", "m_nameWindowRoot", "m_editorWindowCell",
-                                      "m_inputNameText", "m_nameText", "m_text" })
+            // m_editorWindow is the letter grid, not the name: it was read out whole.
+            foreach (var f in new[] { "m_nameWindowRoot", "m_inputNameText", "m_nameText", "m_text" })
             {
                 var parts = UiText.Visible(UiText.Member(inst, f));
                 if (parts.Count == 0) continue;
                 var s = string.Concat(parts).Trim();
-                if (!string.IsNullOrWhiteSpace(s)) return Note(f, s);
+                if (!string.IsNullOrWhiteSpace(s) && s.Length <= 30) return Note(f, s);
             }
 
             var get = Gsd.FindMethod(inst.GetType(), "GetText");
@@ -2535,12 +2544,13 @@ internal static class DescriptionReader
             // states a place's display name in a form that can be read. It is
             // NOT spoken from here — Gsd1Place decides, once the value has
             // stopped changing and a map key has settled under it.
+            bool header = HeaderText.Note(nm, text);
             if (nm == Gsd1VillageBanner.PlateComponent)
             {
                 Gsd1VillageBanner.Note(text, "the '" + nm + "' name plate");
-                Plugin.Logger.LogInfo($"[Nav1] name plate '{nm}' now reads '{text}'");
                 return;
             }
+            if (header) return;
 
             if (nm == LoadingSignal)
             {

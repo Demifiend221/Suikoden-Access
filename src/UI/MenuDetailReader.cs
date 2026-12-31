@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using ShareUI;
+using ShareUI.Component;
 using ShareUI.Menu;
 using ShareUI.Storage;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,8 +15,7 @@ namespace SuikodenAccess;
 /// <summary>
 /// What the shared list reader (MainMenuReader) cannot say on its own: item
 /// descriptions, the defense change while choosing equipment, and F2 to read the
-/// whole current sub-menu (the status page has numbers no cursor ever visits).
-/// Patches only record; Tick speaks.
+/// current menu page in sentences.
 /// </summary>
 internal static class MenuDetailReader
 {
@@ -21,6 +23,9 @@ internal static class MenuDetailReader
 
     private static float _defenseAt = -1f;
     private static int _nowDefense, _newDefense;
+
+    /// <summary>The list whose row was selected last; null on the command column.</summary>
+    public static Component FocusedList;
 
     public static void DefenseChanged(int now, int next)
     {
@@ -38,12 +43,6 @@ internal static class MenuDetailReader
         catch { return false; }
     }
 
-    public static bool IsMenuOrStorage(Component ui)
-    {
-        try { return ui.GetComponentInParent<UIMainMenu>() != null || IsStorage(ui); }
-        catch { return false; }
-    }
-
     public static void Tick()
     {
         try
@@ -57,7 +56,7 @@ internal static class MenuDetailReader
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f2Key.wasPressedThisFrame) ReadCurrentMenu();
         }
-        catch (Exception e) { Plugin.Logger.LogWarning($"[MenuDetail] tick: {e.Message}"); }
+        catch (Exception e) { Plugin.Logger.LogWarning($"[MenuDetail] {e}"); }
     }
 
     private static string DefenseText(int now, int next)
@@ -67,20 +66,170 @@ internal static class MenuDetailReader
         return $"Defense {(delta > 0 ? "+" : "minus ")}{Math.Abs(delta)}, {now} to {next}";
     }
 
+    // ── descriptions ────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The description panel that belongs to a row being announced, or null. It is
+    /// read live rather than from text changes, because two items in a row with the
+    /// same description produce no change. The panel carries the item's name, which
+    /// keeps it from being attached to an unrelated row such as "Use".
+    /// </summary>
+    public static string DescriptionFor(string label)
+    {
+        try
+        {
+            if (FocusedList == null || string.IsNullOrEmpty(label)) return null;
+            Component root = (Component)FocusedList.GetComponentInParent<UIMainMenu>()
+                             ?? FocusedList.GetComponentInParent<UIStorage>();
+            if (root == null) return null;
+
+            string only = null;
+            int unnamed = 0;
+            foreach (var panel in root.GetComponentsInChildren<UISummary>(false))
+            {
+                if (!Shown(panel)) continue;
+                string text = Read(panel.m_summary), name = Read(panel.m_name);
+                if (text == null) continue;
+                if (name == null) { unnamed++; only = text; }
+                else if (label.StartsWith(name, StringComparison.Ordinal)) return text;
+            }
+            return unnamed == 1 ? only : null;
+        }
+        catch { return null; }
+    }
+
+    // ── F2 ──────────────────────────────────────────────────────────────────
+
     private static void ReadCurrentMenu()
     {
-        var menu = MainMenuReader.OpenMenu;
-        if (menu == null) return;
-
-        object current = menu;
-        foreach (var name in new[] { "menuTool", "menuEmblem", "menuStrength", "menuEquip" })
+        var parts = new List<string>();
+        if (MainMenuReader.OpenMenu is UIMainMenu menu)
         {
-            var sub = UiText.Member(menu, name);
-            if (UiText.Member(sub, "IsOpen") is true) { current = sub; break; }
+            if (menu.menuStrength.IsOpen) Status(menu.menuStrength.CharacterStatus, parts);
+            else if (menu.menuTool.IsOpen) Rows(menu.menuTool, parts);
+            else if (menu.menuEmblem.IsOpen) Rows(menu.menuEmblem, parts);
+            else if (menu.menuEquip.IsOpen)
+            {
+                Rows(menu.menuEquip, parts);
+                parts.Add($"Defense {menu.menuEquip.m_nowDef}");
+            }
+            else if (menu.menuFormation.IsOpen) Party(menu.menuFormationPartyList, parts);
+            else Party(menu.menuTopPartyList, parts);
         }
+        else if (IsStorage(FocusedList)) Rows(FocusedList.GetComponentInParent<UIStorage>(), parts);
+        else { Speech.Speak("No menu open"); return; }
 
-        List<string> labels = UiText.Visible(current);
-        Speech.Speak(labels.Count == 0 ? "Nothing to read" : string.Join(", ", labels));
+        Speech.Speak(parts.Count == 0 ? "Nothing to read" : string.Join(". ", parts));
+    }
+
+    private static void Party(UIMainMenuPartyList list, List<string> into)
+    {
+        foreach (var info in list.GetComponentsInChildren<CharacterInfoSetter>(false))
+        {
+            // Unused rows keep the designer's sample text and have no data.
+            if (info.charaData == null || !Shown(info)) continue;
+            string name = Read(info.m_charaName);
+            if (name == null) continue;
+            into.Add($"{name}, level {Read(info.m_lv)}, HP {Read(info.m_hpNow)} of {Read(info.m_hpMax)}, " +
+                     Magic(info.m_mpNow, info.m_mpMax));
+        }
+    }
+
+    private static void Status(CharacterDetailSetter s, List<string> into)
+    {
+        string level = (Read(s.levelText) ?? "").Replace("LV", "").Trim();
+        into.Add($"{Read(s.nameText)}, level {level}");
+        into.Add($"HP {(Read(s.hpText) ?? "").Replace("/", " of ")}");
+        into.Add(Magic(s.nowMPText, s.maxMPText));
+        if (Read(s.expText) is string exp) into.Add($"Experience {exp}");
+
+        Pairs(null, s.statusNameTextList, s.statusNumTextList, into);
+        into.Add($"Weapon, {Read(s.weaponNameText) ?? "none"}");
+        Pairs(null, s.weaponInfoNameTexts, s.weaponInfoValueTexts, into);
+        Pairs("Runes", s.emblemWindowInfoNameTexts, s.emblemWindowInfoValueTexts, into);
+        Pairs("Equipment", s.equipInfoNameTexts, s.equipInfoValueTexts, into);
+    }
+
+    /// <summary>"STR 13, DEX 22": each value directly after its own name.</summary>
+    private static void Pairs(string title, IList<TextMeshProUGUI> names, IList<TextMeshProUGUI> values, List<string> into)
+    {
+        var said = new List<string>();
+        if (title != null) said.Add(title);
+        for (int i = 0; values != null && i < values.Count; i++)
+        {
+            if (!Shown(values[i])) continue;
+            string name = names != null && i < names.Count && Shown(names[i]) ? Read(names[i]) : null;
+            string value = Read(values[i]);
+            if (name == null && value == null) continue;
+            said.Add($"{name} {value ?? "none"}".Trim());
+        }
+        if (said.Count > (title == null ? 0 : 1)) into.Add(string.Join(", ", said));
+    }
+
+    /// <summary>Spell charges, naming only the levels the character has.</summary>
+    private static string Magic(IList<TextMeshProUGUI> now, IList<TextMeshProUGUI> max)
+    {
+        var said = new List<string>();
+        for (int i = 0; now != null && i < now.Count; i++)
+        {
+            // The party page may show only what is left, without a maximum.
+            string left = Digits(now[i]) ?? "0", most = max != null && i < max.Count ? Digits(max[i]) : null;
+            if (left == "0" && (most ?? "0") == "0") continue;
+            said.Add($"level {i + 1}, {left}" + (most == null ? "" : $" of {most}"));
+        }
+        return said.Count == 0 ? "no MP" : "MP " + string.Join(", ", said);
+    }
+
+    private static string Digits(TMP_Text t)
+    {
+        var s = new string((Read(t) ?? "").Where(char.IsDigit).ToArray());
+        return s.Length == 0 ? null : s;
+    }
+
+    /// <summary>Every row on show, one phrase each, then any description panel.</summary>
+    private static void Rows(Component root, List<string> into)
+    {
+        foreach (var cell in root.GetComponentsInChildren<UIWindowListCell>(false))
+        {
+            if (!Shown(cell)) continue;
+            var texts = cell.GetComponentsInChildren<TMP_Text>(false)
+                            .Where(Shown).Select(Read).Where(x => x != null);
+            string row = string.Join(" ", texts);
+            if (row.Length > 0) into.Add(row);
+        }
+        foreach (var panel in root.GetComponentsInChildren<UISummary>(false))
+        {
+            if (!Shown(panel)) continue;
+            string row = string.Join(", ", new[] { Read(panel.m_name), Read(panel.m_summary) }.Where(x => x != null));
+            if (row.Length > 0) into.Add(row);
+        }
+    }
+
+    // ── what is really on screen ────────────────────────────────────────────
+
+    /// <summary>
+    /// Closed windows here stay active and are only faded out, so "active" alone
+    /// reads the sample text of every closed page. Check the fades above it too.
+    /// </summary>
+    private static bool Shown(Component c)
+    {
+        if (c == null || !c.gameObject.activeInHierarchy) return false;
+        for (var t = c.transform; t != null; t = t.parent)
+        {
+            var scale = t.localScale;
+            if (Math.Abs(scale.x) < 0.01f || Math.Abs(scale.y) < 0.01f) return false;
+            var group = t.GetComponent<CanvasGroup>();
+            if (group != null && group.alpha < 0.05f) return false;
+        }
+        return true;
+    }
+
+    /// <summary>A label's text, or null when it is empty or only a dash.</summary>
+    private static string Read(TMP_Text label)
+    {
+        if (label == null) return null;
+        var text = Dlg.Clean(label.text);
+        return string.IsNullOrEmpty(text) || text.Trim('-', ' ').Length == 0 ? null : text;
     }
 }
 
@@ -95,15 +244,4 @@ internal static class EquipDefensePatch
 
     [HarmonyPatch(typeof(UIMainEquipMenu), nameof(UIMainEquipMenu.HideDefenseDiffValue)), HarmonyPostfix]
     private static void Hide() => MenuDetailReader.DefenseHidden();
-}
-
-[HarmonyPatch(typeof(UISummary), nameof(UISummary.Set))]
-internal static class SummaryPatch
-{
-    // NoteDescription ignores a line it was just given, so this cannot double up
-    // with the general text hook.
-    private static void Postfix(UISummary __instance, string summary)
-    {
-        try { if (MenuDetailReader.IsMenuOrStorage(__instance)) Narration.NoteDescription(summary); } catch { }
-    }
 }

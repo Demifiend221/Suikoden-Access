@@ -205,6 +205,7 @@ internal static class MainMenuReader
             int i = Arg(__args, 0);
             if (i < 0) return;
             _menuOpen = true;         // this only ever runs with the menu up
+            MenuDetailReader.FocusedList = null;
             Speak("UIMainMenuCommon", i, CellOf(UiText.Member(__instance, "windowList"), "m_cellList", i));
         }
         catch { }
@@ -250,6 +251,8 @@ internal static class MainMenuReader
             if (!MenuIsOpen() && !MenuDetailReader.IsStorage(__instance)) return;
             int i = Arg(__args, 0);
             if (i < 0) return;
+            // The command column is a UIWindowListTop and has no descriptions of its own.
+            MenuDetailReader.FocusedList = __instance as ShareUI.UIWindowList;
             string where = (__instance?.GetType().Name ?? "?") + "." + (__originalMethod?.Name ?? "?");
             Speak(where, i, Text(CellAt(__instance, i)));
         }
