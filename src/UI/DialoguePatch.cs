@@ -300,7 +300,7 @@ internal static class TmpSetTextPatch
         string name;
         try { name = __instance.name; } catch { return; }
         if (name == "Txt_Name") { Dlg.NameLabel = __instance; return; }
-        Dlg.OnSetText(name, __0, UnityEngine.Time.realtimeSinceStartup);
+        if (!DuelReader.Owns(__instance)) Dlg.OnSetText(name, __0, UnityEngine.Time.realtimeSinceStartup);
         DescriptionReader.OnSetText(__instance, name, __0);
     }
 }

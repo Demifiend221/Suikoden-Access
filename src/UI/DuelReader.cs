@@ -125,6 +125,9 @@ internal static class DuelReader
         Speech.Speak($"{them.Name}: {text}", true);
     }
 
+    /// <summary>A label of the duel screen, which this class reads. They share their names with the dialogue box.</summary>
+    internal static bool Owns(Component label) => _ui != null && label != null && label.transform.IsChildOf(_ui.transform);
+
     /// <summary>Suikoden I: Dlg has just read this line of dialogue.</summary>
     internal static void Heard(string text)
     {
