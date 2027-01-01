@@ -54,7 +54,7 @@ internal static class MenuDetailReader
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame && !WindowReader.Repeat() && !DuelReader.Status() && !Gsd2Army.Status() && !Gsd1Army.Status() && !BattleNarrator.Status()) ReadCurrentMenu();
+            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame && !OpenPage() && !WindowReader.Repeat() && !StarReader.Status() && !DuelReader.Status() && !Gsd2Army.Status() && !Gsd1Army.Status() && !BattleNarrator.Status()) ReadCurrentMenu();
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[MenuDetail] {e}"); }
     }
@@ -133,6 +133,28 @@ internal static class MenuDetailReader
             into.Add($"{name}, level {Read(info.m_lv)}, HP {Read(info.m_hpNow)} of {Read(info.m_hpMax)}, " +
                      Magic(info.m_mpNow, info.m_mpMax));
         }
+    }
+
+    /// <summary>F2 with a person's page on show outside the camp menu: putting a party together, the tablet of stars.</summary>
+    private static bool OpenPage()
+    {
+        if (MainMenuReader.OpenMenu != null) return false;
+        foreach (var page in UnityEngine.Object.FindObjectsOfType<CharacterDetailSetter>())
+        {
+            if (Page(page) is not { } parts) continue;
+            Speech.Speak(string.Join(". ", parts));
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>A person's page outside the camp menu, in phrases, or null if it is not on show.</summary>
+    internal static List<string> Page(CharacterDetailSetter page)
+    {
+        if (page == null || !Shown(page.nameText)) return null;
+        var parts = new List<string>();
+        Status(page, parts);
+        return parts;
     }
 
     private static void Status(CharacterDetailSetter s, List<string> into)
@@ -217,7 +239,7 @@ internal static class MenuDetailReader
         for (var t = c.transform; t != null; t = t.parent)
         {
             var scale = t.localScale;
-            if (Math.Abs(scale.x) < 0.01f || Math.Abs(scale.y) < 0.01f) return false;
+            if (Math.Abs(scale.x) < 0.001f || Math.Abs(scale.y) < 0.001f) return false;   // a canvas drawn by a camera is near 0.01 itself
             var group = t.GetComponent<CanvasGroup>();
             if (group != null && group.alpha < 0.05f) return false;
         }
@@ -228,7 +250,7 @@ internal static class MenuDetailReader
     private static string Read(TMP_Text label)
     {
         if (label == null) return null;
-        var text = Dlg.Clean(label.text);
+        var text = DescriptionReader.StripTags(Dlg.Clean(label.text))?.Trim();
         return string.IsNullOrEmpty(text) || text.Trim('-', ' ').Length == 0 ? null : text;
     }
 }

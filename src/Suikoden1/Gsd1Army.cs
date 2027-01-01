@@ -46,7 +46,7 @@ internal static class Gsd1Army
         _next = now + Every;
         try
         {
-            _war = g1::ChapterManager.GR1Instance?.activeChapter?.TryCast<War>();
+            _war = !Gsd.Playing(1) ? null : g1::ChapterManager.GR1Instance?.activeChapter?.TryCast<War>();
             if (_war?.warMain?.heisi_max_kazu == null || _war.warWindow == null) { if (_own != null) Forget(); _next = now + 0.1f; return; }
             _own ??= Word(OwnName); _enemy ??= Word(EnemyName);
             _speech = (int)_war.warMain.war_main_step is 6 or 7;       // WAR_SERIFU1, WAR_SERIFU2

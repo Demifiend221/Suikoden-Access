@@ -90,6 +90,7 @@ internal static class TitleProbe
         DuelReader.Tick();              // one against one
         Gsd2Army.Tick();                // army battles, Suikoden II
         Gsd1Army.Tick();                // army battles, Suikoden I
+        StarReader.Tick();              // the tablet of the 108 Stars
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
@@ -113,7 +114,7 @@ internal static class TitleProbe
         if (EnableNameEntry && !_nameEntry) _nameEntry = NameEntryReader.TryHook();
         if (EnableBattle    && !_battle)    _battle    = BattleReader.TryHook();
         if (EnableMainMenu  && !_mainMenu)  _mainMenu  = MainMenuReader.TryHook();
-        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2"));
+        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2")) & StarReader.TryHook(new Harmony(PluginInfo.GUID + ".stars"));
 
         bool all = (!EnableLauncher || _launcher) && (!EnableConfig || _config)
                 && (!EnableTitleMenu || _titleMenu) && (!EnableGallery || _gallery)
@@ -381,6 +382,18 @@ internal static class Narration
 
 internal static class Gsd
 {
+    /// <summary>
+    /// Is this game's scene loaded? Ask before touching one game's singletons: with the other
+    /// game running they hold an object of the wrong type, and reading them throws.
+    /// </summary>
+    internal static bool Playing(int game)
+    {
+        string scene = "GSD" + game;
+        for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).name == scene) return true;
+        return false;
+    }
+
     private const BindingFlags BF = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
     // Look for a type across EVERY interop assembly. This used to check only four
@@ -2636,6 +2649,7 @@ internal static class DescriptionReader
     internal static void OnSetText(TMP_Text __instance, string nm, string __0)
     {
         if (!TitleProbe.Enabled || !TitleProbe.SpeakChanges || __instance == null || __0 == null) return;
+        if (StarReader.Active) return;   // a person's page there is filled with sample text first
 
         try
         {
