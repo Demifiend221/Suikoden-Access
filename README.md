@@ -6,7 +6,7 @@ This is a fork of [Suikoden Access](https://github.com/Artemis626/Suikoden-Acces
 
 ## Please read first
 
-I am new to making accessibility mods. All of the code here is vibe coded, which means an AI writes it from my requests. I test the results to the best of my ability, but I can't catch everything.
+I am new to making accessibility mods. Everything I add in this fork is vibe coded, which means an AI writes the code from my requests. I test the results to the best of my ability, but I can't catch everything.
 
 So please don't expect too much yet. There will be bugs and missing parts, and the project will grow slowly.
 
