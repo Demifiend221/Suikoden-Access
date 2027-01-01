@@ -253,14 +253,14 @@ internal static class SceneNarrator
     {
         var kb = Keyboard.current;
         if (kb == null || Gsd1TextInput.IsOpen) return;
-        if (kb.f10Key.wasPressedThisFrame)
+        if (HotKey.Pressed(kb, Key.F10))
         {
             bool on = !(Scenes.Value || Places.Value || People.Value || MovieNarrator.Movies.Value);
             Scenes.Value = Places.Value = People.Value = MovieNarrator.Movies.Value = on;    // saved to the settings file
             Speech.SpeakAsIs(on ? "Descriptions on" : "Descriptions off", true);
         }
-        if (kb.rKey.wasPressedThisFrame) Speech.SpeakAsIs(LastSpeaker(), true);
-        if (kb.f9Key.wasPressedThisFrame) Speech.SpeakAsIs(Surroundings(), true);
+        if (HotKey.Pressed(kb, Key.R)) Speech.SpeakAsIs(LastSpeaker(), true);
+        if (HotKey.Pressed(kb, Key.F9)) Speech.SpeakAsIs(Surroundings(), true);
     }
 
     private static string LastSpeaker()

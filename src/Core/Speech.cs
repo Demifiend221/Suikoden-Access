@@ -52,7 +52,15 @@ internal static class Speech
 
     /// <summary>Speak text. interrupt: true cuts off current speech, false queues behind it.
     /// While a scene is being described, lines that come by themselves queue instead.</summary>
-    public static void Speak(string text, bool interrupt = true) => SpeakAsIs(text, interrupt && !SceneNarrator.Guarded);
+    public static void Speak(string text, bool interrupt = true) => SpeakAsIs(Short ? Shorten(text) : text, interrupt && !SceneNarrator.Guarded);
+
+    /// <summary>Fewer words: no list positions, and menus do not explain the entry you are on.</summary>
+    public static bool Short;
+
+    // ", 3 of 12" at the end. Not "HP 3 of 12", nor "level 1, 0 of 2", which are about somebody.
+    private static readonly System.Text.RegularExpressions.Regex Position = new(@"(?<!level \d+)[,.] \d+ of \d+$");
+
+    private static string Shorten(string text) => text == null ? null : Position.Replace(text, "");
 
     public static void SpeakAsIs(string text, bool interrupt)
     {

@@ -30,6 +30,12 @@ public class Plugin : BasePlugin
         Speech.DuplicateWindowMs = Config.Bind("Speech", "DuplicateWindowMs", 100,
             "Drop an identical line repeated within this many milliseconds. 0 turns this off.").Value;
 
+        Speech.Short = Config.Bind("Speech", "Short", false,
+            "Say less: leave out list positions such as 3 of 12, and the explanation of each menu entry. F2 still reads a whole page.").Value;
+        Directions.Style = Config.Bind("Speech", "Directions", DirectionStyle.Compass,
+            "How directions are given. Compass: 4 north, 2 east. Screen: 4 up, 2 right. Clock: 1 o'clock, 4 steps.").Value;
+        string keys = HotKey.Bind(Config);
+
         Gsd1Path.AutoWalkEnabled = Config.Bind("Navigation", "AutoWalk", true,
             "Allow G to walk to the selected target.").Value;
         Gsd1Place.AnnounceRooms = Config.Bind("Navigation", "AnnounceRooms", true,
@@ -45,6 +51,10 @@ public class Plugin : BasePlugin
         Explore.Walls = Config.Bind("Sounds", "WallBump", true, "Play a knock when you walk against a wall.");
         Explore.Nearby = Config.Bind("Sounds", "Nearby", true,
             "Play a sound when a person, thing or exit is near, and when you face one closely enough to use it.");
+
+        Guide.TourAllowed = Config.Bind("Navigation", "ExploreMap", false,
+            "Allow E to walk to every person and thing on the map, one after the other. " +
+            "It stops with E or any movement key, and waits 3 seconds at each so you can press confirm.");
 
         SceneNarrator.Scenes = Config.Bind("Descriptions", "Scenes", true,
             "Describe what story scenes look like as they begin. F10 switches all descriptions in the game.");
@@ -63,6 +73,11 @@ public class Plugin : BasePlugin
 
         Logger.LogInfo($"{PluginInfo.Name} v{PluginInfo.Version} loaded. Speech backend: {Speech.BackendName}");
         Speech.Speak($"{PluginInfo.Name} loaded");
+        if (keys != null)
+        {
+            Logger.LogWarning($"[Keys] {keys}");
+            Speech.Speak($"Settings file, Keys: {keys}", false);
+        }
         TitleProbe.Install();
     }
 

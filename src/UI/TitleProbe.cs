@@ -96,6 +96,7 @@ internal static class TitleProbe
         MenuDetailReader.Tick();        // equipment changes, F2
         ControlCue.Tick();              // chime when the player can move again
         Explore.Tick();                 // walls and nearby things
+        Guide.Tick();                   // guiding sound, map tour
         HeaderText.Tick();              // "... has joined your group!"
         NavProbe.Tick();                // Milestone 5: navigation groundwork (logging only)
         SceneNarrator.Tick();           // what scenes and places look like, F9, F10
@@ -311,7 +312,7 @@ internal static class Narration
     /// label and again on its own, which is what caused the doubled words).</summary>
     public static void NoteDescription(string s)
     {
-        if (string.IsNullOrWhiteSpace(s)) return;
+        if (string.IsNullOrWhiteSpace(s) || Speech.Short) return;
         var t = s.Trim();
         float now = Time.realtimeSinceStartup;
         if (t == _desc && now - _descAt < 1.5f) return;    // the same line rewritten

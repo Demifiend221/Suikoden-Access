@@ -372,11 +372,11 @@ internal static partial class Gsd2Path
             if (dir == runDir) runLen++;
             else
             {
-                if (runLen > 0) parts.Add($"{DName[runDir]} {runLen}");
+                if (runLen > 0) parts.Add($"{Directions.Word(DName[runDir])} {runLen}");
                 runDir = dir; runLen = 1;
             }
         }
-        if (runLen > 0) parts.Add($"{DName[runDir]} {runLen}");
+        if (runLen > 0) parts.Add($"{Directions.Word(DName[runDir])} {runLen}");
         return string.Join(", ", parts);
     }
 
@@ -386,7 +386,7 @@ internal static partial class Gsd2Path
     private static string Facing(int x, int y, HashSet<int> footprint)
     {
         foreach (int d in new[] { 0, 2, 4, 6, 1, 3, 5, 7 })
-            if (footprint.Contains(Key(x + DX[d], y + DY[d]))) return DName[d];
+            if (footprint.Contains(Key(x + DX[d], y + DY[d]))) return Directions.Word(DName[d]);
         return null;
     }
 
@@ -512,7 +512,7 @@ internal static partial class Gsd2Path
             if (far == 0) continue;
             int dir = goal.Sideways ? (far > 0 ? 2 : 6) : far > 0 ? 4 : 0;
             _targets.Add(new Target { Id = $"push:{group.Key}", Slot = group.Key, X = x, Y = y, Cat = Category.Story, Push = dir,
-                                      Name = $"next story step: push this box {Math.Abs(far)} {DName[dir]}" });
+                                      Name = $"next story step: push this box {Math.Abs(far)} {Directions.Word(DName[dir])}" });
         }
     }
 
@@ -680,6 +680,44 @@ internal static partial class Gsd2Path
         finally { (_targets, _index, _selectedId, _category, _listedMap) = (targets, index, selected, category, listed); }
     }
 
+    // ── for the guiding sound and the map tour (Guide) ──────────────────────
+
+    /// <summary>The next leg to the selected target. False when nothing is selected.</summary>
+    internal static bool Lead(out Leg leg)
+    {
+        leg = default;
+        var ec = NavProbe.Player;
+        RefreshTargets(ec);
+        if (_index < 0 || _index >= _targets.Count) return false;
+        var t = _targets[_index];
+        _selectedId = t.Id;
+        leg.Id = t.Id;
+        leg.Name = t.Name;
+        if (!_walking) _avoid.Clear();
+        var path = Route(ec, t, true);
+        if (path == null) { leg.Blocked = true; return true; }
+        leg.Steps = path.Count - 1;
+        if (leg.Steps > 0) (leg.Dx, leg.Dy) = (Math.Sign(path[1].X - path[0].X), Math.Sign(path[1].Y - path[0].Y));
+        return true;
+    }
+
+    /// <summary>Selects this target and walks there. False, and silent, when there is no way.</summary>
+    internal static bool WalkTo(string id)
+    {
+        _category = Category.All;
+        var ec = NavProbe.Player;
+        RefreshTargets(ec);
+        int found = _targets.FindIndex(t => t.Id == id);
+        if (found < 0 || _walking) return false;
+        Select(found);
+        _avoid.Clear();
+        if (Route(ec, _targets[found], true) == null) return false;
+        ToggleWalk(ec);
+        return _walking;
+    }
+
+    internal static void HaltWalk() { if (_walking) StopWalk(null, "the tour was stopped"); }
+
     // Occupant fingerprint for a player-given name (see Gsd2Names). Only fields
     // that do not move with the entity are used: type and sprite size. Whether
     // they are enough to tell two occupants of one slot apart is NOT yet
@@ -743,15 +781,7 @@ internal static partial class Gsd2Path
                         $"{_index + 1} of {_targets.Count}");
     }
 
-    private static string Bearing(int fx, int fy, int tx, int ty)
-    {
-        int dx = tx - fx, dy = ty - fy;
-        if (dx == 0 && dy == 0) return "here";
-        var parts = new List<string>();
-        if (dy != 0) parts.Add($"{Math.Abs(dy)} {(dy < 0 ? "north" : "south")}");
-        if (dx != 0) parts.Add($"{Math.Abs(dx)} {(dx < 0 ? "west" : "east")}");
-        return string.Join(", ", parts);
-    }
+    private static string Bearing(int fx, int fy, int tx, int ty) => Directions.Offset(tx - fx, ty - fy);
 
     // ── P ───────────────────────────────────────────────────────────────────
     private static void ReadMapSize(object ec)
@@ -965,7 +995,7 @@ internal static partial class Gsd2Path
         {
             int on = ThroughExit(t.Exit, end.X, end.Y);
             route = path.Count < 2 ? "you are at it" : Describe(path);
-            if (on >= 0) route += $", {(path.Count < 2 ? "" : "then ")}keep going {DName[on]}";
+            if (on >= 0) route += $", {(path.Count < 2 ? "" : "then ")}keep going {Directions.Word(DName[on])}";
         }
         else
         {
@@ -1039,7 +1069,7 @@ internal static partial class Gsd2Path
             var kb = Keyboard.current;
             if (kb == null) return;
             bool shift = kb[UnityEngine.InputSystem.Key.LeftShift].isPressed || kb[UnityEngine.InputSystem.Key.RightShift].isPressed;
-            bool j = kb[UnityEngine.InputSystem.Key.J].isPressed, k = kb[UnityEngine.InputSystem.Key.K].isPressed, l = kb[UnityEngine.InputSystem.Key.L].isPressed, p = kb[UnityEngine.InputSystem.Key.P].isPressed;
+            bool j = HotKey.Down(kb, UnityEngine.InputSystem.Key.J), k = HotKey.Down(kb, UnityEngine.InputSystem.Key.K), l = HotKey.Down(kb, UnityEngine.InputSystem.Key.L), p = HotKey.Down(kb, UnityEngine.InputSystem.Key.P);
 
             bool u = HotKey.Hit(kb, UnityEngine.InputSystem.Key.U, ref _u), o = HotKey.Hit(kb, UnityEngine.InputSystem.Key.O, ref _o), t = HotKey.Hit(kb, UnityEngine.InputSystem.Key.T, ref _t),
                  g = HotKey.Hit(kb, UnityEngine.InputSystem.Key.G, ref _g), h = HotKey.Hit(kb, UnityEngine.InputSystem.Key.H, ref _h);
@@ -1065,7 +1095,7 @@ internal static partial class Gsd2Path
             if (o) CycleCategory(ec, 1);
             if (t) { RefreshTargets(ec); NameSelected(); }
             if (g) { RefreshTargets(ec); ToggleWalk(ec); }
-            bool m = shift && kb[UnityEngine.InputSystem.Key.M].isPressed;
+            bool m = shift && HotKey.Down(kb, UnityEngine.InputSystem.Key.M);
             if (h || m && !_m) SayWhere(ec);
             _j = j; _k = k; _l = l; _p = p; _m = m;
         }

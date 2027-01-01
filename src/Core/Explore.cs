@@ -55,7 +55,7 @@ internal static class Explore
     {
         var kb = Keyboard.current;
         if (kb == null || Gsd1TextInput.IsOpen || Gsd2Army.Active || Gsd1Army.Active) return;
-        if (kb.f3Key.wasPressedThisFrame)
+        if (HotKey.Pressed(kb, Key.F3))
         {
             On.Value = !On.Value;                        // saved to the settings file
             Speech.Speak(On.Value ? "Exploration sounds on" : "Exploration sounds off");
@@ -68,7 +68,7 @@ internal static class Explore
         string map = first ? "1:" + Gsd1Names.MapKey(Gsd1Nav.Village) : "2:" + Gsd2Walk.CurrentMapKey;
         if (map != _map) { _map = map; _near.Clear(); _spots.Clear(); _reachId = null; _nextScan = 0f; }
 
-        bool asked = kb.iKey.wasPressedThisFrame;
+        bool asked = HotKey.Pressed(kb, Key.I);
         if (!On.Value && !asked) return;
 
         float now = Time.realtimeSinceStartup;
@@ -158,10 +158,7 @@ internal static class Explore
         foreach (var s in _spots.OrderBy(s => Steps(s, x, y, out _, out _)).Take(5))
         {
             if (Steps(s, x, y, out int dx, out int dy) > 12) break;
-            var where = new List<string>();
-            if (dy != 0) where.Add($"{(dy < 0 ? "north" : "south")} {Math.Abs(dy)}");
-            if (dx != 0) where.Add($"{(dx > 0 ? "east" : "west")} {Math.Abs(dx)}");
-            said.Add($"{s.Name}, {(where.Count == 0 ? "here" : string.Join(" ", where))}");
+            said.Add($"{s.Name}, {Directions.Offset(dx, dy)}");
         }
         Speech.Speak(said.Count == 0 ? "Nothing nearby" : string.Join(". ", said));
     }

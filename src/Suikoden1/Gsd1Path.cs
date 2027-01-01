@@ -483,11 +483,11 @@ internal static partial class Gsd1Path
             if (dir == runDir) runLen++;
             else
             {
-                if (runLen > 0) parts.Add($"{DName[runDir]} {Steps(runLen)}");
+                if (runLen > 0) parts.Add($"{Directions.Word(DName[runDir])} {Steps(runLen)}");
                 runDir = dir; runLen = 1;
             }
         }
-        if (runLen > 0) parts.Add($"{DName[runDir]} {Steps(runLen)}");
+        if (runLen > 0) parts.Add($"{Directions.Word(DName[runDir])} {Steps(runLen)}");
         return string.Join(", ", parts);
     }
 
@@ -1027,6 +1027,44 @@ internal static partial class Gsd1Path
         finally { _targets = browsing; _collecting = false; }
     }
 
+    // ── for the guiding sound and the map tour (Guide) ──────────────────────
+
+    /// <summary>The next leg to the selected target. False when nothing is selected.</summary>
+    internal static bool Lead(out Leg leg)
+    {
+        leg = default;
+        _collecting = true;
+        try { RefreshTargets(); }
+        finally { _collecting = false; }
+        if (_index < 0 || _index >= _targets.Count) return false;
+        var t = _targets[_index];
+        _selectedId = t.Id;
+        leg.Id = t.Id;
+        leg.Name = t.Name;
+        if (!_walking) _avoid.Clear();
+        var path = Route(t);
+        if (path == null) { leg.Blocked = true; return true; }
+        leg.Steps = path.Count - 1;
+        if (leg.Steps > 0) (leg.Dx, leg.Dy) = (Math.Sign(path[1].X - path[0].X), Math.Sign(path[1].Y - path[0].Y));
+        return true;
+    }
+
+    /// <summary>Selects this target and walks there. False, and silent, when there is no way.</summary>
+    internal static bool WalkTo(string id)
+    {
+        _category = Category.All;
+        RefreshTargets();
+        int found = _targets.FindIndex(t => t.Id == id);
+        if (found < 0 || _walking) return false;
+        Select(found);
+        _avoid.Clear();
+        if (Route(_targets[found]) == null) return false;
+        ToggleWalk();
+        return _walking;
+    }
+
+    internal static void HaltWalk() { if (_walking) StopWalk(null, "the tour was stopped"); }
+
     /// <summary>The People targets, named exactly as the player hears them.</summary>
     /// <remarks>
     /// The identity questionnaire (Gsd1Probe, F5) has to name each person the
@@ -1290,15 +1328,7 @@ internal static partial class Gsd1Path
         catch { return 0; }
     }
 
-    private static string Bearing(int fromX, int fromY, int toX, int toY)
-    {
-        int dx = toX - fromX, dy = toY - fromY;
-        int dist = Math.Abs(dx) + Math.Abs(dy);
-        string ns = dy < 0 ? "north" : dy > 0 ? "south" : "";
-        string ew = dx > 0 ? "east" : dx < 0 ? "west" : "";
-        string dir = (ns + ew) == "" ? "here" : ns + ew;
-        return $"{dir}, {dist} tiles";
-    }
+    private static string Bearing(int fromX, int fromY, int toX, int toY) => Directions.Offset(toX - fromX, toY - fromY);
 
     /// <summary>Most recent dialogue speaker, for user-triggered naming.</summary>
     private static string _lastSpeaker;
@@ -1598,10 +1628,10 @@ internal static partial class Gsd1Path
             if (t) { RefreshTargets(); NameSelected(); }
             if (g) { RefreshTargets(); ToggleWalk(); }
 
-            bool j = kb[Key.J].isPressed;
-            bool k = kb[Key.K].isPressed;
-            bool l = kb[Key.L].isPressed;
-            bool p = kb[Key.P].isPressed;
+            bool j = HotKey.Down(kb, Key.J);
+            bool k = HotKey.Down(kb, Key.K);
+            bool l = HotKey.Down(kb, Key.L);
+            bool p = HotKey.Down(kb, Key.P);
 
             if (j && !_j)
             {
@@ -1626,7 +1656,7 @@ internal static partial class Gsd1Path
             // real path to it. It exists because some essential objects (the
             // diary desk that saves the game, a bed) are indistinguishable inside
             // map_tatemono, which carries no interactable flag.
-            bool m = kb[Key.M].isPressed;
+            bool m = HotKey.Down(kb, Key.M);
             if (m && !_m && !shift) MarkHere();
             if (h || m && !_m && shift) { if (Gsd1World.On) SayWhere(); else Gsd1Place.Announce(); }
             _m = m;
@@ -1634,7 +1664,7 @@ internal static partial class Gsd1Path
             // N — name the room the player is standing in, by ear. Separate from
             // M because they are different things: M records a TILE to walk back
             // to, N names the MAP itself, which is what Shift+M reads out.
-            bool nk = kb[Key.N].isPressed;
+            bool nk = HotKey.Down(kb, Key.N);
             if (nk && !_n && !Gsd1World.On) Gsd1Place.NameHere(_village);
             _n = nk;
 

@@ -58,7 +58,7 @@ internal static class Gsd2Army
     private static int _kind, _at = -1;                         // J, L, U, O: the list of units
     private static int _way;
     private static string _banner;
-    private static readonly string[] Ways = { "North", "East", "South", "West" };   // w_battle.area_select
+    private static readonly string[] Ways = { "north", "east", "south", "west" };   // w_battle.area_select
     private static readonly string[] Kinds = { "Your units", "Enemies", "Towns and castles" };
     private static bool _j, _k, _l, _u, _o, _g, _h, _i, _p;
 
@@ -176,7 +176,7 @@ internal static class Gsd2Army
             if (_x >= 0 && way == _way) return;
             bool opened = _x < 0;
             _x = 0; _way = way;
-            string where = step == PickWay && way is >= 0 and < 4 ? Ways[way] + ": " : "";
+            string where = step == PickWay && way is >= 0 and < 4 ? Directions.Word(Ways[way]) + ": " : "";
             Speech.Speak($"{where}{Reached(Battle.move_map)}", !opened);
             return;
         }
@@ -378,15 +378,7 @@ internal static class Gsd2Army
         0 => "open ground", 1 => "forest", 3 => "town or castle", 4 => "castle wall", 5 => "castle gate", _ => "impassable"
     };
 
-    private static string Way(int x, int y)
-    {
-        int dx = x - Battle.cursor_x, dy = y - Battle.cursor_y;
-        if (dx == 0 && dy == 0) return "under the cursor";
-        var parts = new List<string>();
-        if (dy != 0) parts.Add($"{Math.Abs(dy)} {(dy < 0 ? "north" : "south")}");
-        if (dx != 0) parts.Add($"{Math.Abs(dx)} {(dx < 0 ? "west" : "east")}");
-        return string.Join(", ", parts);
-    }
+    private static string Way(int x, int y) => Directions.Offset(x - Battle.cursor_x, y - Battle.cursor_y, "under the cursor");
 
     private static string Count(int n, string what) => n == 1 ? $"1 {what}" : $"{n} {what}s";
 

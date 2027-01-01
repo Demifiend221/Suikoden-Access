@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace SuikodenAccess;
 
-internal enum Cue { ControlBack, Wall, Person, Thing, Exit, InReach }
+internal enum Cue { ControlBack, Wall, Person, Thing, Exit, InReach, Guide }
 
 /// <summary>
 /// The mod's own short sounds, generated in code and played through Windows'
@@ -132,6 +132,7 @@ internal static class Sounds
             case Cue.Person:      Tone(mono, 520, 45); Rest(mono, 35); Tone(mono, 520, 45); break;  // two soft taps
             case Cue.Thing:       Tone(mono, 1175, 110); break;                        // one bright ping
             case Cue.Exit:        Tone(mono, 740, 80); Tone(mono, 494, 110); break;    // falling pair
+            case Cue.Guide:       Tone(mono, 700 * Math.Pow(2, height), 70); break;    // one octave up for north, down for south
             case Cue.InReach:     Tone(mono, 1568, 30); Rest(mono, 20); Tone(mono, 1568, 30); break; // quick double tick
         }
 
