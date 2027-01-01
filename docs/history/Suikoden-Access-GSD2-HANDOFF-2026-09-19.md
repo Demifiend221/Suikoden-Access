@@ -2,7 +2,8 @@
 
 > **Historical document, superseded.** Kept for the reasoning, not as
 > instructions. For the current state, start with
-> [`HANDOVER.md`](../../HANDOVER.md) in the repository root. Version numbers,
+> [`PROGRESS.md`](../../PROGRESS.md); for where the original project ended, see
+> [`HANDOVER.md`](../original/HANDOVER.md). Version numbers,
 > next steps and file locations below are out of date.
 
 **For a fresh chat asked to examine the remaining leads and the proposed design

@@ -2,7 +2,8 @@
 
 > **Historical document, superseded.** Kept for the reasoning, not as
 > instructions. For the current state, start with
-> [`HANDOVER.md`](../../HANDOVER.md) in the repository root. Version numbers,
+> [`PROGRESS.md`](../../PROGRESS.md); for where the original project ended, see
+> [`HANDOVER.md`](../original/HANDOVER.md). Version numbers,
 > next steps and file locations below are out of date.
 
 **A review of `Suikoden-Access-GSD2-HANDOFF-2026-09-19.md` §9, answering its three

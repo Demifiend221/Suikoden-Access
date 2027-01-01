@@ -2,7 +2,8 @@
 
 > **Historical document, superseded.** Kept for the reasoning, not as
 > instructions. For the current state, start with
-> [`HANDOVER.md`](../../HANDOVER.md) in the repository root. Version numbers,
+> [`PROGRESS.md`](../../PROGRESS.md); for where the original project ended, see
+> [`HANDOVER.md`](../original/HANDOVER.md). Version numbers,
 > next steps and file locations below are out of date.
 
 **Supersedes `Suikoden-Access-HANDOFF-2026-09-03.md`.** Read this, then
