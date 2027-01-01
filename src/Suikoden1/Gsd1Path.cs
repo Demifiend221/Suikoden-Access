@@ -1577,7 +1577,7 @@ internal static partial class Gsd1Path
 
         // Text entry owns the keyboard while open, so navigation keys must not
         // also fire — otherwise typing a name would cycle targets underneath it.
-        if (Gsd1TextInput.Tick()) return;
+        if (Gsd1TextInput.Tick() || Gsd1Army.Active) return;
         Keys();
     }
 

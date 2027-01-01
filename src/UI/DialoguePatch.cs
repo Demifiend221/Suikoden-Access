@@ -30,7 +30,7 @@ internal static class Dlg
 
     public static void OnSetText(string name, string value, float now)
     {
-        if (!IsDialogueLine(name) || Gsd2Army.IsPanel(value)) return;
+        if (!IsDialogueLine(name) || Gsd2Army.IsPanel(value) || Gsd1Army.IsPanel(value)) return;
         Lines.TryGetValue(name, out var old);
         if (value == old) return;
 

@@ -89,6 +89,7 @@ internal static class TitleProbe
         BattleNarrator.Tick();          // damage, results
         DuelReader.Tick();              // one against one
         Gsd2Army.Tick();                // army battles, Suikoden II
+        Gsd1Army.Tick();                // army battles, Suikoden I
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
@@ -374,7 +375,7 @@ internal static class Narration
     {
         if (string.IsNullOrWhiteSpace(s)) return;
         bool recent = Time.realtimeSinceStartup - _lastLabel < 0.8f;
-        Speech.Speak(s, !recent);   // queue behind a label just spoken
+        Speech.Speak(s, !recent && !Gsd1Army.Active);   // queue behind a label just spoken
     }
 }
 

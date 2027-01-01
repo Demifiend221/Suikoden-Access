@@ -54,7 +54,7 @@ internal static class MenuDetailReader
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame && !WindowReader.Repeat() && !DuelReader.Status() && !Gsd2Army.Status() && !BattleNarrator.Status()) ReadCurrentMenu();
+            if (keyboard != null && keyboard.f2Key.wasPressedThisFrame && !WindowReader.Repeat() && !DuelReader.Status() && !Gsd2Army.Status() && !Gsd1Army.Status() && !BattleNarrator.Status()) ReadCurrentMenu();
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[MenuDetail] {e}"); }
     }
