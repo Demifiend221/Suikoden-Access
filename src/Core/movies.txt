@@ -1,0 +1,70 @@
+# What the opening movies show, in our own words, spoken while they play.
+# "movie" gives the number of pictures in the film, which is how it is recognised.
+# Then: seconds from its start = text. Lines queue, so about 14 letters fit in a second.
+
+# Suikoden I
+movie 3711
+3 = Black screen. The Konami name, then the title, Suikoden.
+11.3 = A glass ball floats in the dark. A golden shape turns inside it, like a reaper with a scythe: the Soul Eater rune.
+19.8 = Words appear below it, pleading for an answer: can fate be changed?
+27.3 = An old map, with a lake at its centre, bursts into flames.
+30 = The hero, Tir McDohl: black hair, green bandana, red tunic.
+32 = Ted, a smiling blond boy.
+33.6 = Flik, in a blue headband and cloak.
+35.6 = Mathiu, eyes closed.
+37.3 = Pahn, broad and muscular.
+39.3 = Cleo, in silver armour.
+41 = Viktor draws a great sword.
+42 = The five great generals.
+42.8 = Gremio, in a green cloak.
+45 = A castle of rock in a lake. Title: Suikoden.
+54.3 = Armies clash above misty hills.
+59.3 = Red banners with a golden winged beast, the crest of the Scarlet Moon Empire.
+64 = Emperor Barbarossa glares, with a heavy moustache. Behind him, the court magician Windy.
+68.5 = The hero crosses a wasteland, staff in hand, and raises his fist.
+72.5 = Sunset by a lake: father and son in silhouette.
+74.5 = A flowering town. A drawbridge comes down.
+80.3 = Teo McDohl, the hero's father, in armour.
+81.4 = Gremio.
+82.3 = Odessa, red-haired, in a red cloak.
+83.3 = Ted, with his bow.
+84.4 = Two hands clasp.
+85.3 = The rune blazes on the hero's fist, and out of it stream dozens of faces, companions to come.
+90 = Leknaat, a hooded seer in white, holds the glass ball.
+96.5 = New words: even the weakest life has meaning.
+104 = Under an orange sky, faces loom over the castle road: Kwanda, Sonya, Kasim, Milich, Teo, Windy, Barbarossa.
+112.9 = Ted, Gremio and the hero stand on a cliff at sunset.
+115.5 = From above, green islands spell out Suikoden.
+
+# Suikoden II
+movie 4761
+3 = A burst of fire: Konami presents. More flames uncover the title, Suikoden 2, on a rough wall of rock.
+10.5 = Ancient paintings cover the rock: a sun with a face, a crescent moon, a sword and a shield.
+16.8 = Riou: short brown hair, a golden circlet, eyes closed.
+19.5 = Jowy: fair hair tied back, eyes closed.
+23 = A shining white shield and a black sword, wreathed in red, come together on the wall.
+29.3 = A village burns. Houses fall in the flames.
+34.5 = Storm clouds over a great city and its white castle.
+37.3 = King Agares Blight, bearded, behind crossed spears.
+40.5 = His daughter Jillia, with long black hair.
+42.3 = Highland's commanders: old Kiba and his son Klaus, Solon Jhee, Culgan, and Seed with drawn sword.
+45.6 = Han Cunningham, among candles.
+48 = A huge red sun. Prince Luca Blight, in a wolf helmet, sword raised above his army, roars with laughter.
+61 = Night. Smoke over the ruins of the village, a broken cart.
+73 = Among the stones, a tiny green seedling.
+81.5 = A drop of water gathers on its leaf, shining blue.
+88 = It falls, and everything turns white.
+93.5 = Blue sky. Riou lifts his head into the sun.
+99.3 = Jowy turns round in the grass.
+102 = Nanami, with short brown hair and a red hairband, laughs.
+106.2 = A castle above a lake, its tall tower in the sun.
+111 = Around a map: Freed, Apple waving a paper in anger, Sheena, Tsai.
+114.8 = Washing day by the lake: Pilika and the white wolf Shiro, Kinnison, Meg, Yoshino, Hilda and her boy Pete.
+120.3 = Amada, Leona and Rikimaru laugh in a tavern.
+126 = Under a blue flag: Anabelle, Teresa, the knights Camus and Miklotov, Hauser, Shin, Hanna, Ayda, Millie, Chaco, Luc.
+131.8 = The kobolds Gengen and Gabocha. Fighters clash in flames. Bolgan, Rina, Eilie.
+135.6 = Kahn and Sierra before a red moon.
+137 = The strategist Shu, by lamplight.
+139 = Viktor and Flik rush over a green hill.
+145.5 = Above a lake and a castle: Nanami, then Jowy with his staff.
+150 = The two signs join in light. Riou stands ready, a tonfa in each hand. White.

@@ -25,6 +25,9 @@
     <EmbeddedResource Include="Suikoden1\suikoden1_story.txt" LogicalName="suikoden1_story.txt" />
     <EmbeddedResource Include="Suikoden2\suikoden2_rooms.txt" LogicalName="suikoden2_rooms.txt" />
     <EmbeddedResource Include="Suikoden2\suikoden2_story.txt" LogicalName="suikoden2_story.txt" />
+    <EmbeddedResource Include="Core\movies.txt" LogicalName="movies.txt" />
+    <EmbeddedResource Include="Suikoden1\suikoden1_scenes.txt" LogicalName="suikoden1_scenes.txt" />
+    <EmbeddedResource Include="Suikoden2\suikoden2_scenes.txt" LogicalName="suikoden2_scenes.txt" />
   </ItemGroup>
 
   <Target Name="DeployToGame" AfterTargets="Build">

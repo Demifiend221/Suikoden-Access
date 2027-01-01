@@ -31,7 +31,7 @@ public class Plugin : BasePlugin
             "Drop an identical line repeated within this many milliseconds. 0 turns this off.").Value;
 
         Gsd1Path.AutoWalkEnabled = Config.Bind("Navigation", "AutoWalk", true,
-            "Allow Shift+P to walk to the selected target.").Value;
+            "Allow G to walk to the selected target.").Value;
         Gsd1Place.AnnounceRooms = Config.Bind("Navigation", "AnnounceRooms", true,
             "Say where you are each time you enter a room, change floors or go outside. " +
             "When off, only a new town or dungeon is announced.").Value;
@@ -45,6 +45,16 @@ public class Plugin : BasePlugin
         Explore.Walls = Config.Bind("Sounds", "WallBump", true, "Play a knock when you walk against a wall.");
         Explore.Nearby = Config.Bind("Sounds", "Nearby", true,
             "Play a sound when a person, thing or exit is near, and when you face one closely enough to use it.");
+
+        SceneNarrator.Scenes = Config.Bind("Descriptions", "Scenes", true,
+            "Describe what story scenes look like as they begin. F10 switches all descriptions in the game.");
+        SceneNarrator.Places = Config.Bind("Descriptions", "Places", true,
+            "Describe a place on your first visit. F9 repeats it.");
+        SceneNarrator.People = Config.Bind("Descriptions", "People", true,
+            "Describe people before their first line. R repeats the last speaker's looks.");
+
+        MovieNarrator.Movies = Config.Bind("Descriptions", "Movies", true,
+            "Describe the opening movies while they play.");
 
         Speech.Initialize();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => { Sounds.Close(); Speech.Shutdown(); };

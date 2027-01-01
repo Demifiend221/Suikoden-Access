@@ -1,0 +1,238 @@
+# What a sighted player sees in Suikoden I, in our own words. No game text.
+# The format is explained at the top of suikoden2_scenes.txt. Say what the picture
+# shows, not what it means, and keep it free of story surprises.
+
+start vaa; ; 0.1 0.64 1.1
+
+# ── Gregminster ─────────────────────────────────────────────────────────────
+scene vaa.2; ; 0.64 = The imperial palace, bright and splendid. A red and gold carpet runs across orange tiles toward the throne, between guards in armor and guests in fine clothes.
+scene va1.1; 4.8; 5.4 = Someone is lying in the house, badly hurt. His clothes are soaked with blood, and he can hardly move.
+scene va1.1; 5.8; 5.64 = Imperial soldiers have come to the house. They fill the entrance hall, weapons ready.
+scene vac.0; ; 25.2 = You stand in the capital again, now with an army behind you. The pale city lies around the round fountain, and the palace rises beyond it.
+scene vad.9; 25.16; 26.1 = High in the palace a gigantic golden dragon rises in front of you, with three heads on long necks. Its wings block out the sky.
+scene vad.9; 26.8; = The palace is shaking and beginning to collapse.
+place va1.0 = The capital of the Empire, a great walled city laid out in a regular pattern. Wide blue-grey streets meet at a round fountain in the middle, between pale stone houses and flower beds. A red-roofed mansion stands in its own garden.
+place va1.1 = A comfortable, well-kept house. Patterned yellow tiles, white rugs, a fireplace, and several bedrooms around the entrance hall.
+place va1.2 = The upper floor, with a long blue carpet, candles on the walls and suits of armor standing guard.
+place va1.17 = A wooden bridge crosses the green water of the palace moat, between thick stone walls.
+place vaa = The imperial palace. Orange tiles, a red and gold carpet, white pillars and polished armor along the walls.
+place vac.0 = The capital, a great walled city of pale houses and blue-grey streets around a round fountain.
+place vad = The imperial palace. Orange tiles with star patterns, stairs, and long empty halls.
+
+# ── The first missions ──────────────────────────────────────────────────────
+scene va4.0; ; 20.16 2.16 = The dragon has landed in a clearing of bare brown earth, between dark, jagged rocks.
+scene va7.13; 3.32; 4.1 = The mountain path opens into a wide space between the rocks, where a band of bandits is waiting.
+place va4.0 = A rocky island with brown earth, dark cliffs and a path leading in among the trees.
+place va4 = The island is dark and rocky, with a path winding up toward a tower.
+place va4.10 = The inside of a tower, lit by blue crystals.
+place va2.0 = A poor village in dry, yellow land. Small grey houses stand scattered between low cliffs, with a few graves beside them. One larger house behind a fence looks down on the rest.
+place vz2.0 = A poor village in dry, yellow land, with small grey houses scattered between low cliffs.
+place va7 = A rocky mountain with narrow paths, caves and steep drops.
+
+# ── Lenankamp to the lake ───────────────────────────────────────────────────
+scene va3.1; 9.32; 10.4 = Something is wrong in the hideout. Imperial soldiers have broken in, and people lie hurt along the water channels.
+scene vb1.5; 11.1; 11.4 = Imperial soldiers have gone into the school. Children stand frozen along the wall.
+scene vb5.0; ; 12.64 = Thick fog lies over the water. Out of it rises an old castle in a great brown rock, dark and silent, with waves breaking at its foot.
+scene vb4.0; 198.1; 198.8 = The way to the castle is covered with giant red roses, with stems as thick as trees.
+place va3.0 = A town of steps and terraces. Sandy yards with yellow roofs rise on both sides of a paved street, with green gardens and a sunken lawn.
+place va3.1 = A hideout in the sewers. Water runs through stone channels, and a few lamps light the damp walls.
+place vz3.0 = A town of steps and terraces, with yellow roofs on both sides of a paved street.
+place va5.0 = A village high among the cliffs. Pale grey rock all around, fenced ledges, a few tufts of green, and the ground drops away at the edge.
+place va6 = A border fortress across the road. High stone walls and red imperial banners, with soldiers checking everyone who passes.
+place va8 = A mountain of grey-green rock. The path twists through deep clefts between steep walls.
+place vb1.0 = A small village by the lake.
+place vb2.0 = A little town on the lake shore. Grassy lanes and low stone walls lead down by steps to a wooden pier.
+place vb3.0 = A village on green terraces. Dark timber houses stand on several levels, joined by stone stairs, with low cliffs in between.
+place vb3.5 = The entrance hall of a rich mansion, with red-brown floors, white and grey stone walls, and a suit of armor.
+place vb4 = A bridge of grey stone in front of the castle, with blue and white paving, broad stairs, and red and gold banners on its pillars.
+place vb5 = An abandoned castle built into a rock in the lake. Dark caves and dripping stone.
+place vb9 = A rocky ledge high above the ground, with a campfire burning in the middle and a wooden bridge leading away.
+
+# ── Your castle ─────────────────────────────────────────────────────────────
+place vb5a1.0 = Your castle, inside the great rock in the lake. Bare brown stone, still rough and empty.
+place vb5ag.0 = The docks at the foot of the castle, where boats lie under a roof of rock.
+place vb5b4.3 = Your own room, high in the castle, with a bed and a window over the lake.
+place vb5c4.3 = Your own room, high in the castle, with a bed and a window over the lake.
+place vb5c4.4 = The roof of the castle, with the lake and the sky all around you.
+
+# ── The Great Forest, dwarves and elves ─────────────────────────────────────
+scene vb6.6; 15.8; 15.64 = The kobold village is empty. The log huts stand open, and nobody is in sight.
+scene vc1.5; 16.64; 17.1 = From the mountainside you can see far over the forest. In the distance, smoke rises above the trees.
+scene vc5; ; 17.2 = Nothing is left of the elf village. The ground is scorched red and black, burned houses lie in pieces, and smoke still rises between the charred trunks of the giant trees.
+scene vc6.14; 18.8; 18.32 = The hall at the top of the castle. The general in command stands before you in heavy armor, and he is not alone: he is holding up something that glows.
+place vb6.0 = A village at the edge of a great forest, all green, with flowers along the paths.
+place vb6.1 = Deep forest. Flowers grow beside the path, and the trees stand so close that every way looks the same.
+place vb6.6 = The kobold village, a group of log huts in a forest clearing.
+place vc1 = Mountain paths above the forest, with cliffs, ladders and narrow ledges.
+place vc2.0 = The village of the dwarves, with round wooden houses standing close together.
+place vc3 = A vault made by the dwarves, all stone and metal. Yellow pipes run along the walls, and iron walkways cross dark pits.
+place vc4.0 = The foot of a giant tree. Trunks as thick as houses stand around a clearing, and a ladder leads up into the leaves.
+place vc4.1 = A village high in the treetops. Walkways of pale carved wood, decorated like woven leaves, join the houses, and green leaves are everywhere above and below.
+place vc5 = Burned ground where the elf village stood, with broken houses and black tree trunks.
+place vc6 = A castle of grey stone, with red banners and red carpets.
+
+# ── Scarleticia and the west ────────────────────────────────────────────────
+scene vd5.1; 196.2; 196.4 = A way out of the prison lies ahead, but someone is waiting there: the general in the wide red hat and frills, with a small glass bottle in his hand.
+scene vd6.0; 197.4; 197.1 = The castle gardens. Neatly cut hedges and a fountain lie in front of you, and above them stands the giant rose that covers the castle.
+place vd1.0 = A pretty town of white stone. Patterned paving spreads out around a fountain with a statue, and broad steps lead down to the gate.
+place vd2.0 = A town with a grey stone harbor. Crates and barrels are stacked on the quay, and green slopes and pine trees rise behind it.
+place vd3.0 = A town on green ground above the river, between yellow, rounded rocks.
+place vd5 = A prison. Dark stone, damp corridors, steep stairs and small lamps, with row after row of cells.
+place vd6.0 = An elegant castle with trimmed hedges, a fountain and round flower beds of red and pink.
+place vd7 = A border checkpoint. A paved stone gateway with star patterns, between yellow rocks.
+
+# ── The Warriors' Village and Neclord ───────────────────────────────────────
+scene ve1.0; 203.16; 204.4 = A tall, pale man in black and red has appeared in the middle of the village. The villagers shrink back from him.
+scene ve3.23; 206.1; 206.16 = A great hall with a checkered floor, lit by chandeliers and decorated as if for a wedding. The vampire stands at the far end with his bride.
+place ve1.0 = The village of the warriors. Boardwalks lead over green meadows full of little flowers to houses set among low brown rocks.
+place ve2 = A cave of purple rock, with pinkish ground, narrow stairs and dark holes leading deeper.
+place ve3 = The vampire's castle. Black and white checkered floors, heavy curtains, chandeliers and paintings in the dark.
+place ve4.0 = A fort between high cliffs and deep water. The paving is cracked, the yard is torn up, and there is no one to be seen.
+
+# ── Dragons, Seek Valley, the village in the past ───────────────────────────
+scene vf3.0; 207.16; 220.1 = The yard of the fortress is strangely quiet. Huge dragons lie stretched out on the ground, asleep, and do not stir.
+scene vi1.0; 205.4; 211.2 = You are suddenly outside. A green hill, a few simple houses, birds and sunlight.
+scene vi1.0; 211.32; 211.128 = The peace is gone. Strangers in dark armor have come to the village, and a pale-haired woman leads them.
+place vf1.0 = A cave mouth in a green, rocky hillside, with an old stone tablet overgrown with ivy beside it.
+place vf1 = Dark caves of black rock, with pale paths along the edge of deep drops.
+place vf2 = A valley like a dream. Narrow blue-green paths hang over a bottomless drop, and giant crystals of pink and blue light grow on both sides.
+place vf3.0 = The fortress of the Dragon Knights, a wide sandy yard among brown rocks, big enough for dragons to land.
+place vf3 = Inside the fortress of the Dragon Knights. Grey stone, an orange patterned carpet, and two great dragons carved into the wall.
+place vi1.0 = A hidden village on a green hill. A few wooden houses stand on grassy terraces held up by brown rock, with a small stair between them.
+
+# ── Kirov, Kalekka, the north ───────────────────────────────────────────────
+scene vh1.0; ; 22.64 = The great northern castle stands in front of you, white and grey, with pointed towers and red banners. Guards stand at the gate.
+scene vs2.0; 232.64; 214.2 = The water fortress lies ahead, with its walls and towers standing right in the lake.
+place vg1.0 = A harbor town on dry, sandy ground. White paving leads to a quay with wooden piers and bridges.
+place vg2.0 = The ruins of a village. Broken walls, fallen stones and dark stains on pale ground. Nobody has lived here for years.
+place vg3.0 = A big workshop hidden in rocky, dry land, with purple slate roofs and many square windows.
+place vh1 = The northern castle. White walls and pillars, dark blue floors, and a long pale blue carpet with a gold border.
+place vs1 = Inside the water fortress. Channels of blue-green water run between mossy stone walkways.
+place vs2.0 = The water fortress, with walls and towers rising out of the lake.
+
+# ── People, from their portraits ────────────────────────────────────────────
+face 000 = A hard-faced man with short silver hair, and a headband with dragon fins at the sides.
+face 001 = A man with a black bowl cut, thick lips and a big, mocking grin.
+face 002 = A man with long, swept-back brown hair and closed eyes, in a brown coat and a red scarf.
+face 003 = A man with spiky grey hair and heavy eyelids, looking at you over his shoulder.
+face 004 = A man with a blue and gold cap, a thin mustache and a little black beard.
+face 005 = An artist with a purple beret, grey hair, a big nose and his hand on his chin.
+face 006 = A dark-haired person with a white cloth wound around the head, calm and neat.
+face 007 = A nobleman with long golden hair over his face, closed eyes and a huge white ruffled collar.
+face 008 = A girl with round glasses and a light brown bob.
+face 009 = A dreamy young lady with golden ringlets, big green eyes and white frills.
+face 010 = An excited old knight with wild white hair, a big mustache and his mouth wide open.
+face 011 = A heavy, brown-skinned man with a mustache and a wide brown hat.
+face 012 = A friendly young man with dark hair to his shoulders and a blue headband.
+face 013 = A big, strong young man with spiky orange hair and a green headband, smiling gently.
+face 014 = A girl with short brown hair, round eyes and a hat shaped like a bomb.
+face 015 = A man with round glasses, holding up his hand as if to say stop.
+face 016 = A dark-haired man with a thin mustache and a black eyepatch, a finger raised.
+face 017 = A laughing woman with brown hair in a bun and heavy eyelids.
+face 018 = An old fisherman with a straw hat and a fishing rod.
+face 019 = A man with brown hair, round glasses and a small mustache.
+face 020 = A lively girl with a blond bob and a big blue hat.
+face 021 = A man with a black mustache and an orange beret.
+face 022 = An old man with a brown cap and a white mustache, looking through a magnifying glass.
+face 023 = A round-faced woman with her dark hair tied back, talking.
+face 024 = A girl with long black hair and green eyes, looking up.
+face 025 = A surprised young person with brown hair in two buns and a tall orange hat.
+face 026 = An elegant woman with long white hair tied back, a golden hair clip and a golden choker.
+face 027 = A gentle woman with long, straight golden hair and closed eyes.
+face 028 = A young person with black hair in a tight knot and wide, nervous eyes.
+face 029 = A rugged man with grey hair, tired eyes and a stalk of grass between his teeth.
+face 030 = A man with a tall red cap, an eyeglass over one eye and a black mustache.
+face 031 = An angry man with wild dark red hair, a mustache and a grey scarf.
+face 036 = A stern man with short black hair, strong eyebrows and a yellow collar.
+face 038 = An older man with silver hair, blue eyes and a serious, kind face.
+face 039 = Someone in a black helmet that covers the eyes, with long blond hair falling from under it.
+face 040 = A sad woman with long, wavy golden hair and blue eyes.
+face 041 = A cheerful young man with spiky light brown hair, a blue headband and a blue scarf.
+face 042 = A short man with a white cook's hat and a thin curled mustache, smiling.
+face 043 = A self-assured young man with swept-back black hair and a white uniform.
+face 044 = A tough older man with a green cap, a big mustache and a metal guard on his chin.
+face 045 = A friendly young person with long orange hair, a thin golden headband and a yellow collar.
+face 046 = A gruff man with a green felt hat pulled low and a bushy mustache.
+face 047 = A tired-looking man with a long face, a monocle and a small goatee.
+face 048 = A kobold, a dog-headed fellow with brown fur, a tuft of white hair and bright blue eyes.
+face 049 = A confident person with orange hair, a purple cape and goggles pushed up on the forehead.
+face 050 = A sleepy-looking, round-faced man with short light brown hair.
+face 051 = A grim man with black hair combed back and a yellow collar.
+face 052 = A dark, bent figure with long black hair, hidden under a purple hood.
+face 053 = A stern desert warrior with a white turban, a grey mustache and hard eyes.
+face 054 = A bald, muscular man with a black mustache and a short beard.
+face 055 = A man with a red cap and red cloth down to his shoulders, a metal visor above his eyes.
+face 056 = A young man with silver-blond hair, blue eyes and a wide blue headband.
+face 057 = A bald monk with a small beard and a string of large red beads.
+face 058 = A boy with brown hair and a determined look. His golden headband has small dragon fins, and he wears a green scarf.
+face 059 = A tiger, calm and strong, with yellow fur and black stripes.
+face 060 = A sly man with swept-back brown hair and a twisted white headband.
+face 061 = A kobold with the head of a white puppy, black eyes and floppy ears.
+face 062 = A man with long blond hair, green eyes and a cross-shaped scar on his cheek.
+face 063 = A frowning man with orange hair, a red headband and red armor.
+face 064 = A handsome, smiling young man with light brown hair and white armor.
+face 065 = A tired man with short blond hair and a yellow scarf, looking down.
+face 066 = An old woman with grey hair in a high tail, a golden headband and golden earrings.
+face 067 = A serious young man with brown hair, a green headband and a blue collar.
+face 068 = A grinning man with a red cap and a thick green scarf.
+face 069 = A ninja with long silver-blue hair. A blue mask covers everything below the eyes.
+face 070 = An old man, bald on top with long dark hair at the sides, a red headband and a knowing smile.
+face 071 = A girl with short, bright red hair and golden eyes, shouting.
+face 072 = A young ninja with short black hair, big blue eyes and a pink scarf.
+face 073 = An older man with silver hair, a purple headband, a big mustache and a scar on his chin.
+face 074 = A beautiful, cold woman with long blond hair and narrow blue eyes.
+face 075 = A young elf with orange hair, long pointed ears and a green tunic.
+face 076 = A round, smiling man with an orange cap, a thin beard and a fur-lined red coat.
+face 077 = A wary young man with blond hair, half hidden in a grey hood.
+face 078 = A gloomy man with messy dark hair hanging over his eyes and a brown jacket.
+face 079 = A knight in a polished silver helmet with a red band, smiling slightly.
+face 080 = A fierce general in a golden helmet with a great red plume, a black mustache and golden armor.
+face 081 = A smiling young woman with brown hair and orange goggles on her head.
+face 082 = An elf with yellow-green hair falling over the eyes and very long ears.
+face 083 = A polite-looking youth with short olive-brown hair and green eyes.
+face 084 = A young man with short black hair and a blue beret.
+face 085 = A playful girl with light hair, golden eyes and green gloves, her chin on her hands.
+face 086 = An old man with a long white beard and a white cap with a gold band.
+face 087 = A vain man with golden curls, blue eye shadow and golden gloves, under an enormous red hat.
+face 088 = A relaxed man with brown hair and a green beret.
+face 089 = A calm man with black hair tied up, a thin braid and a golden headband, his eyes closed.
+face 090 = A proud man with a red beret, a black mustache and a red and gold uniform.
+face 091 = A striking person with wild blond hair and a red headband, seen from the side.
+face 092 = A man with a yellow-brown beret, long grey hair and a mustache.
+face 093 = A winking young woman with long blond hair, a blue headband and a white flower behind her ear.
+face 094 = An earnest young woman with long orange-brown hair and green eyes.
+face 095 = A fighter with black hair, a red headband and a red outfit, his eyes lowered.
+face 096 = A warrior in black, the face hidden behind a dark helmet with horns.
+face 097 = A young woman with tousled blond hair, green eyes and a thin band with a jewel on her forehead.
+face 098 = A fiery man with orange hair and a mustache, glaring.
+face 099 = A cook with a white hat, a purple scarf and a worried look.
+face 100 = A graceful young woman with long black hair, and a blue band with a golden ornament on her forehead.
+face 101 = An old man, bald on top, with a long white beard and a sharp look.
+face 102 = A laughing workman with spiky grey hair and a blue and white headcloth.
+face 103 = A quiet woman with very long, dark brown hair and lowered eyes.
+face 104 = A thin older man with messy grey hair, biting his thumb.
+face 105 = A young man with black hair and golden eyes, a green scarf on his head and a red tunic. His look is firm.
+face 106 = A young man with blue hair, one yellow streak in front, and a clever smile.
+face 107 = An elf girl with wavy lavender hair, violet eyes and a thin silver headband.
+face 108 = A solemn young woman with long golden hair and a red jewel on her forehead.
+face 109 = An elf with blue hair tied up, a long nose and a smirk.
+face 110 = A tanned woman with very short orange hair and a green scarf, looking amused.
+face 111 = A man with brown skin, a purple headband and a neat black beard.
+face 112 = A friendly boy with golden hair and golden eyes, in a blue jacket with a gold collar.
+face 113 = A worried young woman with short orange-red hair and a green headband.
+face 114 = A big man with wild black hair, thick eyebrows and a broad smile.
+face 115 = A strong young woman with long, wavy red-brown hair, green eyes and golden armor on her shoulder.
+face 116 = A serious man with a red headband, a blond mustache and a short beard.
+face 117 = A man with long light brown hair. A fringe hides his eyes.
+face 118 = A mild young man with golden hair and a white collar.
+face 119 = A commanding man with black hair, a great mustache and thick dark eyebrows, in white and gold armor.
+face 120 = A woman with white and violet hair piled high, blue eye shadow and a cold smile.
+face 121 = A noble man with long black hair, a thin mustache and a fur collar, stroking his beard with a golden glove.
+face 122 = A fat officer with a tall red cap pulled over his eyes and a curled mustache.
+face 123 = A man with brown hair standing on end, a goatee and a wide purple collar.
+face 124 = A woman in a white hood with a golden hem. Her eyes are closed, and her face is peaceful.
+face 125 = A vampire with slicked-back black hair, glowing violet eyes, pointed ears and sharp teeth, in a black and red cloak.
+face 126 = Not a person but a sword. A fierce metal face with red eyes looks out of its hilt.
+face 127 = An old soldier with one eye, scars on his face and a mustache, in a red and green uniform.
+face 128 = A dwarf with a huge dark beard, glowing eyes, and a horned helmet with a blue gem.
+face 129 = A figure wrapped completely in black cloth, with a golden mask over the eyes.

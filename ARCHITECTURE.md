@@ -1,5 +1,12 @@
 # Suikoden Access: architecture
 
+> **About this fork.** The text below is from the original project and still explains the
+> main ideas. Different here: the source is in `src/` (`Core`, `UI`, `Suikoden1`, `Suikoden2`),
+> speech goes through Prism, and the keys are listed in [README.md](README.md). New parts are
+> explained in [NOTES.md](NOTES.md): story steps, world maps, shops, battles, exploration sounds,
+> `Core/SceneNarrator.cs` (scenes, places, people), `Core/MovieNarrator.cs` (opening movies)
+> and `Core/HotKey.cs`. The state of the work is in [PROGRESS.md](PROGRESS.md).
+
 How the code is put together, for someone opening it for the first time. For
 the project's status and what to do next, read [`HANDOVER.md`](HANDOVER.md).
 For the reasoning behind each subsystem, read the matching doc in [`docs/`](docs/).

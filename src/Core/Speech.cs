@@ -50,8 +50,11 @@ internal static class Speech
         _dead = true;
     }
 
-    /// <summary>Speak text. interrupt: true cuts off current speech, false queues behind it.</summary>
-    public static void Speak(string text, bool interrupt = true)
+    /// <summary>Speak text. interrupt: true cuts off current speech, false queues behind it.
+    /// While a scene is being described, lines that come by themselves queue instead.</summary>
+    public static void Speak(string text, bool interrupt = true) => SpeakAsIs(text, interrupt && !SceneNarrator.Guarded);
+
+    public static void SpeakAsIs(string text, bool interrupt)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
         // An embedded NUL would silently truncate the C string.

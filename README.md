@@ -6,16 +6,41 @@ This is a fork of [Suikoden Access](https://github.com/Artemis626/Suikoden-Acces
 
 ## Status
 
-Early development. There is no release yet.
+Early development. There is no release yet. [PROGRESS.md](PROGRESS.md) lists what works, what still needs testing and what is left to do.
 
-- Tested: the mod loads, and the title screen prompt is sent to NVDA through Prism.
-- Inherited from Suikoden Access, not yet retested here: dialogue, choices, settings, save and load, name entry, battle, and field navigation.
-- New here, not yet tested in play: storage lists, item descriptions, defense changes when choosing equipment, and F2 to read the current pause sub-menu.
-- Working in short play tests of both games: named people, objects and exits, spoken routes (P), auto-walk (Shift+P), exploration sounds, the name of each room, floor or street as you enter it, a chime when you can move again, and switching between the games without quitting. The target list starts with the next story step, or the exit that leads to it. Suikoden I has been played with it from the breakfast scene to Magician's Island, Suikoden II from the first tent to the first battle at the waterfall. Later parts of both games are prepared from the game's own data but not yet played.
-- Also working in short play tests of both games: the world map (towns in the target list, routes and auto-walk), item and armor shops, inns (Suikoden II), and normal battles (whose turn it is, enemies by name, who attacks whom for how much, misses, critical hits, counterattacks, items and spells by name, the amount healed, status effects such as poison or sleep, defeats, health after each round, experience). F2 repeats the shop row and your potch in a shop, and reads everyone's health in a battle.
-- Expected to work but not yet opened in a test: blacksmith, rune shop, appraiser and trading post, and sailing in Suikoden I.
-- Written but not yet heard in a fight: unite attacks, one character covering another, and the rarer status effects of Suikoden II.
-- Not done: duels and army battles.
+Working in play tests of both games:
+
+- the title screen and the opening movies, which are described while they play ([full descriptions](docs/opening-movies.md))
+- named people, objects and exits, with the next story step first, spoken routes and auto-walk, on foot and on the world map
+- item and armor shops
+- normal battles, turn by turn
+- descriptions of scenes, places and people, in our own words
+- sounds for walls and nearby things, and a chime when you can move again
+
+Only the opening hours of each game have been played with the mod. Duels, army battles, the 108 Stars and the minigames are not done.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| J and L | previous and next target |
+| K | tell the current target again |
+| U and O | previous and next kind of target |
+| P | tell the route to the target |
+| G | walk there by itself; any movement key stops it |
+| I | what is nearby |
+| H | where am I |
+| T | give the target your own name |
+| N | name the room you are in (Suikoden I) |
+| M | mark the spot you stand on as a target (Suikoden I) |
+| R | what the last speaker looks like |
+| F2 | read the pause sub-menu, the shop row and your potch, or everyone's health in battle |
+| F3 | exploration sounds off or on |
+| F9 | describe the surroundings again |
+| F10 | all descriptions off or on |
+| Tab twice | skip the opening movie (the game's own key) |
+
+The settings are in `BepInEx/config/suikoden.accessibility.prism.cfg`, which appears after the first start.
 
 The original project's own status and key list are in [docs/original/README.md](docs/original/README.md). Files it mentions in the project root are now under `src/`.
 

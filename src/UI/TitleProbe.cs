@@ -94,6 +94,8 @@ internal static class TitleProbe
         Explore.Tick();                 // walls and nearby things
         HeaderText.Tick();              // "... has joined your group!"
         NavProbe.Tick();                // Milestone 5: navigation groundwork (logging only)
+        SceneNarrator.Tick();           // what scenes and places look like, F9, F10
+        MovieNarrator.Tick();           // what the opening movies show
 
         if (_hookingDone) { Explore.LogGameKeys(); return; }
         if (Time.realtimeSinceStartup < _nextTry) return;
@@ -1586,7 +1588,7 @@ internal static class DialogReader
     {
         // Two different triggers can fire for the same movie; announce once.
         float now = Time.realtimeSinceStartup;
-        if (now - _movieCueAt < 3f) return;
+        if (now - _movieCueAt < 3f || MovieNarrator.UnderWay) return;
         _movieCueAt = now;
 
         Plugin.Logger.LogInfo("[Dialog] opening movie started");

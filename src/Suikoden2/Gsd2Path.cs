@@ -1028,7 +1028,7 @@ internal static partial class Gsd2Path
     }
 
     // ── tick ────────────────────────────────────────────────────────────────
-    private static bool _j, _k, _l, _p, _m;
+    private static bool _j, _k, _l, _p, _m, _u, _o, _t, _g, _h;
 
     public static void Tick(object ec)
     {
@@ -1041,6 +1041,9 @@ internal static partial class Gsd2Path
             bool shift = kb[UnityEngine.InputSystem.Key.LeftShift].isPressed || kb[UnityEngine.InputSystem.Key.RightShift].isPressed;
             bool j = kb[UnityEngine.InputSystem.Key.J].isPressed, k = kb[UnityEngine.InputSystem.Key.K].isPressed, l = kb[UnityEngine.InputSystem.Key.L].isPressed, p = kb[UnityEngine.InputSystem.Key.P].isPressed;
 
+            bool u = HotKey.Hit(kb, UnityEngine.InputSystem.Key.U, ref _u), o = HotKey.Hit(kb, UnityEngine.InputSystem.Key.O, ref _o), t = HotKey.Hit(kb, UnityEngine.InputSystem.Key.T, ref _t),
+                 g = HotKey.Hit(kb, UnityEngine.InputSystem.Key.G, ref _g), h = HotKey.Hit(kb, UnityEngine.InputSystem.Key.H, ref _h);
+
             // Text entry owns the keyboard while open: typing "j" must not cycle
             // targets underneath it. The latches follow the keys meanwhile, so a
             // letter still held when entry closes does not fire as a press.
@@ -1051,14 +1054,19 @@ internal static partial class Gsd2Path
 
             WalkTick(ec, kb);
             NoteArrival(ec);
-            if ((j && !_j) || (k && !_k) || (l && !_l) || (p && !_p)) { if (!_walking) FindReach(ec); }
+            if ((j && !_j) || (k && !_k) || (l && !_l) || (p && !_p) || u || o || t || g) { if (!_walking) FindReach(ec); }
 
             if (j && !_j) { if (shift) CycleCategory(ec, -1); else { RefreshTargets(ec); Select(_index - 1); SpeakCurrent(ec); } }
             if (l && !_l) { if (shift) CycleCategory(ec, 1); else { RefreshTargets(ec); Select(_index + 1); SpeakCurrent(ec); } }
             if (k && !_k) { RefreshTargets(ec); if (shift) NameSelected(); else SpeakCurrent(ec); }
             if (p && !_p) { RefreshTargets(ec); if (shift) ToggleWalk(ec); else { if (_walking) StopWalk(null, "route asked for"); Pathfind(ec); } }
+            // The old Shift combinations above still work, but the game takes Shift as Cancel (HotKey).
+            if (u) CycleCategory(ec, -1);
+            if (o) CycleCategory(ec, 1);
+            if (t) { RefreshTargets(ec); NameSelected(); }
+            if (g) { RefreshTargets(ec); ToggleWalk(ec); }
             bool m = shift && kb[UnityEngine.InputSystem.Key.M].isPressed;
-            if (m && !_m) SayWhere(ec);
+            if (h || m && !_m) SayWhere(ec);
             _j = j; _k = k; _l = l; _p = p; _m = m;
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[Nav2] tick failed: {e.Message}"); }

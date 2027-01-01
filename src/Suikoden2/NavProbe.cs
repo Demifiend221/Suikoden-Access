@@ -122,7 +122,7 @@ internal static class NavProbe
 
     private static float _nextLog;
     private static string _lastPosition;
-    private static bool _oDown;
+
     private static bool _f4Down;
 
     private static bool _onWorld;
@@ -187,33 +187,25 @@ internal static class NavProbe
             // held when entry closes does not fire as a fresh press.
             if (Gsd1TextInput.IsOpen)
             {
-                _oDown = kb[Key.O].isPressed; _f4Down = kb[Key.F4].isPressed;
+                _f4Down = kb[Key.F4].isPressed;
                 return;
             }
 
-            // O writes the accumulated walk ground truth (Gsd2Walk) - pure reads.
-            bool downO = kb[Key.O].isPressed;
-            if (downO && !_oDown)
-            {
-                if (!Live) Plugin.Logger.LogInfo("[Nav] O: no live EVENTCON - this is a Suikoden 2 key and nothing was recorded.");
-                else Gsd2Walk.Dump(_player);
-            }
-            _oDown = downO;
-
-            // F4 writes what the game knows about the map's people (Gsd2Npc). Pure
+            // F4 writes the accumulated walk ground truth (Gsd2Walk), then what the
+            // game knows about the map's people (Gsd2Npc). Pure
             // reads plus EventHumanNameGet.
             bool down4 = kb[Key.F4].isPressed;
             if (down4 && !_f4Down)
             {
                 if (!Live) Plugin.Logger.LogInfo("[Npc] F4: no live EVENTCON - this is a Suikoden 2 key.");
-                else Gsd2Npc.Run(_player);
+                else { Gsd2Walk.Dump(_player); Gsd2Npc.Run(_player); }
             }
             _f4Down = down4;
         }
         catch (Exception e)
         {
             _inputUnavailable = true;
-            Plugin.Logger.LogWarning($"[Nav] Input System unavailable, O / F4 disabled: {e.Message}");
+            Plugin.Logger.LogWarning($"[Nav] Input System unavailable, F4 disabled: {e.Message}");
         }
     }
 

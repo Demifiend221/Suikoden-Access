@@ -221,3 +221,22 @@ Suikoden II (GSD2)
 - Seen in play (2027-01-01), both games: hits, misses, critical hits, counterattacks, Medicine, one attack spell or status spell and one healing spell, poison damage, effects starting and ending. Runes and most effects were given by a test plugin. UNTESTED in play: unites, covering, and the Suikoden II effects from food and late enemies (toasty, shrunk, rusty, countdown and so on).
 - Reaching a Suikoden I battle for a test: a prefix on `Event_c.SetEventMap` that swaps `eventComTMP` for 250, area, town, room, x, y (index 0) makes any door lead there; 250,0,3,1,25,59 is Magician's Island. Suikoden II: the world map outside Ryube. In a fight, `BattleBase.set_status` / `PM_DATA.StatusSet` cause effects. A second Harmony patch on the `BattleBase` checks was followed by a crash. The test plugin is not in the repository.
 - `Village_c.BLDAtariCheck` throws while a door is loading. That used to switch off the building walls for the whole session; it now rests for a second.
+
+### Descriptions of scenes, places and people (2027-01-01, tested in play in the opening of both games)
+- Code: `src/Core/SceneNarrator.cs`. Texts: `src/Suikoden1/suikoden1_scenes.txt` and `src/Suikoden2/suikoden2_scenes.txt`; the format is explained at the top of the second. Our own words only, no game text, nothing that gives the story away.
+- Scenes go by room and story flags, people by the number in the portrait's picture name (`fp_080`, `fp_gsd1_105`), so they work in any game language.
+- A scene often sets its own "done" flag in its first step. A flag set less than 4 seconds ago therefore does not rule the scene out.
+- A `place` without a room number holds for every room of the area. In towns use the outdoor room (`.0`), or it is told inside houses too.
+- What was told is kept in `BepInEx/config/SuikodenAccess.seen.txt` and cleared for a game when a new playthrough begins. It is one list per game, not per save.
+- Heard in play: S2 tent, camp, burning camp, forest path, Ryube; Jowy and Rowd. S1 palace; Kasim Hazil, Teo, Barbarossa, Windy. Everything later is UNTESTED in play.
+- The test driver's keys only reach the title screen if the game window got the focus when it started (`focus=True` in the log); otherwise start it again.
+
+### Opening movies (2027-01-01)
+- Code: `src/Core/MovieNarrator.cs`. Texts and times: `src/Core/movies.txt`; the full description is `docs/opening-movies.md`.
+- The film plays in `SoundManager.criMovie.player` (CriMana). `moviePath` is empty, so the film is recognised by its number of pictures: 3711 in Suikoden I, 4761 in Suikoden II, 30 a second. Time comes from `frameInfo.frameNo`.
+- The movie files are encrypted. They were left alone; the pictures were looked at in the running game.
+- The classic movies (`GS1_OP_CL`, `GS2_OP_CL`) have another length and no text yet. The log line `[Movies] film of N pictures` gives the number to add.
+
+### Shortcuts without Shift (2027-01-01)
+- The games' own keyboard map (in `globalgamemanagers.assets`): Cancel = Z, Shift, Escape; Triangle = C, Ctrl; Circle = X, Enter, Space; Square = V; Start and Select = Tab; WASD, arrows, 2 4 6 8 and the number pad are taken too, and B in minigames. Never use these in a mod shortcut.
+- The mod's keys: J and L previous and next target, K the target again, U and O previous and next category, P route, G walk there, T name the target, H where am I, R looks of the last speaker, F9 surroundings. The old Shift+J, L, K, P and M still work in both games; Shift+F9 is gone. F4 now also writes the Suikoden II walk dump that was on O.

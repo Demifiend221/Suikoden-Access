@@ -1581,13 +1581,22 @@ internal static partial class Gsd1Path
         Keys();
     }
 
+    private static bool _u, _o, _t, _g, _h;
+
     private static void Keys()
     {
         try
         {
             var kb = Keyboard.current;
             if (kb == null) return;
+            // The old Shift combinations still work, but the game takes Shift as Cancel (HotKey).
             bool shift = kb[Key.LeftShift].isPressed || kb[Key.RightShift].isPressed;
+            bool u = HotKey.Hit(kb, Key.U, ref _u), o = HotKey.Hit(kb, Key.O, ref _o), t = HotKey.Hit(kb, Key.T, ref _t),
+                 g = HotKey.Hit(kb, Key.G, ref _g), h = HotKey.Hit(kb, Key.H, ref _h);
+            if (u) CycleCategory(-1);
+            if (o) CycleCategory(1);
+            if (t) { RefreshTargets(); NameSelected(); }
+            if (g) { RefreshTargets(); ToggleWalk(); }
 
             bool j = kb[Key.J].isPressed;
             bool k = kb[Key.K].isPressed;
@@ -1618,7 +1627,8 @@ internal static partial class Gsd1Path
             // diary desk that saves the game, a bed) are indistinguishable inside
             // map_tatemono, which carries no interactable flag.
             bool m = kb[Key.M].isPressed;
-            if (m && !_m) { if (!shift) MarkHere(); else if (Gsd1World.On) SayWhere(); else Gsd1Place.Announce(); }
+            if (m && !_m && !shift) MarkHere();
+            if (h || m && !_m && shift) { if (Gsd1World.On) SayWhere(); else Gsd1Place.Announce(); }
             _m = m;
 
             // N — name the room the player is standing in, by ear. Separate from

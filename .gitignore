@@ -95,3 +95,7 @@ FrameWork.cs
 !/src/Suikoden2/suikoden2_rooms.txt
 !/src/Suikoden1/suikoden1_story.txt
 !/src/Suikoden2/suikoden2_story.txt
+# Our own descriptions of scenes, places and people.
+!/src/Core/movies.txt
+!/src/Suikoden1/suikoden1_scenes.txt
+!/src/Suikoden2/suikoden2_scenes.txt

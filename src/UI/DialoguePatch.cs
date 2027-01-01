@@ -68,7 +68,8 @@ internal static class Dlg
         // repeating themselves and is read in full.
         bool grew = _spokenBody != null && speaker == _spokenSpeaker &&
                     body.Length > _spokenBody.Length && body.StartsWith(_spokenBody, StringComparison.Ordinal);
-        Speech.Speak(grew ? body.Substring(_spokenBody.Length) : line, !grew);
+        bool described = !grew && SceneNarrator.BeforeLine(speaker);
+        Speech.Speak(grew ? body.Substring(_spokenBody.Length) : line, !grew && !described);
         _spokenBody = body;
         ControlCue.NoteDialogue();
         _spokenSpeaker = speaker;
@@ -314,6 +315,7 @@ internal static class UpdateTickPatch
     {
         if (!_gsd1HookTried) { _gsd1HookTried = true; Gsd1Choices.TryHook(); }
         if (__instance == null) return;
+        SceneNarrator.NoteWindow(__instance);
 
         float now = UnityEngine.Time.realtimeSinceStartup;
         Gsd1Choices.CheckTimeout(now);
