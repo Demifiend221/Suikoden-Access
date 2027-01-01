@@ -44,7 +44,7 @@ internal static class WindowReader
 
     public static void Tick()
     {
-        if (_failed || Gsd2Army.Active || Gsd1Army.Active || Time.realtimeSinceStartup < _next) return;
+        if (_failed || DiceReader.Active || Gsd2Army.Active || Gsd1Army.Active || Time.realtimeSinceStartup < _next) return;
         _next = Time.realtimeSinceStartup + Every;
         try { Look(); }
         catch (Exception e)
@@ -221,6 +221,13 @@ internal static class WindowReader
     }
 
     /// <summary>What the shopkeeper says.</summary>
+    /// <summary>The whole text of every window on screen, for screens that do their own talking.</summary>
+    internal static List<string> Texts()
+    {
+        if (_root == null) _root = GameObject.Find(Root)?.transform;
+        return _root == null ? new() : Read().Where(w => w.Rows.Count > 0).Select(w => string.Join(" ", w.Rows.Select(Words)).Trim()).ToList();
+    }
+
     private static string Message(List<Window> windows)
     {
         var w = windows.FindLast(x => (x.Talk || !string.IsNullOrEmpty(x.Speaker)) && x.Bar == null && x.Rows.Count > 0);

@@ -91,6 +91,7 @@ internal static class TitleProbe
         Gsd2Army.Tick();                // army battles, Suikoden II
         Gsd1Army.Tick();                // army battles, Suikoden I
         StarReader.Tick();              // the tablet of the 108 Stars
+        DiceReader.Tick();              // Chinchirorin
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
@@ -115,7 +116,7 @@ internal static class TitleProbe
         if (EnableNameEntry && !_nameEntry) _nameEntry = NameEntryReader.TryHook();
         if (EnableBattle    && !_battle)    _battle    = BattleReader.TryHook();
         if (EnableMainMenu  && !_mainMenu)  _mainMenu  = MainMenuReader.TryHook();
-        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2")) & StarReader.TryHook(new Harmony(PluginInfo.GUID + ".stars"));
+        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2")) & DiceReader.TryHook(new Harmony(PluginInfo.GUID + ".dice")) & StarReader.TryHook(new Harmony(PluginInfo.GUID + ".stars"));
 
         bool all = (!EnableLauncher || _launcher) && (!EnableConfig || _config)
                 && (!EnableTitleMenu || _titleMenu) && (!EnableGallery || _gallery)

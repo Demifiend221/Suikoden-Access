@@ -11,7 +11,7 @@ using UnityEngine;
 namespace SuikodenAccess;
 
 /// <summary>
-/// Describes the opening movies while they play. The words and their times are in
+/// Describes the movies of both games while they play, the openings and those in the story. The words and their times are in
 /// movies.txt; the film is recognised by its number of pictures, and its own picture
 /// counter keeps the descriptions in step with it. Lines queue, nothing is cut off.
 /// </summary>
@@ -23,7 +23,8 @@ internal static class MovieNarrator
     private const double LateSeconds = 5;                // joining a film half way: what is long past stays unsaid
 
     private static readonly Dictionary<uint, List<(double At, string Text)>> _films = new();
-    private static bool _loaded, _broken;
+    private static readonly HashSet<uint> _once = new(), _told = new();   // rune spells: described the first time only
+    private static bool _loaded, _broken, _silent;
     private static float _nextPoll, _nextSearch, _talkingUntil;
     private static SoundManager _sound;
     private static uint _film;
@@ -62,6 +63,7 @@ internal static class MovieNarrator
         {
             _film = film;
             _next = 0;
+            _silent = _once.Contains(film) && !_told.Add(film);
             _talkingUntil = 0;
             Plugin.Logger.LogInfo($"[Movies] film of {film} pictures");
         }
@@ -69,7 +71,7 @@ internal static class MovieNarrator
         if (!_films.TryGetValue(film, out var lines)) return;
         for (; _next < lines.Count && lines[_next].At <= at; _next++)
         {
-            if (!Movies.Value || at - lines[_next].At > LateSeconds) continue;
+            if (!Movies.Value || _silent || at - lines[_next].At > LateSeconds) continue;
             string text = lines[_next].Text;
             Speech.SpeakAsIs(text, false);
             _talkingUntil = Math.Max(now, _talkingUntil) + text.Length / 14f;
@@ -80,7 +82,6 @@ internal static class MovieNarrator
     {
         film = 0;
         at = 0;
-        if (Gsd1Nav.Live || NavProbe.Live) return false;
         if (_sound == null)
         {
             if (now < _nextSearch) return false;
@@ -111,9 +112,13 @@ internal static class MovieNarrator
             if (line.Length == 0 || line[0] == '#') continue;
             if (line.StartsWith("movie ", StringComparison.Ordinal))
             {
-                _films[uint.Parse(line.Substring(6).Trim())] = lines = new();
+                var words = line.Split(' ');
+                uint pictures = uint.Parse(words[1]);
+                _films[pictures] = lines = new();
+                if (words.Length > 2) _once.Add(pictures);
                 continue;
             }
+            if (line.StartsWith("also ", StringComparison.Ordinal)) { _films[uint.Parse(line.Substring(5))] = lines; continue; }
             int eq = line.IndexOf('=');
             lines?.Add((double.Parse(line.Substring(0, eq).Trim(), CultureInfo.InvariantCulture), line.Substring(eq + 1).Trim()));
         }

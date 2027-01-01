@@ -1,5 +1,6 @@
-# What the opening movies show, in our own words, spoken while they play.
+# What the movies show, in our own words, spoken while they play.
 # "movie" gives the number of pictures in the film, which is how it is recognised.
+# "once" after it means: described the first time only.
 # Then: seconds from its start = text. Lines queue, so about 14 letters fit in a second.
 
 # Suikoden I
@@ -38,6 +39,7 @@ movie 3711
 
 # Suikoden II
 movie 4761
+also 2381
 3 = A burst of fire: Konami presents. More flames uncover the title, Suikoden 2, on a rough wall of rock.
 10.5 = Ancient paintings cover the rock: a sun with a face, a crescent moon, a sword and a shield.
 16.8 = Riou: short brown hair, a golden circlet, eyes closed.
@@ -68,3 +70,79 @@ movie 4761
 139 = Viktor and Flik rush over a green hill.
 145.5 = Above a lake and a castle: Nanami, then Jowy with his staff.
 150 = The two signs join in light. Riou stands ready, a tonfa in each hand. White.
+
+# Suikoden II, films during the story. None gives away more than its pictures do.
+# Flames over a village, Highland soldiers
+movie 547
+1.5 = Flames spread in the dark.
+4.5 = A blue and grey Highland banner hangs in the fire.
+6 = Soldiers in helmets march out of the flames, swords drawn.
+8.5 = By firelight, the shadows of fleeing people on a stone wall. Bodies lie below.
+12.5 = A soldier points the way. Another raises a shining sword.
+
+# A burning house seen from the forest
+movie 533
+1.5 = Running through a dark forest, trees lit red by a fire.
+7 = Black figures flee between the trunks with bundles on their backs. One stops and looks back.
+13 = At the end of the path, a large wooden house is burning.
+
+# The organ
+movie 782
+1.5 = A dark stone hall. In a window of coloured glass, two figures in purple embrace.
+6 = Below it crouch two stone gargoyles, above the silver pipes of a great organ.
+15 = Somebody in a long dark cloak sits playing at the keys.
+20 = He turns his head: a pale old face, a red glowing eye, fangs bared in a smile.
+
+# The wolf over the city
+movie 1289
+1.5 = Dark clouds gather in a blue sky.
+6 = Below, a green plain and a city on a cliff behind long walls.
+10 = A blue and black mass bursts out of the city and grows into a towering pillar.
+17 = Blue sparks rain upwards, and the pillar takes shape.
+24.5 = It is a gigantic wolf of blue light. It throws back its head, jaws wide, and howls over the city.
+31 = A second head rises beside the first.
+
+# One flag for another
+movie 500
+1.5 = The white wolf beast on a blue and white Highland banner. Sparks fly past.
+4 = Fire eats the banner, until nothing is left of it.
+9 = Blue sky. Dark red flags with a white crest wave in the sun.
+
+# A stone giant wakes
+movie 329
+1.5 = A spark in a dark cave. The ground cracks open, glowing with lava.
+6 = Out of the fire climbs a giant made of boulders, with burning eyes.
+
+# The beast of the last battle
+movie 637
+1.5 = A golden crest of a beast's head blazes up in the dark, falls and goes out.
+5 = A small violet ball of light floats into a hall with candles.
+7.5 = Blue fire pours from it and fills the hall.
+12 = In the fire something takes shape: white wings, huge claws.
+16 = Two white wolf heads with yellow eyes roar.
+17.6 = The picture breaks like glass and is sucked into a red star.
+
+# Two rune spells. Told the first time only, as they can be cast again and again.
+movie 340 once
+1.5 = Violet portals open in the dark. Dozens of black swords with a red glow slide out of them, and fly off into a white flash.
+movie 249 once
+1.5 = A white galaxy turns, and takes the shape of a shining shield. Green light bursts out.
+
+# Suikoden I, the classic opening. Its words on the screen are Japanese.
+movie 1690
+6 = Black screen. Konami presents, in big stone letters.
+10 = The title, Genso Suikoden, in blue, with rings running over it like water.
+16.5 = A glass ball in the dark. Inside it turns a small red reaper with a scythe: the Soul Eater rune.
+20 = Words below it ask whether fate is not already decided.
+25 = Round windows of blue stained glass, in a hall with violet curtains. A glass pyramid turns in the air.
+32 = Scenes from the game float there like carpets: soldiers on a cliff path, then three travellers who meet a crowd of bandits.
+45 = The ground tears away and becomes an island of rock in a violet sky.
+50 = On it, an army battle: the Empire's 12,000 men before a castle, and magic against magic.
+60 = A dark circle swallows a monster in front of the hero.
+64.5 = Flames, and behind them Leknaat, the seer, in a blue hood. She holds the glass ball in both hands.
+69 = In the ball: the hero before the Emperor's throne.
+76.5 = The hero alone between two lines of soldiers, then a duel.
+85 = The rune in the ball again, and new words: however powerless you feel, nobody is without meaning.
+94.5 = Painted portraits wave like flags, one after the other: companions to come.
+99 = The hero, Gremio and Ted climb a red cliff above a wide lake with towers of rock, and look out.
+105 = The title, Genso Suikoden, and white light.

@@ -64,7 +64,7 @@ public class Plugin : BasePlugin
             "Describe people before their first line. R repeats the last speaker's looks.");
 
         MovieNarrator.Movies = Config.Bind("Descriptions", "Movies", true,
-            "Describe the opening movies while they play.");
+            "Describe the movies while they play.");
 
         Speech.Initialize();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => { Sounds.Close(); Speech.Shutdown(); };
