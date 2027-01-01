@@ -1,6 +1,6 @@
 # Progress and what is left
 
-State on 1 January 2027, version 0.1.0. There is no release yet; the mod is built from source.
+State on 2 January 2027, version 0.1.0. There is no release yet; the mod is built from source.
 
 "Heard in play" means it was run in the game and the spoken lines were checked. "Written" means the code is there but nobody has met it in the game yet.
 
@@ -24,6 +24,18 @@ State on 1 January 2027, version 0.1.0. There is no release yet; the mod is buil
 - Normal battles: turns, enemies, attacks, damage, misses, critical hits, counterattacks, items, spells, healing, common status effects, defeats, health after a round, experience.
 - Shortcuts on keys that the games do not use themselves.
 
+## Done and heard in prepared tests
+
+These screens come later than anybody has played with the mod, so they were started by hand in the running game. The spoken lines were checked there, but not in the real story.
+
+- Duels in both games: the opponent's line, the choices, each blow, both healths.
+- Army battles. Suikoden I: orders, teams, what was found out, each clash, the outcome (the first battle). Suikoden II: the field, units, orders, odds, both sides' turns (two battles).
+- The tablet of the 108 Stars in both games, and each person's page with F2.
+- Taking people out of the party in Suikoden II.
+- The dice game in both games: stake, throws and the opponent's words.
+- Descriptions of the story films of Suikoden II.
+- In ordinary play: changeable keys, shorter speech, three ways to give directions, the guiding sound, and the optional tour of a map.
+
 ## Written, still to be tried in play
 
 - [ ] Most menus from the original Suikoden Access: settings, save and load, name entry, equipment, runes, formation, status.
@@ -34,20 +46,19 @@ State on 1 January 2027, version 0.1.0. There is no release yet; the mod is buil
 - [ ] Boxes to push in Suikoden II.
 - [ ] Story steps, exits, scene descriptions and portraits after the opening hours of both games.
 - [ ] Some exits that were recovered from the game's scripts; the list is in [NOTES.md](NOTES.md).
+- [ ] Putting a party together in Suikoden I, and adding people in Suikoden II.
+- [ ] In army battles: a team that is wiped out, thieves, merchants and dragons in Suikoden I; the direction of a rune and the unit keys J, L and G in Suikoden II; all later battles.
+- [ ] The last duel of Suikoden I.
+- [ ] The sound for the best moment to throw the dice, by ear.
+- [ ] The descriptions of the classic opening movies.
+- [ ] The classic graphics, with all of the above.
 
 ## Not done yet
 
-In the order they are planned:
-
-1. [ ] Duels: the opponent's lines, your three choices, and both health bars.
-2. [ ] Army battles: charge, bow and magic in Suikoden I, the map with units in Suikoden II.
-3. [ ] The 108 Stars: who has joined and who is missing, the castle's facilities, and putting a party together.
-4. [ ] Descriptions for the classic versions of the opening movies, and for the movies and endings later in the games.
-5. [ ] Keys you can change in the settings file. They are fixed at the moment.
-6. [ ] Choices for how much is spoken and how directions are given, and a sound that leads to the selected target.
-7. [ ] Exploring a whole map by itself, as an option that is off by default.
-8. [ ] Minigames, as far as they make sense: dice, cooking, fishing, climbing and the others.
-9. [ ] A first release with a ready-made download and a player's guide.
+1. [ ] Play through the later parts of both games. This is the biggest gap: see the two lists above.
+2. [ ] The castle's facilities (elevator, bath, farm and so on) as they are met in play.
+3. [ ] The other minigames. Suikoden I: coin and cup game, card matching, the melody and sound games. Suikoden II: cooking, fishing, hitting moles, wood cutting, dancing, climbing.
+4. [ ] The first release. The guide and a script that packs the download are ready; nothing has been published.
 
 ## Known limits
 

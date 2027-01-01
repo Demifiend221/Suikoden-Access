@@ -99,3 +99,6 @@ FrameWork.cs
 !/src/Core/movies.txt
 !/src/Suikoden1/suikoden1_scenes.txt
 !/src/Suikoden2/suikoden2_scenes.txt
+
+# Packed by tools/pack.ps1
+dist/

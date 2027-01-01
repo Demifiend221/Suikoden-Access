@@ -23,7 +23,9 @@ Working in play tests of both games:
 - descriptions of scenes, places and people, in our own words
 - sounds for walls and nearby things, and a chime when you can move again
 
-Only the opening hours of each game have been played with the mod. Duels, army battles, the 108 Stars and the minigames are not done.
+Only the opening hours of each game have been played with the mod. Duels, army battles, the tablet of the 108 Stars and the dice game are read too, but were only tried in prepared tests, not in the story. The other minigames are not done.
+
+How to play with the mod: [Player's guide](docs/GUIDE.md).
 
 ## Keys
 
@@ -34,19 +36,21 @@ Only the opening hours of each game have been played with the mod. Duels, army b
 | U and O | previous and next kind of target |
 | P | tell the route to the target |
 | G | walk there by itself; any movement key stops it |
+| Y | a guiding sound to the target, on or off |
+| E | visit everything on the map; off until you allow it in the settings |
 | I | what is nearby |
 | H | where am I |
 | T | give the target your own name |
 | N | name the room you are in (Suikoden I) |
 | M | mark the spot you stand on as a target (Suikoden I) |
 | R | what the last speaker looks like |
-| F2 | read the pause sub-menu, the shop row and your potch, or everyone's health in battle |
+| F2 | read the whole page: pause menu, shop row and potch, a person, or how a battle, duel or dice game stands |
 | F3 | exploration sounds off or on |
 | F9 | describe the surroundings again |
 | F10 | all descriptions off or on |
 | Tab twice | skip the opening movie (the game's own key) |
 
-The settings are in `BepInEx/config/suikoden.accessibility.prism.cfg`, which appears after the first start.
+Every key can be changed. The settings are in `BepInEx/config/suikoden.accessibility.prism.cfg`, which appears after the first start.
 
 The original project's own status and key list are in [docs/original/README.md](docs/original/README.md). Files it mentions in the project root are now under `src/`.
 

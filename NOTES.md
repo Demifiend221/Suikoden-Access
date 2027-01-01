@@ -235,8 +235,20 @@ Suikoden II (GSD2)
 - Code: `src/Core/MovieNarrator.cs`. Texts and times: `src/Core/movies.txt`; the full description is `docs/opening-movies.md`.
 - The film plays in `SoundManager.criMovie.player` (CriMana). `moviePath` is empty, so the film is recognised by its number of pictures: 3711 in Suikoden I, 4761 in Suikoden II, 30 a second. Time comes from `frameInfo.frameNo`.
 - The movie files are encrypted. They were left alone; the pictures were looked at in the running game.
-- The classic movies (`GS1_OP_CL`, `GS2_OP_CL`) have another length and no text yet. The log line `[Movies] film of N pictures` gives the number to add.
+- The classic movies are 1690 (`GS1_OP_CL`) and 2381 pictures (`GS2_OP_CL`, the same film as the HD one: `also 2381`). The story films of Suikoden II (`DEMO1` to `DEMO6`, `BOSS1`, `BOSS2`) and two rune spells (`once`: described one time per session) have text too. For any other film the log line `[Movies] film of N pictures` gives the number to add.
 
 ### Shortcuts without Shift (2027-01-01)
 - The games' own keyboard map (in `globalgamemanagers.assets`): Cancel = Z, Shift, Escape; Triangle = C, Ctrl; Circle = X, Enter, Space; Square = V; Start and Select = Tab; WASD, arrows, 2 4 6 8 and the number pad are taken too, and B in minigames. Never use these in a mod shortcut.
 - The mod's keys: J and L previous and next target, K the target again, U and O previous and next category, P route, G walk there, T name the target, H where am I, R looks of the last speaker, F9 surroundings. The old Shift+J, L, K, P and M still work in both games; Shift+F9 is gone. F4 now also writes the Suikoden II walk dump that was on O.
+
+### Duels, army battles, stars, dice (2027-01-02, started by hand in the running game, not met in the story)
+- Duels: `src/UI/DuelReader.cs`. Army battles: `Gsd1Army.cs`, `Gsd2Army.cs`. Tablet and person pages: `src/UI/StarReader.cs`, `MenuDetailReader.cs`.
+- Dice: `src/UI/DiceReader.cs`. Suikoden II: `EventOverlayClass.ch_main`, hooked; step 4 stake, 5 throw. In `dice_val` each hex digit is a die, 15 is out of the bowl; player 0 is the opponent. The digit cursor of the stake exists only as `cpos.vx` (184 hundreds, 179 thousands).
+- Suikoden I: `TurugaiFunc_c`, read from `GlobalWork.turugai_func_c` without a hook. `btc.bstep`: 1 stake, 5 throw, 6 dice lie, 7 paying out coin by coin; steps 0, 2, 8, 9, 11, 12 ask yes or no with `wketa` 1 = yes. Side 1 is the opponent there, the other way round from Suikoden II. `deme` counts from 0. The needle `metr.sx` swings between about 0x75 and 0xCB, best at 0x90 to 0xB0. The opponent's words stand in a `Q_window_c` window, which the dialogue reader does not see.
+- The hooks on the `_duel` line of `TitleProbe` are tried again together until all return true. So each must return true after its one try, or the others get patched again and again.
+- `NavProbe.Live` is also true during scenes and movies.
+
+### Keys, directions, guiding sound, map tour (2027-01-02, tried in play in both games)
+- `src/Core/HotKey.cs` holds every key. Code names a key by its standard; `[Keys]` in the settings replaces it. New shortcuts must be added to that table.
+- `src/Core/Directions.cs` words every direction. `src/Core/Guide.cs` has the guiding sound (Y) and the map tour (E); both ask `Gsd1Path` or `Gsd2Path` for the next leg.
+- A download is packed with `tools/pack.ps1` into `dist/`, which is ignored by git.

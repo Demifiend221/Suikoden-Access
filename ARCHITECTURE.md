@@ -154,6 +154,11 @@ All source is flat in the repository root, in one namespace, `SuikodenAccess`.
 | [`MainMenuReader.cs`](src/UI/MainMenuReader.cs) | the in-game pause menu: command column and party rows |
 | [`LoadAnnouncer.cs`](src/UI/LoadAnnouncer.cs) | "Now loading", and suppression of the stray help line written while a save loads |
 | [`Gsd1TextInput.cs`](src/UI/Gsd1TextInput.cs) | audio text entry used by `Shift+K` / `N` in **both** games, plus the movement block while typing. The name is historical |
+| [`HotKey.cs`](src/Core/HotKey.cs) | the table of all keys and the `[Keys]` settings |
+| [`Directions.cs`](src/Core/Directions.cs), [`Guide.cs`](src/Core/Guide.cs) | wording of directions; guiding sound and map tour |
+| [`MovieNarrator.cs`](src/Core/MovieNarrator.cs) | descriptions of films, from `movies.txt` |
+| [`DuelReader.cs`](src/UI/DuelReader.cs), [`DiceReader.cs`](src/UI/DiceReader.cs), [`StarReader.cs`](src/UI/StarReader.cs) | duels, the dice game, the tablet of the 108 Stars, for both games |
+| [`Gsd1Army.cs`](src/Suikoden1/Gsd1Army.cs), [`Gsd2Army.cs`](src/Suikoden2/Gsd2Army.cs) | army battles, one per game as they have nothing in common |
 
 ### Suikoden I field navigation
 
