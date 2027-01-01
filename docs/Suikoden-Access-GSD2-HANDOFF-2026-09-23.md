@@ -1,9 +1,10 @@
 # Suikoden Access — Suikoden 2 navigation handoff, 2026-09-23
 
-> **Current reference.** The project is shelved at v72 and unmaintained; start
-> with [`HANDOVER.md`](../HANDOVER.md) in the repository root. File names below
+> **Older development note.** Written for the original Suikoden Access by
+> Artemis626, up to v72. This fork is being worked on again: start with
+> [`PROGRESS.md`](../PROGRESS.md) and [`NOTES.md`](../NOTES.md). File names below
 > are as they were when this was written: the docs now live in `docs/`, and
-> `PROJECT-STATUS.md` became `HANDOVER.md`.
+> `PROJECT-STATUS.md` became [`HANDOVER.md`](original/HANDOVER.md).
 
 **Supersedes `Suikoden-Access-GSD2-HANDOFF-2026-09-19.md`.** Plugin version:
 **v64** (written at v63; §10 records what changed the same day). Companions

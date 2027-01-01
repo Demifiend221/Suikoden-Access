@@ -4,6 +4,12 @@ A screen-reader accessibility mod for *Suikoden I & II HD Remaster* on PC, speak
 
 This is a fork of [Suikoden Access](https://github.com/Artemis626/Suikoden-Access) by Artemis626, who made the foundation it stands on. See [CREDITS.md](CREDITS.md).
 
+## Please read first
+
+I am new to making accessibility mods. All of the code here is vibe coded, which means an AI writes it from my requests. I test the results to the best of my ability, but I can't catch everything.
+
+So please don't expect too much yet. There will be bugs and missing parts, and the project will grow slowly.
+
 ## Status
 
 Early development. There is no release yet. [PROGRESS.md](PROGRESS.md) lists what works, what still needs testing and what is left to do.
