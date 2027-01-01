@@ -72,7 +72,7 @@ internal static class TitleProbe
         catch (Exception e) { Plugin.Logger.LogWarning($"[TitleProbe] heartbeat NOT installed ({e.Message})."); }
     }
 
-    private static bool _launcher, _config, _titleMenu, _gallery, _dialog, _saveLoad, _nameEntry, _battle, _mainMenu;
+    private static bool _launcher, _config, _titleMenu, _gallery, _dialog, _saveLoad, _nameEntry, _battle, _mainMenu, _duel;
     private static bool _hookingDone;
     private static float _nextTry;
     private static int _tries;
@@ -87,6 +87,7 @@ internal static class TitleProbe
         ConfigReader.Tick();            // per-frame settle for the settings readout
         WindowReader.Tick();            // shops and other facilities
         BattleNarrator.Tick();          // damage, results
+        DuelReader.Tick();              // one against one
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
@@ -110,12 +111,13 @@ internal static class TitleProbe
         if (EnableNameEntry && !_nameEntry) _nameEntry = NameEntryReader.TryHook();
         if (EnableBattle    && !_battle)    _battle    = BattleReader.TryHook();
         if (EnableMainMenu  && !_mainMenu)  _mainMenu  = MainMenuReader.TryHook();
+        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel"));
 
         bool all = (!EnableLauncher || _launcher) && (!EnableConfig || _config)
                 && (!EnableTitleMenu || _titleMenu) && (!EnableGallery || _gallery)
                 && (!EnableDialog || _dialog) && (!EnableSaveLoad || _saveLoad)
                 && (!EnableNameEntry || _nameEntry) && (!EnableBattle || _battle)
-                && (!EnableMainMenu || _mainMenu);
+                && (!EnableMainMenu || _mainMenu) && (!EnableBattle || _duel);
 
         if (all || ++_tries >= 60)
         {
@@ -295,6 +297,7 @@ internal static class Narration
     }
 
     private static string _pendLabel;
+    private static bool _pendQueue;      // behind what is being said, not instead of it
     private static float _pendLabelAt;
     private static string _desc;
     private static float _descAt = -999f;
@@ -324,9 +327,10 @@ internal static class Narration
     public static bool AwaitingLabel => _pendLabel != null;
 
     /// <summary>Speak an item and its description as ONE utterance.</summary>
-    public static void LabelWithDescription(string s)
+    public static void LabelWithDescription(string s, bool queue = false)
     {
         if (string.IsNullOrWhiteSpace(s)) return;
+        _pendQueue = queue;
         _pendLabel = s.Trim();
         _pendLabelAt = Time.realtimeSinceStartup + 0.2f;
         if (!_descSpoken && Time.realtimeSinceStartup - _descAt < 1.5f) FlushLabel();
@@ -339,7 +343,11 @@ internal static class Narration
         if (useDesc) _descSpoken = true;
         // An item's own description panel is more use than the general help line.
         var detail = MenuDetailReader.DescriptionFor(l) ?? (useDesc ? _desc : null);
-        Label(detail != null ? l + ". " + detail : l);
+        l = detail != null ? l + ". " + detail : l;
+        if (!_pendQueue) { Label(l); return; }
+        _pendQueue = false;
+        _lastLabel = Time.realtimeSinceStartup;
+        Speech.Speak(l, false);
     }
 
     public static void Tick()

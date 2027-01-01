@@ -71,6 +71,7 @@ internal static class Dlg
         bool described = !grew && SceneNarrator.BeforeLine(speaker);
         Speech.Speak(grew ? body.Substring(_spokenBody.Length) : line, !grew && !described);
         _spokenBody = body;
+        DuelReader.Heard(body);
         ControlCue.NoteDialogue();
         _spokenSpeaker = speaker;
 
