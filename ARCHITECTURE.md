@@ -8,7 +8,7 @@
 > and `Core/HotKey.cs`. The state of the work is in [PROGRESS.md](PROGRESS.md).
 
 How the code is put together, for someone opening it for the first time. For
-the project's status and what to do next, read [`HANDOVER.md`](HANDOVER.md).
+the project's status and what to do next, read [`HANDOVER.md`](docs/original/HANDOVER.md).
 For the reasoning behind each subsystem, read the matching doc in [`docs/`](docs/).
 
 ---
@@ -52,7 +52,7 @@ The mod works in two ways:
 
 ## 2. Boot sequence
 
-1. **`Plugin.Load()`** ([`Plugin.cs`](Plugin.cs)) runs once when BepInEx loads
+1. **`Plugin.Load()`** ([`Plugin.cs`](src/Core/Plugin.cs)) runs once when BepInEx loads
    the plugin.
    - Installs a native-library resolver, so `nvdaControllerClient.dll` is
      found next to the plugin DLL.
@@ -61,12 +61,12 @@ The mod works in two ways:
      attribute **one class at a time**, so a single broken patch costs one
      feature instead of the whole mod. Only two classes use attributes:
      `TmpSetTextPatch` and `UpdateTickPatch`, both in
-     [`DialoguePatch.cs`](DialoguePatch.cs).
+     [`DialoguePatch.cs`](src/UI/DialoguePatch.cs).
    - Speaks "Suikoden Access loaded", the audible heartbeat.
    - `TitleProbe.Install()`: creates a hidden, persistent `GameObject` with
      the `TitleProbeHeartbeat` MonoBehaviour, whose `Update()` calls
      `TitleProbe.Tick()` every frame.
-2. **`TitleProbe.Tick()`** ([`TitleProbe.cs`](TitleProbe.cs)) is the main loop.
+2. **`TitleProbe.Tick()`** ([`TitleProbe.cs`](src/UI/TitleProbe.cs)) is the main loop.
    Every frame it runs the readers that need settling time, then
    `NavProbe.Tick()`. About once a second, for up to 60 seconds, it calls each
    reader's `TryHook()` until it succeeds. Many UI classes do not exist until
@@ -85,7 +85,7 @@ to the other without restarting. Below the UI layer they are **two unrelated
 codebases** (two separate PlayStation ports): different classes, coordinates
 and collision. Nothing found in one can be assumed to exist in the other.
 
-- `Gsd.RunningGameName()` ([`TitleProbe.cs`](TitleProbe.cs)) answers
+- `Gsd.RunningGameName()` ([`TitleProbe.cs`](src/UI/TitleProbe.cs)) answers
   "Suikoden One" / "Suikoden II" / null from several signals in order of
   certainty: the live field controller first, then each game's chapter
   manager, which exists earlier. Every decision is logged with its trace.
@@ -129,11 +129,11 @@ and [`docs/Suikoden-Access-STATUS-2.md`](docs/Suikoden-Access-STATUS-2.md) §4.
 
 ## 5. Speech
 
-[`Speech.cs`](Speech.cs): `Speech.Speak(text, interrupt)` tries NVDA through
+[`Speech.cs`](src/Core/Speech.cs): `Speech.Speak(text, interrupt)` tries NVDA through
 the native controller client, and uses `System.Speech` (SAPI) when NVDA is not
 running. It never throws.
 
-`Narration` ([`TitleProbe.cs`](TitleProbe.cs)) sits on top and decides
+`Narration` ([`TitleProbe.cs`](src/UI/TitleProbe.cs)) sits on top and decides
 *when*: a label interrupts, a description that follows it within a moment is
 queued behind it rather than cutting it off, and `LabelAfter` delays a line
 that would otherwise be lost under a screen change. Readers collect data;
@@ -147,36 +147,36 @@ All source is flat in the repository root, in one namespace, `SuikodenAccess`.
 
 | File | What it holds |
 |---|---|
-| [`Plugin.cs`](Plugin.cs) | BepInEx entry point, tolerant patching, NVDA DLL resolver |
-| [`Speech.cs`](Speech.cs) | NVDA + SAPI output |
-| [`DialoguePatch.cs`](DialoguePatch.cs) | `Dlg` (dialogue lines with speaker), `ChoiceReader` (Suikoden II choices), `Gsd1Choices` (Suikoden I choices, from its event interpreter), the two attribute patches |
-| [`TitleProbe.cs`](TitleProbe.cs) | **despite the name, the shared UI hub.** `TitleProbe` (version, main loop, hook retry), `UiText` (reading text out of UI objects, cached reflection), `Narration`, `Gsd` (type lookup across all interop assemblies, game detection), and the readers: `LauncherReader`, `ConfigReader`, `TitleMenuReader`, `GalleryReader`, `DialogReader` (yes/no boxes), `SaveLoadReader`, `NameEntryReader`, `BattleReader`, `DescriptionReader` |
-| [`MainMenuReader.cs`](MainMenuReader.cs) | the in-game pause menu: command column and party rows |
-| [`LoadAnnouncer.cs`](LoadAnnouncer.cs) | "Now loading", and suppression of the stray help line written while a save loads |
-| [`Gsd1TextInput.cs`](Gsd1TextInput.cs) | audio text entry used by `Shift+K` / `N` in **both** games, plus the movement block while typing. The name is historical |
+| [`Plugin.cs`](src/Core/Plugin.cs) | BepInEx entry point, tolerant patching, NVDA DLL resolver |
+| [`Speech.cs`](src/Core/Speech.cs) | NVDA + SAPI output |
+| [`DialoguePatch.cs`](src/UI/DialoguePatch.cs) | `Dlg` (dialogue lines with speaker), `ChoiceReader` (Suikoden II choices), `Gsd1Choices` (Suikoden I choices, from its event interpreter), the two attribute patches |
+| [`TitleProbe.cs`](src/UI/TitleProbe.cs) | **despite the name, the shared UI hub.** `TitleProbe` (version, main loop, hook retry), `UiText` (reading text out of UI objects, cached reflection), `Narration`, `Gsd` (type lookup across all interop assemblies, game detection), and the readers: `LauncherReader`, `ConfigReader`, `TitleMenuReader`, `GalleryReader`, `DialogReader` (yes/no boxes), `SaveLoadReader`, `NameEntryReader`, `BattleReader`, `DescriptionReader` |
+| [`MainMenuReader.cs`](src/UI/MainMenuReader.cs) | the in-game pause menu: command column and party rows |
+| [`LoadAnnouncer.cs`](src/UI/LoadAnnouncer.cs) | "Now loading", and suppression of the stray help line written while a save loads |
+| [`Gsd1TextInput.cs`](src/UI/Gsd1TextInput.cs) | audio text entry used by `Shift+K` / `N` in **both** games, plus the movement block while typing. The name is historical |
 
 ### Suikoden I field navigation
 
 | File | What it holds |
 |---|---|
-| [`Gsd1Nav.cs`](Gsd1Nav.cs) | the `Village_c` hook, position tracking, `F6` / `F11` / `F12` diagnostics |
-| [`Gsd1Path.cs`](Gsd1Path.cs) | **the main Suikoden I file**: targets, categories, keys, A\* over `GNDAtariCheck` + `BLDAtariCheck` |
-| [`Gsd1Events.cs`](Gsd1Events.cs) | decoder for the map's event scripts: exits with destinations, triggers, interactable objects, shop kinds |
-| [`Gsd1Names.cs`](Gsd1Names.cs) | player-typed NPC names, the game's own name table (`Gsd1GameNames`), and `MapKey` (the per-room id every store uses) |
-| [`Gsd1Place.cs`](Gsd1Place.cs) | place names: the arrival-banner capture, the places file, `Shift+M`, `N` |
-| [`Gsd1Exits.cs`](Gsd1Exits.cs) | learned transitions (the fallback from before exits were read from data) |
-| [`Gsd1Marks.cs`](Gsd1Marks.cs) | player-marked tiles (`M`) |
-| [`Gsd1Probe.cs`](Gsd1Probe.cs) | read-only dumps: `F5` names, `F7` on-screen UI labels, `F8` map data |
+| [`Gsd1Nav.cs`](src/Suikoden1/Gsd1Nav.cs) | the `Village_c` hook, position tracking, `F6` / `F11` / `F12` diagnostics |
+| [`Gsd1Path.cs`](src/Suikoden1/Gsd1Path.cs) | **the main Suikoden I file**: targets, categories, keys, A\* over `GNDAtariCheck` + `BLDAtariCheck` |
+| [`Gsd1Events.cs`](src/Suikoden1/Gsd1Events.cs) | decoder for the map's event scripts: exits with destinations, triggers, interactable objects, shop kinds |
+| [`Gsd1Names.cs`](src/Suikoden1/Gsd1Names.cs) | player-typed NPC names, the game's own name table (`Gsd1GameNames`), and `MapKey` (the per-room id every store uses) |
+| [`Gsd1Place.cs`](src/Suikoden1/Gsd1Place.cs) | place names: the arrival-banner capture, the places file, `Shift+M`, `N` |
+| [`Gsd1Exits.cs`](src/Suikoden1/Gsd1Exits.cs) | learned transitions (the fallback from before exits were read from data) |
+| [`Gsd1Marks.cs`](src/Suikoden1/Gsd1Marks.cs) | player-marked tiles (`M`) |
+| [`Gsd1Probe.cs`](src/Suikoden1/Gsd1Probe.cs) | read-only dumps: `F5` names, `F7` on-screen UI labels, `F8` map data |
 
 ### Suikoden II field navigation
 
 | File | What it holds |
 |---|---|
-| [`NavProbe.cs`](NavProbe.cs) | the `EVENTCON` hook (capture + freeze-while-typing prefix), dispatches the Suikoden II ticks and keys |
-| [`Gsd2Path.cs`](Gsd2Path.cs) | **the main Suikoden II file**: targets, keys, collision (terrain from `EventMapAtariCheckFunc1`, building masks, people), 8-way A\* |
-| [`Gsd2Names.cs`](Gsd2Names.cs) | player-typed NPC names for Suikoden II |
-| [`Gsd2Walk.cs`](Gsd2Walk.cs) | ground-truth recorder (`O`): where the player walked and was refused. The referee for any new collision rule |
-| [`Gsd2Npc.cs`](Gsd2Npc.cs) | `F4` research dump of everything the game knows about a map's people, for the name-source research. **Writes game text: local only** |
+| [`NavProbe.cs`](src/Suikoden2/NavProbe.cs) | the `EVENTCON` hook (capture + freeze-while-typing prefix), dispatches the Suikoden II ticks and keys |
+| [`Gsd2Path.cs`](src/Suikoden2/Gsd2Path.cs) | **the main Suikoden II file**: targets, keys, collision (terrain from `EventMapAtariCheckFunc1`, building masks, people), 8-way A\* |
+| [`Gsd2Names.cs`](src/Suikoden2/Gsd2Names.cs) | player-typed NPC names for Suikoden II |
+| [`Gsd2Walk.cs`](src/Suikoden2/Gsd2Walk.cs) | ground-truth recorder (`O`): where the player walked and was refused. The referee for any new collision rule |
+| [`Gsd2Npc.cs`](src/Suikoden2/Gsd2Npc.cs) | `F4` research dump of everything the game knows about a map's people, for the name-source research. **Writes game text: local only** |
 | [`tools/gsd2_score.py`](tools/gsd2_score.py) | offline scorer: tests a collision hypothesis against `O` dumps |
 
 ## 7. Data files

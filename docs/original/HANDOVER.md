@@ -9,9 +9,9 @@ anyone.
 Read in this order:
 
 1. this file: where things stand and what to do next
-2. [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code is organised
-3. [`LEGAL.md`](LEGAL.md): what must never be committed
-4. the doc in [`docs/`](docs/) for the subsystem you are about to touch (see §6)
+2. [`ARCHITECTURE.md`](../../ARCHITECTURE.md): how the code is organised
+3. [`LEGAL.md`](../../LEGAL.md): what must never be committed
+4. the doc in [`docs/`](../) for the subsystem you are about to touch (see §6)
 
 ---
 
@@ -52,7 +52,7 @@ building anything new, run one session and check:
    targets, whose turn it is, and the end-of-battle box.
 
 Details of what changed in each of those builds:
-[`docs/Suikoden-Access-GSD2-HANDOFF-2026-09-23.md`](docs/Suikoden-Access-GSD2-HANDOFF-2026-09-23.md) §17–§18.
+[`docs/Suikoden-Access-GSD2-HANDOFF-2026-09-23.md`](../Suikoden-Access-GSD2-HANDOFF-2026-09-23.md) §17–§18.
 
 ## 2. Setting up
 
@@ -107,7 +107,7 @@ In rough order of value to a player. Each item names where the groundwork is.
    interop folder.
 
 Smaller Suikoden I items (extend the event-opcode width table, verify text
-entry) are in [`docs/Suikoden-Access-NAV-STATUS.md`](docs/Suikoden-Access-NAV-STATUS.md) §5.
+entry) are in [`docs/Suikoden-Access-NAV-STATUS.md`](../Suikoden-Access-NAV-STATUS.md) §5.
 
 ## 4. How to work on this: the method
 
@@ -136,11 +136,11 @@ In practice:
   proximity (party followers talk too).
 
 The full write-up, with the four wrong answers that taught it:
-[`docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md`](docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md) §0.
+[`docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md`](../Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md) §0.
 
 ## 5. Rules paid for in crashes
 
-Short list; [`ARCHITECTURE.md`](ARCHITECTURE.md) §4 has the reasons.
+Short list; [`ARCHITECTURE.md`](../../ARCHITECTURE.md) §4 has the reasons.
 
 - Never Harmony-patch a method that takes a struct by `ref`. Calling one is fine.
 - Patch only value-parameter methods, from a deliberately named set.
@@ -153,18 +153,18 @@ Short list; [`ARCHITECTURE.md`](ARCHITECTURE.md) §4 has the reasons.
 
 ## 6. Which doc for what
 
-**Current references** (in [`docs/`](docs/)):
+**Current references** (in [`docs/`](../)):
 
 | Doc | Use it for |
 |---|---|
-| [`Suikoden-Access-NAV-STATUS.md`](docs/Suikoden-Access-NAV-STATUS.md) | **Suikoden I navigation**, the main reference: collision, targets, persistence, event scripts, names, rules (§3), next steps (§5) |
-| [`Suikoden-Access-GSD2-HANDOFF-2026-09-23.md`](docs/Suikoden-Access-GSD2-HANDOFF-2026-09-23.md) | **Suikoden II navigation, current.** Read §13 onward: collision solved (§13), pathfinder (§14–15), naming (§16), NPC-name research (§17), v71–v72 (§18). §0–§12 are the history of how it got there |
-| [`Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md`](docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md) | §0, the observation-first method. Still binding. The rest is superseded by the GSD2 handoff |
-| [`Suikoden-Access-STATUS-2.md`](docs/Suikoden-Access-STATUS-2.md) | the shared UI layer: menus and battle, and §1, the method for finding a hook |
-| [`Suikoden-Access-TITLE-STATUS.md`](docs/Suikoden-Access-TITLE-STATUS.md) | the title screen, launcher and settings readers |
-| [`TEXT-HOOKING-HANDOFF.md`](docs/TEXT-HOOKING-HANDOFF.md) | **not specific to this game:** the dialogue, menu and battle hooking patterns written up for reuse in another Unity accessibility mod, with BepInEx-to-MelonLoader differences |
+| [`Suikoden-Access-NAV-STATUS.md`](../Suikoden-Access-NAV-STATUS.md) | **Suikoden I navigation**, the main reference: collision, targets, persistence, event scripts, names, rules (§3), next steps (§5) |
+| [`Suikoden-Access-GSD2-HANDOFF-2026-09-23.md`](../Suikoden-Access-GSD2-HANDOFF-2026-09-23.md) | **Suikoden II navigation, current.** Read §13 onward: collision solved (§13), pathfinder (§14–15), naming (§16), NPC-name research (§17), v71–v72 (§18). §0–§12 are the history of how it got there |
+| [`Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md`](../Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md) | §0, the observation-first method. Still binding. The rest is superseded by the GSD2 handoff |
+| [`Suikoden-Access-STATUS-2.md`](../Suikoden-Access-STATUS-2.md) | the shared UI layer: menus and battle, and §1, the method for finding a hook |
+| [`Suikoden-Access-TITLE-STATUS.md`](../Suikoden-Access-TITLE-STATUS.md) | the title screen, launcher and settings readers |
+| [`TEXT-HOOKING-HANDOFF.md`](../TEXT-HOOKING-HANDOFF.md) | **not specific to this game:** the dialogue, menu and battle hooking patterns written up for reuse in another Unity accessibility mod, with BepInEx-to-MelonLoader differences |
 
-**History** (in [`docs/history/`](docs/history/)), superseded and kept for the
+**History** (in [`docs/history/`](../history/)), superseded and kept for the
 reasoning:
 
 | Doc | Covers |

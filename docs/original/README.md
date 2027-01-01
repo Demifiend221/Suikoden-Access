@@ -115,7 +115,7 @@ The navigation keys are the same in both games. They only act on a field map.
 | `N` | name the area you are in (Suikoden I) |
 
 Developer and diagnostic keys write dumps next to the plugin or into the log.
-They are listed in [`ARCHITECTURE.md`](ARCHITECTURE.md#diagnostic-keys).
+They are listed in [`ARCHITECTURE.md`](../../ARCHITECTURE.md#diagnostic-keys).
 Players can ignore them.
 
 ---
@@ -214,14 +214,14 @@ numbers produces candidates. It never chooses between them.**
 
 Suikoden II's collision was answered wrongly four times before this rule was
 adopted, and each wrong answer looked settled at the time.
-[`docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md`](docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md)
+[`docs/Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md`](../Suikoden-Access-PATHFINDING-HANDOFF-2026-09-16.md)
 §0 explains it in full.
 
 ---
 
 ## Credits and licence
 
-Code: MIT, see [`LICENSE`](LICENSE). [`LEGAL.md`](LEGAL.md) explains what may
+Code: MIT, see [`LICENSE`](../../LICENSE). [`LEGAL.md`](../../LEGAL.md) explains what may
 go into this repository. In short: no game assets, text, dumps or decompiled
 code.
 
