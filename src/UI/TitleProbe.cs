@@ -88,6 +88,7 @@ internal static class TitleProbe
         WindowReader.Tick();            // shops and other facilities
         BattleNarrator.Tick();          // damage, results
         DuelReader.Tick();              // one against one
+        Gsd2Army.Tick();                // army battles, Suikoden II
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
@@ -111,7 +112,7 @@ internal static class TitleProbe
         if (EnableNameEntry && !_nameEntry) _nameEntry = NameEntryReader.TryHook();
         if (EnableBattle    && !_battle)    _battle    = BattleReader.TryHook();
         if (EnableMainMenu  && !_mainMenu)  _mainMenu  = MainMenuReader.TryHook();
-        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel"));
+        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2"));
 
         bool all = (!EnableLauncher || _launcher) && (!EnableConfig || _config)
                 && (!EnableTitleMenu || _titleMenu) && (!EnableGallery || _gallery)

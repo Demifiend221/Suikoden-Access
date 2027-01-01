@@ -30,7 +30,7 @@ internal static class Dlg
 
     public static void OnSetText(string name, string value, float now)
     {
-        if (!IsDialogueLine(name)) return;
+        if (!IsDialogueLine(name) || Gsd2Army.IsPanel(value)) return;
         Lines.TryGetValue(name, out var old);
         if (value == old) return;
 
@@ -129,7 +129,7 @@ internal static class ChoiceReader
     private static bool _active;
     private static int _lastSel = int.MinValue;
 
-    public static bool IsChoosing(UIMessageWindow win) => ReadBool(win, "isChoicesSelecting");
+    public static bool IsChoosing(UIMessageWindow win) => !Gsd2Army.Active && ReadBool(win, "isChoicesSelecting");
 
     // Runs every frame a message window exists, so the property lookups are
     // resolved once, not per read.

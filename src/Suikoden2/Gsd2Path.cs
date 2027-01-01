@@ -1032,7 +1032,7 @@ internal static partial class Gsd2Path
 
     public static void Tick(object ec)
     {
-        if (!Enabled || ec == null) return;
+        if (!Enabled || ec == null || Gsd2Army.Active) return;
         _ec = ec;
         try
         {

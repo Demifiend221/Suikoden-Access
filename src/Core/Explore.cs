@@ -54,7 +54,7 @@ internal static class Explore
     private static void Step()
     {
         var kb = Keyboard.current;
-        if (kb == null || Gsd1TextInput.IsOpen) return;
+        if (kb == null || Gsd1TextInput.IsOpen || Gsd2Army.Active) return;
         if (kb.f3Key.wasPressedThisFrame)
         {
             On.Value = !On.Value;                        // saved to the settings file

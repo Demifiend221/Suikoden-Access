@@ -18,6 +18,9 @@
     <!-- Private=false: never copy loader or game-derived assemblies to the output. -->
     <Reference Include="$(GamePath)\BepInEx\core\*.dll" Exclude="$(GamePath)\BepInEx\core\dobby.dll" Private="false" />
     <Reference Include="$(GamePath)\BepInEx\interop\*.dll" Private="false" />
+    <!-- Both games use the same class names; "extern alias g1/g2" tells them apart. -->
+    <Reference Update="$(GamePath)\BepInEx\interop\GSD1.dll" Aliases="global,g1" />
+    <Reference Update="$(GamePath)\BepInEx\interop\GSD2.dll" Aliases="global,g2" />
   </ItemGroup>
 
   <ItemGroup>
