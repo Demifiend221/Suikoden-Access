@@ -22,8 +22,10 @@ Working in play tests of both games:
 - normal battles, turn by turn
 - descriptions of scenes, places and people, in our own words
 - sounds for walls and nearby things, and a chime when you can move again
+- a guiding sound to a target, and an optional tour of everything on a map
+- settings for the keys, shorter speech and the way directions are given
 
-Only the opening hours of each game have been played with the mod. Duels, army battles, the tablet of the 108 Stars and the dice game are read too, but were only tried in prepared tests, not in the story. The other minigames are not done.
+Only the opening hours of each game have been played with the mod. Duels, army battles, the tablet of the 108 Stars, the dice game and the story films of Suikoden II are covered too, but were only tried in prepared tests, not in the story. The other minigames are not done.
 
 How to play with the mod: [Player's guide](docs/GUIDE.md).
 

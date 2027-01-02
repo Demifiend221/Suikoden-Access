@@ -35,6 +35,22 @@ good practice, not legal advice.
 
 ---
 
+## This fork
+
+Checked 2027-01-02, before the changes up to that day were pushed: only those
+changes, not the whole history.
+
+- No game files, logs, screenshots or dumps, and no dialogue or item names copied
+  from the game. Descriptions of films, scenes, places and people are our own words.
+- Unlike the original project, this fork does use names of characters and places in
+  its descriptions, labels and notes.
+- `tools/pack.ps1` packs only our DLL, the Prism library and the licences, credits
+  and guide. Nothing of the game goes in.
+
+The rest of this file was written for the original project, before the fork.
+
+---
+
 ## How Suikoden Access meets these rules
 
 Last checked 2026-11-24 (v72, before the repository was made public), against

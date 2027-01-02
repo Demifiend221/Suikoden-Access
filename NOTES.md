@@ -74,6 +74,7 @@ Suikoden II (GSD2)
 - Check `prism.h` for error codes and threading rules before writing the wrapper.
 
 ## Our mod (v0.1.0, 2026-12-31)
+- The notes below are a dated log. "UNTESTED" and key names in them were true on that date; [PROGRESS.md](PROGRESS.md) says what is tested now, and the keys are in [README.md](README.md).
 - Build and deploy, with the game closed: `dotnet build src/SuikodenAccessibility.csproj -c Release`
 - Layout: `src/Core` (plugin, Prism, speech), `src/UI` (shared readers), `src/Suikoden1`, `src/Suikoden2`
 - Config, created on first launch: `<game>/BepInEx/config/suikoden.accessibility.prism.cfg`
@@ -81,13 +82,11 @@ Suikoden II (GSD2)
 - Storage and pause sub-menus: every list is a `UIWindowList`; `MainMenuReader.CellCursor` reads them all.
 - `MenuDetailReader`: descriptions (`UISummary.Set`), defense change (`UIMainEquipMenu.SetNewDefenseValue`), F2 reads the current sub-menu.
 - [works] title-screen prompt and Prism speech. All readers' hooks attach.
-- UNTESTED in play: everything past the title screen, including all ported readers.
-- Next: shops. Their window class is not identified; find it from a log taken inside a shop.
 
 ## Play session 1 (2026-12-31, Suikoden I) and v0.1.1 changes
 - [works] title, main menu, difficulty, name grid, dialogue with speakers, choices, target list, routes, area name. Pause menu top level only was opened.
 - Holding a key overshoots narrow gaps: about 30 route requests to pass one opening. Answer: auto-walk.
-- Auto-walk (Shift+P, Suikoden I): `Gsd1AutoWalk.cs`. UNTESTED. Input goes through `Pad.PadRead`, then `GRInputManager.IsPress`, then `Village_c.currentPad`. Look for `[Walk] input stage N moves the player`.
+- Auto-walk (now on G): `Gsd1AutoWalk.cs`. Input goes through `Pad.PadRead`, then `GRInputManager.IsPress`, then `Village_c.currentPad`. Look for `[Walk] input stage N moves the player`.
 - `map_event_no` 255 = nobody to talk to; hidden. Digit-band names are now "person N" (were wrong, and spoilers).
 - `m_editorWindow` on the name screen is the letter grid, not the name.
 - `saveResultMessage` holds placeholder text when the save screen opens.
@@ -104,7 +103,7 @@ Suikoden II (GSD2)
 - `Core/Explore.cs`, shared by both games: wall knock, nearby person/thing/exit, in-reach double tick. F3 toggles, I speaks up to five spots within 12 tiles.
 - A bump means a direction is held (`GRInputManager.IsPress`) while tile and sub-tile movement are unchanged: 0.15 s in Suikoden I, 0.3 s in Suikoden II. These delays are guesses to tune from play.
 - Nearby starts at 5 tiles and resets past 7. In reach = 2 tiles ahead, 3 when bumping (counters). Distances ignore walls.
-- Cutscene triggers are deliberately not signalled (spoilers). Suikoden II has no exits yet.
+- Cutscene triggers are deliberately not signalled (spoilers).
 - `Core/Sounds.cs` plays generated stereo through waveOut, separate from the game's CRIWARE audio. It replaced PlaySound for the control chime.
 
 ### Exit and object names, Suikoden I (added 2026-12-31, UNTESTED in play)
@@ -144,7 +143,7 @@ Suikoden II (GSD2)
 - The strip at the top of the screen (sprt_1, sprt_2) also carries "Gremio" + "has joined your group!". Core/HeaderText.cs speaks it. A name on it only counts as a place when get_village_name() agrees; before, "Gremio" was stored as the name of a0.m3.
 
 ### Suikoden II brought level with Suikoden I (2026-12-31, tested in play in the garrison camp only)
-- `Gsd2AutoWalk.cs`: Shift+P. A postfix on GRInputManager.IsPress is enough to move the player. Tested: tent door out, tent door in, 33 steps outdoors with no bump, talking on arrival, cancelling with a movement key.
+- `Gsd2AutoWalk.cs` (now on G). A postfix on GRInputManager.IsPress is enough to move the player. Tested: tent door out, tent door in, 33 steps outdoors with no bump, talking on arrival, cancelling with a movement key.
 - Exits: a doorway can read as solid to Func1 (72,88 on va01.0) or lie past the map's edge (va01.1, row 32 of 30; 291 of 2242 exits in the data). Routes then end just before the middle of it, and the walk pushes on.
 - A displayed otyp=4 slot with w and h is a solid, invisible box around a person; it stops the player from x to x + w/8 and y to y + h/8 + 1. The person answers from their own row or column only: (13,22) and (10,25) work for the soldier at (10,22), (13,21) and (12,25) do not.
 - Names: a person's `fpno` 1 to 173 is the cast, name = text fpno + 1. Seen in play for Jowy (80) and Rowd (145). Other sprites are named by the area's own `etcdata.etc_epname` when it has a list (36 areas); the rest stay "person".
