@@ -36,7 +36,7 @@ These screens come later than anybody has played with the mod, so they were star
 - The minigames. Suikoden I: cups and coin, card matching (played to a win and to a loss), and the window, melody and sound lists. Suikoden II: moles, cliff race, dance, fishing and the cooking contest.
 - Descriptions of the story films of Suikoden II.
 - The names in the opening credits of Suikoden II, after the jump from the cliff.
-- Short descriptions of moments inside story scenes, such as the mark on the rock, the jump from the cliff, or the dragon flight: 116 in Suikoden I, 166 in Suikoden II. Some were heard at their moment; the rest were written from recordings of the scenes.
+- Short descriptions of moments inside story scenes, such as the mark on the rock, the jump from the cliff, or the dragon flight: 116 in Suikoden I, 169 in Suikoden II. Some were heard at their moment; the rest were written from recordings of the scenes.
 - In ordinary play: changeable keys, shorter speech, three ways to give directions, the guiding sound, and the optional tour of a map.
 
 ## Written, still to be tried in play
