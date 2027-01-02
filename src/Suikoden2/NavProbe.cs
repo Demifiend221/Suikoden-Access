@@ -69,6 +69,16 @@ internal static class NavProbe
 
     private static bool _sceneFailed;
 
+    /// <summary>The running scripts: number of the event in this map, and the place of the
+    /// command it is at.</summary>
+    internal static void RunningEvents(System.Collections.Generic.List<(int Event, int Step)> into)
+    {
+        var lines = (_player as EVENTCON)?.coml;
+        if (lines == null) return;
+        for (int i = 0; i < lines.Length; i++)
+            if (lines[i] is { } line && line.flg != 0) into.Add((line.cno, line.cmdIdx));
+    }
+
     public static bool TryHook()
     {
         if (!Enabled || _hooked) return _hooked;

@@ -54,7 +54,7 @@ internal static class MenuDetailReader
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && HotKey.Pressed(keyboard, Key.F2) && !OpenPage() && !WindowReader.Repeat() && !StarReader.Status() && !DiceReader.Status() && !DuelReader.Status() && !Gsd2Army.Status() && !Gsd1Army.Status() && !BattleNarrator.Status()) ReadCurrentMenu();
+            if (keyboard != null && HotKey.Pressed(keyboard, Key.F2) && !OpenPage() && !WindowReader.Repeat() && !StarReader.Status() && !DiceReader.Status() && !MinigameReader.Status() && !Gsd1Minigames.Status() && !DuelReader.Status() && !Gsd2Army.Status() && !Gsd1Army.Status() && !BattleNarrator.Status()) ReadCurrentMenu();
         }
         catch (Exception e) { Plugin.Logger.LogWarning($"[MenuDetail] {e}"); }
     }

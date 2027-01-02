@@ -33,7 +33,9 @@ These screens come later than anybody has played with the mod, so they were star
 - The tablet of the 108 Stars in both games, and each person's page with F2.
 - Taking people out of the party in Suikoden II.
 - The dice game in both games: stake, throws and the opponent's words.
+- The minigames. Suikoden I: cups and coin, card matching, and the window, melody and sound lists. Suikoden II: moles, cliff race, dance, fishing and the cooking contest.
 - Descriptions of the story films of Suikoden II.
+- Short descriptions of moments inside story scenes, such as the mark on the rock and the jump from the cliff. A few were heard at their moment; the rest were written from recordings of the scenes.
 - In ordinary play: changeable keys, shorter speech, three ways to give directions, the guiding sound, and the optional tour of a map.
 
 ## Written, still to be tried in play
@@ -57,8 +59,7 @@ These screens come later than anybody has played with the mod, so they were star
 
 1. [ ] Play through the later parts of both games. This is the biggest gap: see the two lists above.
 2. [ ] The castle's facilities (elevator, bath, farm and so on) as they are met in play.
-3. [ ] The other minigames. Suikoden I: coin and cup game, card matching, the melody and sound games. Suikoden II: cooking, fishing, hitting moles, wood cutting, dancing, climbing.
-4. [ ] The first release. The guide and a script that packs the download are ready; nothing has been published.
+3. [ ] The first release. The guide and a script that packs the download are ready; nothing has been published.
 
 ## Known limits
 

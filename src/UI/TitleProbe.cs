@@ -92,12 +92,15 @@ internal static class TitleProbe
         Gsd1Army.Tick();                // army battles, Suikoden I
         StarReader.Tick();              // the tablet of the 108 Stars
         DiceReader.Tick();              // Chinchirorin
+        MinigameReader.Tick();          // moles, cliff race, dance, fishing, cooking
+        Gsd1Minigames.Tick();           // cups, cards and the craftsmen of Suikoden I
         Narration.Tick();               // deferred announcements
         NameEntryReader.Tick();         // name readback + its confirmation box
         MenuDetailReader.Tick();        // equipment changes, F2
         ControlCue.Tick();              // chime when the player can move again
         Explore.Tick();                 // walls and nearby things
         Guide.Tick();                   // guiding sound, map tour
+        Credits.Tick();                 // the names in the opening of Suikoden II
         HeaderText.Tick();              // "... has joined your group!"
         NavProbe.Tick();                // Milestone 5: navigation groundwork (logging only)
         SceneNarrator.Tick();           // what scenes and places look like, F9, F10
@@ -116,7 +119,7 @@ internal static class TitleProbe
         if (EnableNameEntry && !_nameEntry) _nameEntry = NameEntryReader.TryHook();
         if (EnableBattle    && !_battle)    _battle    = BattleReader.TryHook();
         if (EnableMainMenu  && !_mainMenu)  _mainMenu  = MainMenuReader.TryHook();
-        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2")) & DiceReader.TryHook(new Harmony(PluginInfo.GUID + ".dice")) & StarReader.TryHook(new Harmony(PluginInfo.GUID + ".stars"));
+        if (EnableBattle    && !_duel)      _duel      = DuelReader.TryHook(new Harmony(PluginInfo.GUID + ".duel")) & Gsd2Army.TryHook(new Harmony(PluginInfo.GUID + ".army2")) & DiceReader.TryHook(new Harmony(PluginInfo.GUID + ".dice")) & StarReader.TryHook(new Harmony(PluginInfo.GUID + ".stars")) & MinigameReader.TryHook(new Harmony(PluginInfo.GUID + ".minigames")) & Gsd1Minigames.TryHook(new Harmony(PluginInfo.GUID + ".minigames1"));
 
         bool all = (!EnableLauncher || _launcher) && (!EnableConfig || _config)
                 && (!EnableTitleMenu || _titleMenu) && (!EnableGallery || _gallery)
@@ -2683,6 +2686,8 @@ internal static class DescriptionReader
                 return;
             }
             if (header) return;
+            if (Credits.Note(__instance, nm)) return;
+            if (nm.StartsWith("index_", StringComparison.Ordinal) && MinigameReader.Fresh) return;
             if (nm == "index_0" && WindowReader.Active) return;   // read with its row and price instead
 
             if (nm == LoadingSignal)

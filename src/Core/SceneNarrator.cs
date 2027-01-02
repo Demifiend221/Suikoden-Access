@@ -14,6 +14,7 @@ namespace SuikodenAccess;
 /// Describes what a sighted player sees: story scenes, places and people. The words are
 /// our own, in suikoden1_scenes.txt and suikoden2_scenes.txt (format explained there).
 ///   scene   spoken when the room and the story flags match, usually as the scene opens
+///   beat    spoken inside a scene, when its script reaches a certain step: what someone does
 ///   place   spoken on the first visit, once the player can walk and the room was named
 ///   face    spoken before the first line of a person, found by the portrait on screen,
 ///           so it works in every language and never describes someone not shown
@@ -30,11 +31,13 @@ internal static class SceneNarrator
     {
         public string Id, Where, Text;
         public (int Byte, int Bit)[] On, Off;
+        public int Event, Step;
     }
 
     private sealed class Book
     {
         public readonly List<Entry> Scenes = new(), Places = new(), Starts = new();
+        public readonly Dictionary<(string Room, int Event), List<Entry>> Beats = new();
         public readonly Dictionary<string, string> Faces = new(StringComparer.Ordinal);
     }
 
@@ -56,6 +59,7 @@ internal static class SceneNarrator
             Keys();
             Guard();
             float now = Time.realtimeSinceStartup;
+            Beats(now);
             if (now < _nextPoll) return;
             _nextPoll = now + PollSeconds;
             Poll(now);
@@ -157,6 +161,37 @@ internal static class SceneNarrator
         if (place == null || Told.Contains(place.Id)) return;
         Tell(place.Id);
         if (Places.Value) Describe(place.Text);
+    }
+
+    // ── moments inside a scene ──────────────────────────────────────────────
+
+    private const int BeatReach = 120;                   // a script that jumped further took another turn
+    private static float _nextBeat;
+    private static readonly List<(int Event, int Step)> _running = new();
+
+    private static void Beats(float now)
+    {
+        if (now < _nextBeat) return;
+        _nextBeat = now + 0.1f;
+        int game = Game;
+        if (game == 0 || _room == null || !_room.StartsWith(game + ":", StringComparison.Ordinal)) return;
+        var beats = Load(game).Beats;
+        if (beats.Count == 0) return;
+        _running.Clear();
+        if (game == 1) Gsd1Script.Running(_running); else NavProbe.RunningEvents(_running);
+        if (_running.Count == 0) return;
+        string room = Room(game);
+        foreach (var (no, step) in _running)
+        {
+            if (!beats.TryGetValue((room, no), out var list)) continue;
+            // Whoever presses through quickly hears the latest moment, not a queue of old ones.
+            Entry latest = null;
+            foreach (var beat in list)
+                if (beat.Step <= step && step < beat.Step + BeatReach && !Told.Contains(beat.Id)) { if (latest != null) Tell(latest.Id); latest = beat; }
+            if (latest == null) continue;
+            Tell(latest.Id);
+            if (Scenes.Value) Describe(latest.Text);
+        }
     }
 
     private static void Describe(string text) => Protect(text, false);
@@ -328,6 +363,13 @@ internal static class SceneNarrator
             string text = eq < 0 ? null : line.Substring(eq + 1).Trim();
             if (kind == "face") { book.Faces[head] = text; continue; }
             var part = head.Split(';');
+            if (kind == "beat")
+            {
+                var beat = new Entry { Id = $"{game}:beat:{string.Join(";", part.Select(p => p.Trim()))}", Where = part[0].Trim(), Text = text, Event = int.Parse(part[1]), Step = int.Parse(part[2]) };
+                if (!book.Beats.TryGetValue((beat.Where, beat.Event), out var list)) book.Beats[(beat.Where, beat.Event)] = list = new();
+                list.Add(beat);
+                continue;
+            }
             var entry = new Entry
             {
                 // The words are not part of the name, so correcting them tells nothing twice.
@@ -337,7 +379,7 @@ internal static class SceneNarrator
             };
             (kind == "scene" ? book.Scenes : kind == "start" ? book.Starts : book.Places).Add(entry);
         }
-        Plugin.Logger.LogInfo($"[Scenes] {table}: {book.Scenes.Count} scenes, {book.Places.Count} places, {book.Faces.Count} people.");
+        Plugin.Logger.LogInfo($"[Scenes] {table}: {book.Scenes.Count} scenes, {book.Beats.Sum(b => b.Value.Count)} moments in them, {book.Places.Count} places, {book.Faces.Count} people.");
         return book;
     }
 

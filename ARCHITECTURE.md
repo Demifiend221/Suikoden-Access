@@ -158,6 +158,8 @@ All source is flat in the repository root, in one namespace, `SuikodenAccess`.
 | [`Directions.cs`](src/Core/Directions.cs), [`Guide.cs`](src/Core/Guide.cs) | wording of directions; guiding sound and map tour |
 | [`MovieNarrator.cs`](src/Core/MovieNarrator.cs) | descriptions of films, from `movies.txt` |
 | [`DuelReader.cs`](src/UI/DuelReader.cs), [`DiceReader.cs`](src/UI/DiceReader.cs), [`StarReader.cs`](src/UI/StarReader.cs) | duels, the dice game, the tablet of the 108 Stars, for both games |
+| [`MinigameReader.cs`](src/UI/MinigameReader.cs), [`Gsd1Minigames.cs`](src/Suikoden1/Gsd1Minigames.cs) | the minigames of Suikoden II and of Suikoden I |
+| [`Credits.cs`](src/Core/Credits.cs) | the names shown in the opening of Suikoden II |
 | [`Gsd1Army.cs`](src/Suikoden1/Gsd1Army.cs), [`Gsd2Army.cs`](src/Suikoden2/Gsd2Army.cs) | army battles, one per game as they have nothing in common |
 
 ### Suikoden I field navigation
@@ -170,6 +172,7 @@ All source is flat in the repository root, in one namespace, `SuikodenAccess`.
 | [`Gsd1Names.cs`](src/Suikoden1/Gsd1Names.cs) | player-typed NPC names, the game's own name table (`Gsd1GameNames`), and `MapKey` (the per-room id every store uses) |
 | [`Gsd1Place.cs`](src/Suikoden1/Gsd1Place.cs) | place names: the arrival-banner capture, the places file, `Shift+M`, `N` |
 | [`Gsd1Exits.cs`](src/Suikoden1/Gsd1Exits.cs) | learned transitions (the fallback from before exits were read from data) |
+| [`Gsd1Script.cs`](src/Suikoden1/Gsd1Script.cs) | which event script is running and at which step, for the descriptions inside scenes |
 | [`Gsd1Marks.cs`](src/Suikoden1/Gsd1Marks.cs) | player-marked tiles (`M`) |
 | [`Gsd1Probe.cs`](src/Suikoden1/Gsd1Probe.cs) | read-only dumps: `F5` names, `F7` on-screen UI labels, `F8` map data |
 

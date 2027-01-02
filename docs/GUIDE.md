@@ -98,6 +98,20 @@ The stake is read as you set it. Left and right choose the digit, up and down ch
 
 The throw is a matter of timing. While you hold the dice, a double tick marks the best moment to press confirm. Soft ticks from the left or right mean the aim is far off. F2 tells the stake, the last throw and your potch.
 
+## Minigames in Suikoden I
+
+- **Cups and coin:** the mod says under which cup the coin goes. Each swap is a tone that moves from side to side with the cups. Then choose a cup; the mod names the one under your hand and says whether the coin is there. F2 tells your winnings.
+- **Card matching:** eight columns and six rows of covered cards. Each square is read with its column and row, and an open card by the person on it. A pair can set off others around it, so the mod counts how many cards are gone and how many are left. F2 tells the time.
+- **Window, melody and sound lists in your castle:** each choice is read as you move.
+
+## Minigames in Suikoden II
+
+- **Mole game:** a tone from the left or right, high, middle or low, is a mole in that hole. A thud is a woodchuck; leave it alone.
+- **Cliff race:** each roll, each climber's height, marks and falls are spoken. F2 tells where everybody is.
+- **Dance:** the teacher's steps are spoken as they are shown. In your turn a tone marks each beat; press the same steps. A thud is a wrong step.
+- **Fishing:** when a fish bites, press confirm again and again. A low tone means pull harder, a high one ease off, a middle one is right.
+- **Cooking contest:** recipes, seasoning, the judges' points and the totals are read.
+
 ## Settings
 
 They are in `BepInEx/config/suikoden.accessibility.prism.cfg`, which appears after the first start. Change them with the game closed.

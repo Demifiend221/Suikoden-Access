@@ -31,7 +31,7 @@ internal static class HeaderText
 
     public static void Tick()
     {
-        if (WindowReader.Active) { _parts.Clear(); return; }     // a shop, read by WindowReader
+        if (WindowReader.Active || MinigameReader.Active) { _parts.Clear(); return; }     // a shop, read by WindowReader
         if (_parts.Count == 0 || Time.realtimeSinceStartup - _changedAt < SettleSeconds) return;
         string all = Dlg.Clean(string.Join(" ", _parts.Values));
         bool alone = _parts.Count == 1;

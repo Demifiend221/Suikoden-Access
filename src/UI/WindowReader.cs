@@ -44,7 +44,7 @@ internal static class WindowReader
 
     public static void Tick()
     {
-        if (_failed || DiceReader.Active || Gsd2Army.Active || Gsd1Army.Active || Time.realtimeSinceStartup < _next) return;
+        if (_failed || DiceReader.Active || MinigameReader.Active || Gsd2Army.Active || Gsd1Army.Active || Time.realtimeSinceStartup < _next) return;
         _next = Time.realtimeSinceStartup + Every;
         try { Look(); }
         catch (Exception e)
