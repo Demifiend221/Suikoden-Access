@@ -92,7 +92,7 @@ internal static class BattleActions
     {
         if (string.IsNullOrWhiteSpace(s)) return;
         Plugin.Logger.LogInfo("[Battle] action: " + s);
-        Speech.Speak(s, false);
+        Speech.Tell(s);
     }
 
     private static void Missed(int by, int whom)

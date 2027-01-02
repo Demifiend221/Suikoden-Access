@@ -94,7 +94,7 @@ internal static class DuelReader
             // The numbers are in place before the first window opens.
             if (!Health(out var me, out var them)) return;
             _begun = true;
-            Speech.Speak($"Duel. {me.Say()}. Against {them.Say()}.", false);
+            Speech.Tell($"Duel. {me.Say()}. Against {them.Say()}.");
         }
 
         if (Opened(Line, out var line) && line != null) NoteLine(line, now, true);
@@ -155,7 +155,7 @@ internal static class DuelReader
         if (!Health(out var me, out var them)) return;
         var who = mine ? me : them;
         string left = who.Hp <= 0 ? "beaten" : mine ? $"{who.Hp} left" : $"{who.Percent} percent left";
-        Speech.Speak($"{who.Name}: {text.TrimEnd('.', ' ')}, {left}", false);
+        Speech.Tell($"{who.Name}: {text.TrimEnd('.', ' ')}, {left}");
         if (who.Hp <= 0) _ended = true;
     }
 

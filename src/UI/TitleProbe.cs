@@ -84,6 +84,7 @@ internal static class TitleProbe
     {
         if (!Enabled) return;
 
+        Speech.Tick();                  // a press lets new lines cut off old ones
         ConfigReader.Tick();            // per-frame settle for the settings readout
         WindowReader.Tick();            // shops and other facilities
         BattleNarrator.Tick();          // damage, results

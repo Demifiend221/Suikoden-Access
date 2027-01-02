@@ -254,6 +254,8 @@ Suikoden II (GSD2)
 
 ### Minigames and moments inside scenes (2027-01-02 and 03, started by hand in the running game)
 - `beat <room>; <event>; <step> = text` in the scene files: told once per playthrough when that event script is at the step or up to 120 past it; if several are due, only the latest. Suikoden I reads `Village_c.event_c` (`eventNo`, `eventComTMPindex`) in `Gsd1Script.cs`, Suikoden II the same in `NavProbe`.
+- The opening of Suikoden II as it is really played: cliff `va09.0` event 17, then a battle, then 19 and 22. Event 8 there is another version of the same scene that the normal way does not reach. The credits run over `va04.0` event 5, `va13.0` event 4, then `va04.0` event 29 up to `vb01.0`.
+- Flag 1.128 is set in the woods `va01.3`, before the way back; from then on the dead lie on the path `va01.2`.
 - Travel for a test: Suikoden II, script command 13. Suikoden I, command 250 with area and town. The later palace `vad` is area 11, town 8, and the later capital `vac` area 11, town 0; the Suikoden I town numbers are the order of the loaded villages in an area.
 - Suikoden II minigames: `src/UI/MinigameReader.cs`. Text goes through shared window functions. The cooking contest needs its recipes and two party members, or it never ends.
 - Suikoden I minigames: `src/Suikoden1/Gsd1Minigames.cs`, in `MinigameChapter.content`, chosen by war number: 11 cups, 12 window, 13 melody, 14 sound, 15 cards. Cards: `card` is 8 by 6, and its column comes first. `henkan_table[card_no]` is the character number.

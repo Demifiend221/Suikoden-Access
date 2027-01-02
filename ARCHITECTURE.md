@@ -131,7 +131,9 @@ and [`docs/Suikoden-Access-STATUS-2.md`](docs/Suikoden-Access-STATUS-2.md) §4.
 [`Speech.cs`](src/Core/Speech.cs): `Speech.Speak(text, interrupt)` is the only way out.
 It goes through Prism (`PrismNative.cs`), which picks the running screen reader, or a
 system voice when there is none. An identical line within 100 milliseconds is dropped.
-While a scene is being described, lines that come by themselves wait behind it. If Prism
+While a scene is being described, lines that come by themselves wait behind it. Outcomes,
+such as the blows and winnings of a battle, go through `Speech.Tell`: whatever the game
+shows next waits behind them, and only a press of the player cuts them off. If Prism
 cannot be used, lines go to the log. It never throws.
 
 `Narration` ([`TitleProbe.cs`](src/UI/TitleProbe.cs)) sits on top and decides

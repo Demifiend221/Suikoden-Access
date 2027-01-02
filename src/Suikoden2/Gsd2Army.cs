@@ -107,7 +107,7 @@ internal static class Gsd2Army
         int mine = All(0).Count(), theirs = All(1).Count();
         Plugin.Logger.LogInfo($"[Army2] army battle {(g2::war_h.g_w_war_no)}, map {(g2::war_h.g_w_map_no)}, {mine} against {theirs}");
         string title = Clean(GameObject.Find("UI_Root/UI_Canvas_Root/WarHDHeader/Img_Bg/Text")?.GetComponent<TMP_Text>()?.text);
-        Speech.Speak($"Army battle{(string.IsNullOrEmpty(title) ? "" : ": " + title)}. {Count(mine, "unit")} against {theirs}.", false);
+        Speech.Tell($"Army battle{(string.IsNullOrEmpty(title) ? "" : ": " + title)}. {Count(mine, "unit")} against {theirs}.");
     }
 
     // ── what changed ────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ internal static class Gsd2Army
         if (step >= 0 && Battle.active_force != _force)
         {
             _force = Battle.active_force;
-            Speech.Speak(_force == 0 ? $"Turn {Round}, your side." : "Enemy turn.", false);
+            Speech.Tell(_force == 0 ? $"Turn {Round}, your side." : "Enemy turn.");
         }
 
         if (step != before)
@@ -160,7 +160,7 @@ internal static class Gsd2Army
         string part = _banner.Contains("Win") ? "Win" : _banner.Contains("Lose") ? "Lose" : "Withdrawal";
         _banner = null;
         var words = GameObject.Find("UI_Root/UI_Canvas_Root/WarUIText/" + part)?.GetComponentInChildren<TMP_Text>()?.text;
-        Speech.Speak(Clean(words) is { Length: > 0 } say ? say : part == "Win" ? "Victory" : part == "Lose" ? "Defeat" : "Retreat", false);
+        Speech.Tell(Clean(words) is { Length: > 0 } say ? say : part == "Win" ? "Victory" : part == "Lose" ? "Defeat" : "Retreat");
     }
 
     private static bool Mine => Battle.active_force == 0 && Battle.now_unit_control == 0;
@@ -210,14 +210,14 @@ internal static class Gsd2Army
             if (was == null || is_ == null) continue;
             if (is_.Flag != was.Flag)
             {
-                if (is_.Here && !string.IsNullOrEmpty(is_.Name)) { _panel.Add(is_.Name); ListRunes(); Speech.Speak($"{Who(is_)} arrives at {Place(is_)}", false); }
-                else if (was.Here) { _someoneHurt = true; Speech.Speak($"{Who(is_)} {(is_.Flag == 2 ? "is defeated" : "leaves the field")}", false); }
+                if (is_.Here && !string.IsNullOrEmpty(is_.Name)) { _panel.Add(is_.Name); ListRunes(); Speech.Tell($"{Who(is_)} arrives at {Place(is_)}"); }
+                else if (was.Here) { _someoneHurt = true; Speech.Tell($"{Who(is_)} {(is_.Flag == 2 ? "is defeated" : "leaves the field")}"); }
             }
             else if (is_.Here && is_.Damage != was.Damage)
             {
                 _someoneHurt = true;
                 bool worse = is_.Damage > was.Damage;
-                if (!worse || is_.Left > 0) Speech.Speak($"{Who(is_)} {(worse ? "is hit" : "recovers")}, {is_.Left} of {is_.Hp} left", false);
+                if (!worse || is_.Left > 0) Speech.Tell($"{Who(is_)} {(worse ? "is hit" : "recovers")}, {is_.Left} of {is_.Hp} left");
             }
             // A move may pass through several squares: tell only where it ends.
             if (is_.Here && was.Here && (is_.X != was.X || is_.Y != was.Y)) { _movedAt = now; if (!_moving.Exists(m => m.Force == f && m.No == n)) _moving.Add(was); }
@@ -228,7 +228,7 @@ internal static class Gsd2Army
             var unit = _units[from.Force, from.No];
             // The player has just chosen this square, and heard it.
             if (!unit.Here || from.Force == 0 && Mine && unit.No == Battle.active_unit_number) continue;
-            Speech.Speak($"{Who(unit)} moves to {Place(unit)}", false);
+            Speech.Tell($"{Who(unit)} moves to {Place(unit)}");
         }
         _moving.Clear();
     }
@@ -241,12 +241,12 @@ internal static class Gsd2Army
         Unit who = Get(af, au), whom = Get(df, du);
         if (who == null || whom == null) return;
         _fight = (who, whom); _someoneHurt = false;
-        Speech.Speak($"{Who(who)} attacks {Who(whom)}", false);
+        Speech.Tell($"{Who(who)} attacks {Who(whom)}");
     }
 
     private static void FightEnds()
     {
-        if (!_someoneHurt) Speech.Speak("No damage", false);
+        if (!_someoneHurt) Speech.Tell("No damage");
         _fight = default;
     }
 
@@ -259,7 +259,7 @@ internal static class Gsd2Army
             rune.Left = left;
             if (left >= before) continue;
             _someoneHurt = true;                                // a rune is no failed attack
-            Speech.Speak($"{Who(rune.Unit)} uses {rune.Name}", false);
+            Speech.Tell($"{Who(rune.Unit)} uses {rune.Name}");
         }
     }
 

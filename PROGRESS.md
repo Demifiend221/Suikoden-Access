@@ -21,7 +21,7 @@ State on 3 January 2027, version 0.1.0. There is no release yet; the mod is buil
 - The name of each room, floor or street as you enter it.
 - Sounds for walls and for things nearby, and a chime when you can move again.
 - Item and armor shops, and inns (Suikoden II).
-- Normal battles: turns, enemies, attacks, damage, misses, critical hits, counterattacks, items, spells, healing, common status effects, defeats, health after a round, experience.
+- Normal battles: turns, enemies, attacks, damage, misses, critical hits, counterattacks, items, spells, healing, common status effects, defeats, health after a round, experience. The command menu no longer cuts off the last blows or the winnings; only a key press does.
 - Shortcuts on keys that the games do not use themselves.
 
 ## Done and heard in prepared tests
@@ -36,7 +36,7 @@ These screens come later than anybody has played with the mod, so they were star
 - The minigames. Suikoden I: cups and coin, card matching (played to a win and to a loss), and the window, melody and sound lists. Suikoden II: moles, cliff race, dance, fishing and the cooking contest.
 - Descriptions of the story films of Suikoden II.
 - The names in the opening credits of Suikoden II, after the jump from the cliff.
-- Short descriptions of moments inside story scenes, such as the mark on the rock, the jump from the cliff, or the dragon flight: 116 in Suikoden I, 135 in Suikoden II. A few were heard at their moment; the rest were written from recordings of the scenes.
+- Short descriptions of moments inside story scenes, such as the mark on the rock, the jump from the cliff, or the dragon flight: 116 in Suikoden I, 166 in Suikoden II. Some were heard at their moment; the rest were written from recordings of the scenes.
 - In ordinary play: changeable keys, shorter speech, three ways to give directions, the guiding sound, and the optional tour of a map.
 
 ## Written, still to be tried in play

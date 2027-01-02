@@ -52,7 +52,40 @@ internal static class Speech
 
     /// <summary>Speak text. interrupt: true cuts off current speech, false queues behind it.
     /// While a scene is being described, lines that come by themselves queue instead.</summary>
-    public static void Speak(string text, bool interrupt = true) => SpeakAsIs(Short ? Shorten(text) : text, interrupt && !SceneNarrator.Guarded);
+    public static void Speak(string text, bool interrupt = true) => SpeakAsIs(Short ? Shorten(text) : text, interrupt && !SceneNarrator.Guarded && !Unheard);
+
+    private static bool _unheard;
+
+    /// <summary>An outcome: who hit whom, who fell, what was won. It queues, and what the game shows
+    /// next by itself, such as the command menu of the next round, waits behind it. Only a press
+    /// of the player may cut it off.</summary>
+    public static void Tell(string text)
+    {
+        _unheard = true;
+        Speak(text, false);
+    }
+
+    private static bool Unheard { get { if (_unheard && Pressed) _unheard = false; return _unheard; } }
+
+    /// <summary>Every frame, so that no press is missed.</summary>
+    public static void Tick() => _ = Unheard;
+
+    /// <summary>The player has just pressed something.</summary>
+    public static bool Pressed
+    {
+        get
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.anyKey.wasPressedThisFrame) return true;
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            return pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame ||
+                                   pad.buttonWest.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame ||
+                                   pad.startButton.wasPressedThisFrame || pad.dpad.up.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame ||
+                                   pad.dpad.left.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame ||
+                                   pad.leftStick.up.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame ||
+                                   pad.leftStick.left.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame);
+        }
+    }
 
     /// <summary>Fewer words: no list positions, and menus do not explain the entry you are on.</summary>
     public static bool Short;

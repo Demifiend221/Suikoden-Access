@@ -352,7 +352,7 @@ internal static class BattleNarrator
             var names = same.Where(x => !(_was.TryGetValue(x.who, out var w) && (w.dead || w.hp <= 0))).Select(x => NameOf(x.who)).Where(n => n != null).Distinct().ToList();
             if (names.Count == 0) continue;
             string who = names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
-            Speech.Speak($"{who} {(names.Count == 1 ? "is" : "are")} {same.Key}", false);
+            Speech.Tell($"{who} {(names.Count == 1 ? "is" : "are")} {same.Key}");
         }
     }
 
@@ -415,7 +415,7 @@ internal static class BattleNarrator
         if (fell) say += i < _players ? ", and falls" : ", defeated";
         else if (i < _players) say += hp <= 0 || hp == was ? "" : hp > was ? $", now {hp}" : $", {hp} left";
         Plugin.Logger.LogInfo($"[Battle] fighter {i}: {was} -> {hp}{(fell ? ", fell" : "")}");
-        Speech.Speak(say, false);
+        Speech.Tell(say);
     }
 
     private static void SayGains()
@@ -429,7 +429,7 @@ internal static class BattleNarrator
             said.Add($"{g.Name}: {gained} experience" + (g.Level > g.FirstLevel ? $", level up, now level {g.Level}" : ""));
             g.FirstExp = g.Exp; g.FirstLevel = g.Level;
         }
-        if (said.Count > 0) Speech.Speak(string.Join(". ", said), false);
+        if (said.Count > 0) Speech.Tell(string.Join(". ", said));
     }
 
     /// <summary>F2 in a fight: how everyone is doing.</summary>

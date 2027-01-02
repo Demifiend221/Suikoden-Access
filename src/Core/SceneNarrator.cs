@@ -272,14 +272,7 @@ internal static class SceneNarrator
     /// <summary>Any press ends the protection: whoever moves on wants to hear what comes next.</summary>
     private static void Guard()
     {
-        if (!Guarded) return;
-        var kb = Keyboard.current;
-        var pad = Gamepad.current;
-        if (kb != null && kb.anyKey.wasPressedThisFrame ||
-            pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame ||
-                            pad.buttonWest.wasPressedThisFrame || pad.buttonNorth.wasPressedThisFrame ||
-                            pad.startButton.wasPressedThisFrame))
-            _guardUntil = -1f;
+        if (Guarded && Speech.Pressed) _guardUntil = -1f;
     }
 
     // ── F9, R, F10 ─────────────────────────────────────────────────────────────

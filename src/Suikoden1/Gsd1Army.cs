@@ -76,7 +76,7 @@ internal static class Gsd1Army
         Dlg.ResetNarration();
         string title = Clean(GameObject.Find("UI_Root/UI_Canvas_Root/WarHDHeader/Img_Bg/Text")?.GetComponent<TMPro.TMP_Text>()?.text);
         Plugin.Logger.LogInfo($"[Army1] army battle {_war.warInit.g_war_no}");
-        Speech.Speak($"Army battle{(title.Length == 0 ? "" : ": " + title)}. {Soldiers(0)} soldiers against {Soldiers(1)}.", false);
+        Speech.Tell($"Army battle{(title.Length == 0 ? "" : ": " + title)}. {Soldiers(0)} soldiers against {Soldiers(1)}.");
     }
 
     /// <summary>
@@ -173,8 +173,8 @@ internal static class Gsd1Army
     private static void Tell(Panel panel, string words)
     {
         if (panel == Panel.MESSAGE) _note = words;
-        Speech.Speak(panel == Panel.P_SERIFU ? $"{Word(_war.warData.w_character_name[_war.warWindow.player_te])}: {words}"
-                         : panel == Panel.CPU ? $"{_enemy}: {words}" : panel == Panel.RESULT ? $"{words}. {Left()}" : words, false);
+        Speech.Tell(panel == Panel.P_SERIFU ? $"{Word(_war.warData.w_character_name[_war.warWindow.player_te])}: {words}"
+                         : panel == Panel.CPU ? $"{_enemy}: {words}" : panel == Panel.RESULT ? $"{words}. {Left()}" : words);
     }
 
     private static string Left() => $"{Soldiers(0)} soldiers left against {Soldiers(1)}";
