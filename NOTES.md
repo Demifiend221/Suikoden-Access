@@ -252,9 +252,9 @@ Suikoden II (GSD2)
 - `src/Core/Directions.cs` words every direction. `src/Core/Guide.cs` has the guiding sound (Y) and the map tour (E); both ask `Gsd1Path` or `Gsd2Path` for the next leg.
 - A download is packed with `tools/pack.ps1` into `dist/`, which is ignored by git.
 
-### Minigames and moments inside scenes (2027-01-02, started by hand in the running game)
+### Minigames and moments inside scenes (2027-01-02 and 03, started by hand in the running game)
 - `beat <room>; <event>; <step> = text` in the scene files: told once per playthrough when that event script is at the step or up to 120 past it; if several are due, only the latest. Suikoden I reads `Village_c.event_c` (`eventNo`, `eventComTMPindex`) in `Gsd1Script.cs`, Suikoden II the same in `NavProbe`.
 - Travel for a test: Suikoden II, script command 13. Suikoden I, command 250 with area and town. The later palace `vad` is area 11, town 8, and the later capital `vac` area 11, town 0; the Suikoden I town numbers are the order of the loaded villages in an area.
 - Suikoden II minigames: `src/UI/MinigameReader.cs`. Text goes through shared window functions. The cooking contest needs its recipes and two party members, or it never ends.
-- Suikoden I minigames: `src/Suikoden1/Gsd1Minigames.cs`, in `MinigameChapter.content`, chosen by war number: 11 cups, 12 window, 13 melody, 14 sound, 15 cards. Cards: `card` is 8 by 6, and its column comes first. `card.step` is 0 open, 1 covered, 6 and up taken. `henkan_table[card_no]` is the character number.
+- Suikoden I minigames: `src/Suikoden1/Gsd1Minigames.cs`, in `MinigameChapter.content`, chosen by war number: 11 cups, 12 window, 13 melody, 14 sound, 15 cards. Cards: `card` is 8 by 6, and its column comes first. `henkan_table[card_no]` is the character number.
 - Card states: 0 open, 1 covered, 2 to 9 on the way out, 10 gone; count only when none is between. Game steps 16 and 17 mean the time (60 seconds) ran out: the game then clears the table itself, which is no win.

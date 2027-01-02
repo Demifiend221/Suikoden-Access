@@ -20,12 +20,12 @@ Working in play tests of both games:
 - named people, objects and exits, with the next story step first, spoken routes and auto-walk, on foot and on the world map
 - item and armor shops
 - normal battles, turn by turn
-- descriptions of scenes, places and people, in our own words
+- descriptions of scenes, places and people, and of moments inside scenes, in our own words
 - sounds for walls and nearby things, and a chime when you can move again
 - a guiding sound to a target, and an optional tour of everything on a map
 - settings for the keys, shorter speech and the way directions are given
 
-Only the opening hours of each game have been played with the mod. Duels, army battles, the tablet of the 108 Stars, the minigames and the story films of Suikoden II are covered too, but were only tried in prepared tests, not in the story.
+Only the opening hours of each game have been played with the mod. Duels, army battles, the tablet of the 108 Stars, the dice game, the minigames of both games and the story films of Suikoden II are covered too, but were only tried in prepared tests, not in the story. Most of the descriptions of moments inside scenes have not been heard in the story either.
 
 How to play with the mod: [Player's guide](docs/GUIDE.md).
 
@@ -46,7 +46,7 @@ How to play with the mod: [Player's guide](docs/GUIDE.md).
 | N | name the room you are in (Suikoden I) |
 | M | mark the spot you stand on as a target (Suikoden I) |
 | R | what the last speaker looks like |
-| F2 | read the whole page: pause menu, shop row and potch, a person, or how a battle, duel or dice game stands |
+| F2 | read the whole page: pause menu, shop row and potch, a person, or how a battle, duel, dice game or minigame stands |
 | F3 | exploration sounds off or on |
 | F9 | describe the surroundings again |
 | F10 | all descriptions off or on |

@@ -41,6 +41,12 @@ Avoid native detours, and avoid broad UI hierarchy polling except in diagnostic 
 - **Decision:** use its whole codebase as our base, in `src/`, replacing its speech layer with Prism. This replaces the earlier idea of porting piece by piece: speech went through one class, so the swap was small.
 - Below the UI, the games run ported PS1 code and logic inside the Unity shell. This is the main source of difficulty.
 - Our plugin has its own GUID, so it is a separate mod. Do not install it alongside the original; both would speak.
+
+## Descriptions (decided 2027-01-01, moments added 2027-01-03)
+- Written in our own words from what the picture shows, in text files that are built into the DLL. Nothing is copied from the game, and nothing is told that the picture does not show yet.
+- Moments inside a scene are tied to the step of the game's own event script, not to a clock, because the player decides how fast the conversation goes.
+- Each is told once per playthrough, one or two sentences at most, because the conversation waits behind it.
+
 ## Rules
 - Never commit or distribute game files, interop assemblies, decompiled code, game text or logs.
 - Ship the Prism licences (MPL-2.0 plus its dependencies) with any release.

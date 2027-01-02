@@ -1,15 +1,13 @@
-# Suikoden Access: architecture
+# Suikoden Accessibility: architecture
 
-> **About this fork.** The text below is from the original project and still explains the
-> main ideas. Different here: the source is in `src/` (`Core`, `UI`, `Suikoden1`, `Suikoden2`),
-> speech goes through Prism, and the keys are listed in [README.md](README.md). New parts are
-> explained in [NOTES.md](NOTES.md): story steps, world maps, shops, battles, exploration sounds,
-> `Core/SceneNarrator.cs` (scenes, places, people), `Core/MovieNarrator.cs` (opening movies)
-> and `Core/HotKey.cs`. The state of the work is in [PROGRESS.md](PROGRESS.md).
+> **About this fork.** This text began in the original project and was brought up to date
+> for the fork on 3 January 2027. Details of each part are in [NOTES.md](NOTES.md), the keys
+> in [README.md](README.md), and the state of the work in [PROGRESS.md](PROGRESS.md).
+> The documents in `docs/` other than the guide and `opening-movies.md` are from the
+> original project and were left as they were.
 
 How the code is put together, for someone opening it for the first time. For
-the project's status and what to do next, read [`HANDOVER.md`](docs/original/HANDOVER.md).
-For the reasoning behind each subsystem, read the matching doc in [`docs/`](docs/).
+the reasoning behind the older subsystems, read the matching doc in [`docs/`](docs/).
 
 ---
 
@@ -42,27 +40,28 @@ The mod works in two ways:
  Unity Update() on a hidden GameObject ───────▶ TitleProbe.Tick()  (every frame)
                                                     ├─ hook installers, retried ~1/s for 60 s
                                                     ├─ Narration, ConfigReader, NameEntryReader
+                                                    ├─ SceneNarrator, MovieNarrator, Explore, Guide
+                                                    ├─ duels, armies, dice, stars, minigames
                                                     └─ NavProbe.Tick()
                                                          ├─ Gsd1Nav.Tick() ─▶ Gsd1Path.Tick() ─▶ keys, A*, Gsd1Place
                                                          ├─ Gsd1Probe.Tick()   (F5/F7/F8 dumps)
-                                                         └─ Gsd2Path.Tick()    (keys, A*), Gsd2Walk (O), Gsd2Npc (F4)
+                                                         └─ Gsd2Path.Tick()    (keys, A*), Gsd2Walk + Gsd2Npc (F4)
                                                     │
-                                                Speech.Speak() ─▶ NVDA controller client, else SAPI
+                                                Speech.Speak() ─▶ prism.dll ─▶ screen reader or system voice
 ```
 
 ## 2. Boot sequence
 
 1. **`Plugin.Load()`** ([`Plugin.cs`](src/Core/Plugin.cs)) runs once when BepInEx loads
    the plugin.
-   - Installs a native-library resolver, so `nvdaControllerClient.dll` is
-     found next to the plugin DLL.
-   - `Speech.Initialize()`.
+   - `Speech.Initialize()`, which finds `prism.dll` next to the plugin DLL.
+   - Reads the settings and the keys (`HotKey`).
    - `PatchAllTolerantly()`: applies every class with a `[HarmonyPatch]`
      attribute **one class at a time**, so a single broken patch costs one
      feature instead of the whole mod. Only two classes use attributes:
      `TmpSetTextPatch` and `UpdateTickPatch`, both in
      [`DialoguePatch.cs`](src/UI/DialoguePatch.cs).
-   - Speaks "Suikoden Access loaded", the audible heartbeat.
+   - Speaks "Suikoden Accessibility loaded", the audible heartbeat.
    - `TitleProbe.Install()`: creates a hidden, persistent `GameObject` with
      the `TitleProbeHeartbeat` MonoBehaviour, whose `Update()` calls
      `TitleProbe.Tick()` every frame.
@@ -129,9 +128,11 @@ and [`docs/Suikoden-Access-STATUS-2.md`](docs/Suikoden-Access-STATUS-2.md) §4.
 
 ## 5. Speech
 
-[`Speech.cs`](src/Core/Speech.cs): `Speech.Speak(text, interrupt)` tries NVDA through
-the native controller client, and uses `System.Speech` (SAPI) when NVDA is not
-running. It never throws.
+[`Speech.cs`](src/Core/Speech.cs): `Speech.Speak(text, interrupt)` is the only way out.
+It goes through Prism (`PrismNative.cs`), which picks the running screen reader, or a
+system voice when there is none. An identical line within 100 milliseconds is dropped.
+While a scene is being described, lines that come by themselves wait behind it. If Prism
+cannot be used, lines go to the log. It never throws.
 
 `Narration` ([`TitleProbe.cs`](src/UI/TitleProbe.cs)) sits on top and decides
 *when*: a label interrupts, a description that follows it within a moment is
@@ -141,19 +142,29 @@ that would otherwise be lost under a screen change. Readers collect data;
 
 ## 6. File-by-file map
 
-All source is flat in the repository root, in one namespace, `SuikodenAccess`.
+The source is in `src/` (`Core`, `UI`, `Suikoden1`, `Suikoden2`), in one namespace, `SuikodenAccess`.
 
 ### Core and shared UI (both games)
 
 | File | What it holds |
 |---|---|
-| [`Plugin.cs`](src/Core/Plugin.cs) | BepInEx entry point, tolerant patching, NVDA DLL resolver |
-| [`Speech.cs`](src/Core/Speech.cs) | NVDA + SAPI output |
+| [`Plugin.cs`](src/Core/Plugin.cs) | BepInEx entry point, settings, tolerant patching |
+| [`Speech.cs`](src/Core/Speech.cs) | the single way out for speech, with shortening and dropping of repeats |
+| [`PrismNative.cs`](src/Core/PrismNative.cs) | the calls into `prism.dll` |
+| [`SceneNarrator.cs`](src/Core/SceneNarrator.cs) | descriptions of scenes, moments inside scenes, places and people, from the two `*_scenes.txt` files |
+| [`StoryGuide.cs`](src/Core/StoryGuide.cs) | the next story step, from the `*_story.txt` files and the live story flags |
+| [`Explore.cs`](src/Core/Explore.cs), [`Sounds.cs`](src/Core/Sounds.cs) | sounds for walls and nearby things; the mod's own sounds |
+| [`ControlCue.cs`](src/Core/ControlCue.cs) | whether the player can move, and the chime when they can again |
+| [`HeaderText.cs`](src/Core/HeaderText.cs) | the strip across the top of the screen |
+| [`Sides.cs`](src/Core/Sides.cs), [`SlipGuard.cs`](src/Core/SlipGuard.cs) | "west exit" and "east exit"; auto-walk that is pushed aside |
 | [`DialoguePatch.cs`](src/UI/DialoguePatch.cs) | `Dlg` (dialogue lines with speaker), `ChoiceReader` (Suikoden II choices), `Gsd1Choices` (Suikoden I choices, from its event interpreter), the two attribute patches |
 | [`TitleProbe.cs`](src/UI/TitleProbe.cs) | **despite the name, the shared UI hub.** `TitleProbe` (version, main loop, hook retry), `UiText` (reading text out of UI objects, cached reflection), `Narration`, `Gsd` (type lookup across all interop assemblies, game detection), and the readers: `LauncherReader`, `ConfigReader`, `TitleMenuReader`, `GalleryReader`, `DialogReader` (yes/no boxes), `SaveLoadReader`, `NameEntryReader`, `BattleReader`, `DescriptionReader` |
 | [`MainMenuReader.cs`](src/UI/MainMenuReader.cs) | the in-game pause menu: command column and party rows |
+| [`MenuDetailReader.cs`](src/UI/MenuDetailReader.cs) | item descriptions, defense changes, and F2 |
+| [`WindowReader.cs`](src/UI/WindowReader.cs) | windows with a selection bar, such as shops |
+| [`BattleNarrator.cs`](src/UI/BattleNarrator.cs), [`BattleActions.cs`](src/UI/BattleActions.cs) | normal battles: turns and health; blows, damage and effects |
 | [`LoadAnnouncer.cs`](src/UI/LoadAnnouncer.cs) | "Now loading", and suppression of the stray help line written while a save loads |
-| [`Gsd1TextInput.cs`](src/UI/Gsd1TextInput.cs) | audio text entry used by `Shift+K` / `N` in **both** games, plus the movement block while typing. The name is historical |
+| [`Gsd1TextInput.cs`](src/UI/Gsd1TextInput.cs) | audio text entry used by `T` and `N` in **both** games, plus the movement block while typing. The name is historical |
 | [`HotKey.cs`](src/Core/HotKey.cs) | the table of all keys and the `[Keys]` settings |
 | [`Directions.cs`](src/Core/Directions.cs), [`Guide.cs`](src/Core/Guide.cs) | wording of directions; guiding sound and map tour |
 | [`MovieNarrator.cs`](src/Core/MovieNarrator.cs) | descriptions of films, from `movies.txt` |
@@ -170,10 +181,14 @@ All source is flat in the repository root, in one namespace, `SuikodenAccess`.
 | [`Gsd1Path.cs`](src/Suikoden1/Gsd1Path.cs) | **the main Suikoden I file**: targets, categories, keys, A\* over `GNDAtariCheck` + `BLDAtariCheck` |
 | [`Gsd1Events.cs`](src/Suikoden1/Gsd1Events.cs) | decoder for the map's event scripts: exits with destinations, triggers, interactable objects, shop kinds |
 | [`Gsd1Names.cs`](src/Suikoden1/Gsd1Names.cs) | player-typed NPC names, the game's own name table (`Gsd1GameNames`), and `MapKey` (the per-room id every store uses) |
-| [`Gsd1Place.cs`](src/Suikoden1/Gsd1Place.cs) | place names: the arrival-banner capture, the places file, `Shift+M`, `N` |
+| [`Gsd1Place.cs`](src/Suikoden1/Gsd1Place.cs) | place names: the arrival-banner capture, the places file, `N` |
 | [`Gsd1Exits.cs`](src/Suikoden1/Gsd1Exits.cs) | learned transitions (the fallback from before exits were read from data) |
 | [`Gsd1Script.cs`](src/Suikoden1/Gsd1Script.cs) | which event script is running and at which step, for the descriptions inside scenes |
 | [`Gsd1Marks.cs`](src/Suikoden1/Gsd1Marks.cs) | player-marked tiles (`M`) |
+| [`Gsd1Rooms.cs`](src/Suikoden1/Gsd1Rooms.cs) | where an exit leads and what an object is, from the event scripts |
+| [`Gsd1Story.cs`](src/Suikoden1/Gsd1Story.cs) | the story flags for `StoryGuide` |
+| [`Gsd1AutoWalk.cs`](src/Suikoden1/Gsd1AutoWalk.cs) | walking by itself (`G`) |
+| [`Gsd1World.cs`](src/Suikoden1/Gsd1World.cs) | the world map |
 | [`Gsd1Probe.cs`](src/Suikoden1/Gsd1Probe.cs) | read-only dumps: `F5` names, `F7` on-screen UI labels, `F8` map data |
 
 ### Suikoden II field navigation
@@ -183,13 +198,14 @@ All source is flat in the repository root, in one namespace, `SuikodenAccess`.
 | [`NavProbe.cs`](src/Suikoden2/NavProbe.cs) | the `EVENTCON` hook (capture + freeze-while-typing prefix), dispatches the Suikoden II ticks and keys |
 | [`Gsd2Path.cs`](src/Suikoden2/Gsd2Path.cs) | **the main Suikoden II file**: targets, keys, collision (terrain from `EventMapAtariCheckFunc1`, building masks, people), 8-way A\* |
 | [`Gsd2Names.cs`](src/Suikoden2/Gsd2Names.cs) | player-typed NPC names for Suikoden II |
-| [`Gsd2Walk.cs`](src/Suikoden2/Gsd2Walk.cs) | ground-truth recorder (`O`): where the player walked and was refused. The referee for any new collision rule |
+| [`Gsd2Rooms.cs`](src/Suikoden2/Gsd2Rooms.cs), [`Gsd2Story.cs`](src/Suikoden2/Gsd2Story.cs), [`Gsd2AutoWalk.cs`](src/Suikoden2/Gsd2AutoWalk.cs) | the same as their Suikoden I counterparts |
+| [`Gsd2Walk.cs`](src/Suikoden2/Gsd2Walk.cs) | ground-truth recorder (`F4`): where the player walked and was refused. The referee for any new collision rule |
 | [`Gsd2Npc.cs`](src/Suikoden2/Gsd2Npc.cs) | `F4` research dump of everything the game knows about a map's people, for the name-source research. **Writes game text: local only** |
-| [`tools/gsd2_score.py`](tools/gsd2_score.py) | offline scorer: tests a collision hypothesis against `O` dumps |
+| [`tools/gsd2_score.py`](tools/gsd2_score.py) | offline scorer: tests a collision hypothesis against the walk dumps |
 
 ## 7. Data files
 
-Written next to the plugin in `BepInEx\plugins\`. All are UTF-8 plain text,
+Written next to the plugin in `BepInEx\plugins\SuikodenAccessibility\`. All are UTF-8 plain text,
 one `key = value` entry per line, `#` for comments. Each is read once, the first
 time it is needed in a session, so edit them with the game closed.
 
@@ -200,6 +216,13 @@ time it is needed in a session, so edit them with the game closed.
 | `suikoden1_marks.txt` | `Gsd1Marks` | `MapKey` + tile, optional spoken label |
 | `suikoden1_places.txt` | `Gsd1Place` | `MapKey`; a `player` row (typed with `N`) beats a `game` row (from the banner) |
 | `suikoden2_npc_names.txt` | `Gsd2Names` | `<mapKey>:<slot> = <name>\|<signature>`; a name whose signature no longer matches is dropped |
+
+The settings are in `BepInEx\config\suikoden.accessibility.prism.cfg`. Next to them, the mod
+remembers what it has described already (`SuikodenAccess.seen.txt`) and which story steps are
+done (`SuikodenAccess.story1.txt`, `.story2.txt`).
+
+The texts and lists that come with the mod (`*_scenes.txt`, `*_story.txt`, `*_rooms.txt`,
+`movies.txt`) are built into the DLL. The format is explained at the top of each scene file.
 
 `MapKey` is built from the game's own area and map getters, for example
 `a0.m3`, and is never spoken aloud. The class that writes each file documents
@@ -216,6 +239,11 @@ Everything goes to `BepInEx\LogOutput.log` with a tag per subsystem:
 | `[Dialog]` `[Dialogue]` `[Choice]` `[G1Choice]` `[Text]` | dialogue, choices, text entry |
 | `[Launcher]` `[Config]` `[TitleMenu]` `[Gallery]` `[Save]` `[Name]` `[Detail]` | title-side readers |
 | `[Battle]` `[Menu]` `[Load]` | battle, pause menu, loading |
+| `[Speech]` | every spoken line, and which voice is used |
+| `[Scenes]` `[Movies]` `[Story]` | descriptions, films, next story step |
+| `[Duel]` `[Army1]` `[Army2]` `[Dice]` `[Stars]` `[Minigame]` | the special screens |
+| `[Explore]` `[Guide]` `[Walk]` `[Sound]` `[Control]` `[Keys]` | sounds, guiding, auto-walk, keys |
+| `[Rooms]` `[Rooms2]` `[World1]` | exits and objects, world map |
 | `[Nav1]` `[G1Dump]` | Suikoden I navigation and dumps |
 | `[Nav]` `[Nav2]` `[Npc]` | Suikoden II field, pathfinder, NPC research |
 
@@ -238,21 +266,17 @@ blocks `*.log`).
 | `F8` | Suikoden I | map data dump: events, objects, people (`Gsd1Probe`) |
 | `F11` | Suikoden I | position and state dump (`Gsd1Nav`) |
 | `F12` | Suikoden I | collision probe around the player (`Gsd1Nav`) |
-| `O` | Suikoden II | walk dump for the scorer (`Gsd2Walk`) |
-| `F4` | Suikoden II | NPC data dump (`Gsd2Npc`) |
+| `F4` | Suikoden II | walk dump for the scorer (`Gsd2Walk`) and NPC data dump (`Gsd2Npc`) |
 
 Dumps are written next to the plugin as `suikoden1_*.txt` / `suikoden2_*.txt`,
 which `.gitignore` blocks. Keep them in a folder outside the repository.
 
 ## 9. Versioning
 
-`TitleProbe.Version` (currently `"v72"`) is the single build counter and is
-logged at startup. Bump it on every build you test. A stale DLL has wasted
-more than one test session, so confirm the version in the log before trusting
-a result. `PluginInfo.Version` (`0.1.0`) is the BepInEx metadata version and
-has not been bumped. The plugin GUID, `io.github.artemis626.suikodenaccess`, is
-the prefix of every Harmony id. A fork that ships separately should change
-both together.
+`PluginInfo.Version` in [`Plugin.cs`](src/Core/Plugin.cs) (`0.1.0`) is the version of this mod:
+it is logged at the start and names the packed download. `TitleProbe.Version` (`"v72"`) is the
+original project's build counter and has stayed where the fork began. The plugin GUID,
+`suikoden.accessibility.prism`, is the prefix of every Harmony id and the name of the settings file.
 
 ## 10. Working with the game's code locally
 

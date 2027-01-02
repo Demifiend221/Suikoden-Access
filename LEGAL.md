@@ -37,13 +37,16 @@ good practice, not legal advice.
 
 ## This fork
 
-Checked 2027-01-02, before the changes up to that day were pushed: only those
-changes, not the whole history.
+Checked 2027-01-02, before the changes up to that day were pushed, and again on
+2027-01-03 for the minigames and the moments inside scenes: only those changes,
+not the whole history.
 
 - No game files, logs, screenshots or dumps, and no dialogue or item names copied
   from the game. Descriptions of films, scenes, places and people are our own words.
 - Unlike the original project, this fork does use names of characters and places in
   its descriptions, labels and notes.
+- The opening credits, the card names and the talk in the minigames are read from the
+  running game, not stored here.
 - `tools/pack.ps1` packs only our DLL, the Prism library and the licences, credits
   and guide. Nothing of the game goes in.
 

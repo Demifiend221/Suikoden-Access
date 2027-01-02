@@ -55,6 +55,14 @@ There are three ways to reach a target:
 
 E walks from one person or thing to the next and waits three seconds at each, so that you can press confirm. It is off until you set `ExploreMap = true`. E again, or any movement key, stops it.
 
+## Descriptions
+
+The mod describes what the picture shows, in its own words: a scene as it begins, a place on your first visit, a person before their first line, and the films. In story scenes it also tells short moments as they happen, such as someone jumping or a flash of light. Each is told once per playthrough; a new game starts afresh.
+
+R tells again what the last speaker looks like, F9 describes the surroundings again, and F10 turns all descriptions off or on. In the settings you can turn off scenes, places, people or films separately.
+
+If a description comes too early or too late, please report it with the name of the place.
+
 ## Menus and shops
 
 Move as usual; each entry is read. F2 reads the whole page: a person's status, a shop row with your potch, or the pause menu.
@@ -101,12 +109,12 @@ The throw is a matter of timing. While you hold the dice, a double tick marks th
 ## Minigames in Suikoden I
 
 - **Cups and coin:** the mod says under which cup the coin goes. Each swap is a tone that moves from side to side with the cups. Then choose a cup; the mod names the one under your hand and says whether the coin is there. F2 tells your winnings.
-- **Card matching:** eight columns and six rows of covered cards. Each square is read with its column and row, and an open card by the person on it. A pair can set off others around it, so the mod counts how many cards are gone and how many are left. F2 tells the time.
-- **Window, melody and sound lists in your castle:** each choice is read as you move.
+- **Card matching:** eight columns and six rows of covered cards. Each square is read with its column and row, and an open card by the person on it. A pair can set off others around it, so the mod counts how many cards are gone and how many are left. F2 tells the time and the cards left. You have 60 seconds.
+- **Window, melody and sound lists in your castle:** each choice is read as you move, and window colors by name.
 
 ## Minigames in Suikoden II
 
-- **Mole game:** a tone from the left or right, high, middle or low, is a mole in that hole. A thud is a woodchuck; leave it alone.
+- **Mole game:** a tone from the left or right, high, middle or low, is a mole in that hole. A thud is a woodchuck; leave it alone. The left holes are W, A and S from top to bottom, the right ones C, X and Z. F2 tells the score, the misses and the time.
 - **Cliff race:** each roll, each climber's height, marks and falls are spoken. F2 tells where everybody is.
 - **Dance:** the teacher's steps are spoken as they are shown. In your turn a tone marks each beat; press the same steps. A thud is a wrong step.
 - **Fishing:** when a fish bites, press confirm again and again. A low tone means pull harder, a high one ease off, a middle one is right.

@@ -1,6 +1,6 @@
 # Progress and what is left
 
-State on 2 January 2027, version 0.1.0. There is no release yet; the mod is built from source.
+State on 3 January 2027, version 0.1.0. There is no release yet; the mod is built from source.
 
 "Heard in play" means it was run in the game and the spoken lines were checked. "Written" means the code is there but nobody has met it in the game yet.
 
@@ -33,9 +33,10 @@ These screens come later than anybody has played with the mod, so they were star
 - The tablet of the 108 Stars in both games, and each person's page with F2.
 - Taking people out of the party in Suikoden II.
 - The dice game in both games: stake, throws and the opponent's words.
-- The minigames. Suikoden I: cups and coin, card matching, and the window, melody and sound lists. Suikoden II: moles, cliff race, dance, fishing and the cooking contest.
+- The minigames. Suikoden I: cups and coin, card matching (played to a win and to a loss), and the window, melody and sound lists. Suikoden II: moles, cliff race, dance, fishing and the cooking contest.
 - Descriptions of the story films of Suikoden II.
-- Short descriptions of moments inside story scenes, such as the mark on the rock and the jump from the cliff. A few were heard at their moment; the rest were written from recordings of the scenes.
+- The names in the opening credits of Suikoden II, after the jump from the cliff.
+- Short descriptions of moments inside story scenes, such as the mark on the rock, the jump from the cliff, or the dragon flight: 116 in Suikoden I, 135 in Suikoden II. A few were heard at their moment; the rest were written from recordings of the scenes.
 - In ordinary play: changeable keys, shorter speech, three ways to give directions, the guiding sound, and the optional tour of a map.
 
 ## Written, still to be tried in play
@@ -51,6 +52,8 @@ These screens come later than anybody has played with the mod, so they were star
 - [ ] Putting a party together in Suikoden I, and adding people in Suikoden II.
 - [ ] In army battles: a team that is wiped out, thieves, merchants and dragons in Suikoden I; the direction of a rune and the unit keys J, L and G in Suikoden II; all later battles.
 - [ ] The last duel of Suikoden I.
+- [ ] The minigames as the story offers them, with the real people and stakes.
+- [ ] The moments inside scenes: whether each is told at the right time and does not get in the way of the conversation.
 - [ ] The sound for the best moment to throw the dice, by ear.
 - [ ] The descriptions of the classic opening movies.
 - [ ] The classic graphics, with all of the above.
@@ -59,7 +62,8 @@ These screens come later than anybody has played with the mod, so they were star
 
 1. [ ] Play through the later parts of both games. This is the biggest gap: see the two lists above.
 2. [ ] The castle's facilities (elevator, bath, farm and so on) as they are met in play.
-3. [ ] The first release. The guide and a script that packs the download are ready; nothing has been published.
+3. [ ] Moments for the scenes of Suikoden I that could not be started by hand. They have to be written when somebody gets there in play.
+4. [ ] The first release. The guide and a script that packs the download are ready; nothing has been published.
 
 ## Known limits
 
